@@ -201,6 +201,8 @@ Dokumen ini mengumpulkan **semua keputusan yang sudah disepakati pemilik proyek*
 | KPT-114 | 2026-12-25 | **Admin boleh mengunggah foto KTP secara opsional untuk pedagang jalur A** (tidak wajib) | (disimpulkan) Pedagang jalur A tidak wajib KTP (AT-11), tetapi Admin kadang sudah memegang salinannya | Data identitas bisa dilengkapi tanpa menambah syarat | MK-22 W04; P01 AT-11; SESI |
 | KPT-115 | 2026-12-25 | **Label parameter di Pengaturan Sistem memakai bahasa sehari-hari** (kode teknis parameter tetap ada sebagai keterangan) | (disimpulkan) Prinsip tanpa istilah teknis (PR-04) berlaku juga untuk Admin | Admin memahami arti setiap parameter sebelum mengubahnya | MK-22 W09; SESI |
 | KPT-116 | 2026-12-25 | **Mengganti sandi Admin mengeluarkan sesi login lain** milik Admin itu | (disimpulkan) Bila sandi diganti karena dicurigai bocor, sesi lain harus berhenti | Akun Admin tidak bisa dipakai orang lain setelah sandi diganti | MK-22 catatan W12; SESI |
+| KPT-117 | 2026-12-25 | **Data kelurahan memakai kode wilayah resmi Kemendagri; bila daerah tidak ada, tersedia isian teks bebas opsional** | Data resmi lengkap dan baku untuk seluruh Indonesia; teks bebas menampung nama daerah/kampung yang tidak tercantum | Pembeli selalu bisa memilih daerahnya walau lokasi HP ditolak | P01 T-01-g, H15, E19, D30; SESI |
+| KPT-118 | 2026-12-25 | **Tamu harus login sebelum menelepon/WA pedagang;** tombol tetap tampil, ketuk → "Masuk dulu" | Melindungi nomor HP pedagang dari pengumpulan massal dan panggilan iseng | Privasi pedagang terjaga dan pembeli yang menghubungi pedagang terdaftar | P01 T-01-h, AT-20; SESI |
 
 ---
 
