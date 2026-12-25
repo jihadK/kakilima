@@ -1,0 +1,227 @@
+openapi: 3.1.0
+
+# Kontrak API KAKI LIMA untuk app Pembeli & app Pedagang — SUMBER KEBENARAN kontrak (spec-first).
+# Ubah file ini DULU, baru handler. Naikkan info.version setiap kontrak berubah.
+# Klien Dart (kakilima_core, openapi-generator dart-dio) & TypeScript di-generate dari file ini;
+# jangan menulis kontrak di tempat lain dan jangan mengedit kode hasil generate.
+# Pemilik: kl-api. Masukan: PLAN-01 §7.
+
+info:
+  title: KAKI LIMA API
+  version: 0.1.0
+  summary: REST API /api/v1 untuk app Pembeli ("KAKI LIMA") dan app Pedagang ("KAKI LIMA Pedagang").
+  description: |
+    Fondasi (PLAN-01 langkah 0). Baru berisi endpoint pemeriksaan kesehatan.
+
+    **Konvensi (PLAN-01 §7.1)**
+    - Sukses: `{"data": ...}`; daftar: `{"data": [...], "meta": {"page", "per_page", "total"}}`.
+      Pengecualian: `GET /health` mengembalikan objek datar untuk pemantau (uptime monitor).
+    - Error: `ErrorResponse` — `{"message", "code", "errors"}`; `errors` hanya pada 422.
+    - Waktu: ISO 8601 dengan offset; disimpan UTC.
+    - Auth (endpoint berikutnya): `Authorization: Bearer <token>`, scope `pembeli` / `pedagang`.
+  contact:
+    name: Tim KAKI LIMA (kl-api)
+
+servers:
+  - url: http://127.0.0.1:8000/api/v1
+    description: Dev lokal (laptop)
+
+tags:
+  - name: Sistem
+    description: Pemeriksaan kesehatan & informasi sistem
+
+paths:
+  /health:
+    get:
+      tags: [Sistem]
+      operationId: getHealth
+      summary: Periksa kesehatan aplikasi & database
+      description: |
+        Publik, tanpa token. Menjalankan `SELECT 1` ke database (batas waktu 3 detik).
+        Respons datar (tanpa pembungkus `data`) agar mudah dibaca pemantau.
+      security: []
+      responses:
+        "200":
+          description: Aplikasi & database siap.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthResponse"
+              example:
+                status: ok
+                db: ok
+        "503":
+          description: Database tidak bisa dihubungi.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthResponse"
+              example:
+                status: error
+                db: error
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
+        "500":
+          $ref: "#/components/responses/ServerError"
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: |
+        Token akses aplikasi (Bearer). Belum dipakai di versi spec ini; lihat PLAN-01 §7.2.
+
+  schemas:
+    HealthResponse:
+      type: object
+      additionalProperties: false
+      required: [status, db]
+      properties:
+        status:
+          type: string
+          enum: [ok, error]
+          description: "`ok` bila semua pemeriksaan lulus."
+        db:
+          type: string
+          enum: [ok, error]
+          description: Hasil pemeriksaan koneksi database.
+
+    ErrorCode:
+      type: string
+      description: |
+        Kode error mesin (PLAN-01 §7.1). Plan berikutnya boleh menambah kode khusus
+        (mis. `NOMOR_TIDAK_VALID`, `OTP_TUNGGU`) — tambahkan di sini lebih dulu.
+        `METODE_TIDAK_DIDUKUNG` (405) dan `PERMINTAAN_TIDAK_VALID` (4xx lain) adalah tambahan
+        fondasi untuk status yang tidak tercantum di PLAN-01 §7.1.
+      enum:
+        - BELUM_MASUK
+        - AKUN_DINONAKTIFKAN
+        - TIDAK_DIIZINKAN
+        - TIDAK_DITEMUKAN
+        - METODE_TIDAK_DIDUKUNG
+        - TRANSISI_TIDAK_SAH
+        - FILE_TERLALU_BESAR
+        - DATA_TIDAK_VALID
+        - PERLU_PEMBARUAN
+        - TERLALU_BANYAK_PERMINTAAN
+        - PERMINTAAN_TIDAK_VALID
+        - KESALAHAN_SERVER
+
+    ErrorResponse:
+      type: object
+      required: [message, code]
+      properties:
+        message:
+          type: string
+          description: Pesan Bahasa Indonesia yang langsung ditampilkan ke pengguna.
+          examples: ["Periksa kembali isian Anda."]
+        code:
+          $ref: "#/components/schemas/ErrorCode"
+        errors:
+          type: object
+          description: Hanya pada 422 — pesan per nama field.
+          additionalProperties:
+            type: array
+            items:
+              type: string
+          examples:
+            - phone: ["Nomor HP tidak valid."]
+
+  responses:
+    Unauthorized:
+      description: Belum masuk / token tidak sah atau kedaluwarsa.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+          example:
+            message: Sesi Anda sudah berakhir. Silakan masuk lagi.
+            code: BELUM_MASUK
+    Forbidden:
+      description: Scope token salah atau tidak punya akses.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+          example:
+            message: Anda tidak punya akses untuk aksi ini.
+            code: TIDAK_DIIZINKAN
+    NotFound:
+      description: Data tidak ditemukan.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+          example:
+            message: Data tidak ditemukan.
+            code: TIDAK_DITEMUKAN
+    MethodNotAllowed:
+      description: Metode HTTP tidak didukung untuk path ini.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+          example:
+            message: Metode permintaan tidak didukung.
+            code: METODE_TIDAK_DIDUKUNG
+    Conflict:
+      description: Konflik status atau stok.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+          example:
+            message: Status tidak bisa diubah dari kondisi sekarang.
+            code: TRANSISI_TIDAK_SAH
+    PayloadTooLarge:
+      description: File terlalu besar.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+          example:
+            message: Ukuran foto maksimal 5 MB.
+            code: FILE_TERLALU_BESAR
+    ValidationError:
+      description: Isian tidak valid.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+          example:
+            message: Periksa kembali isian Anda.
+            code: DATA_TIDAK_VALID
+            errors:
+              name: ["Nama wajib diisi."]
+    UpgradeRequired:
+      description: Versi aplikasi di bawah versi minimum.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+          example:
+            message: Ada versi baru aplikasi. Perbarui dulu untuk melanjutkan.
+            code: PERLU_PEMBARUAN
+    TooManyRequests:
+      description: Rate limit terlampaui. Header `Retry-After` berisi detik tunggu.
+      headers:
+        Retry-After:
+          schema:
+            type: integer
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+          example:
+            message: Terlalu banyak permintaan. Coba lagi sebentar lagi.
+            code: TERLALU_BANYAK_PERMINTAAN
+    ServerError:
+      description: Gangguan server.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+          example:
+            message: Maaf, terjadi gangguan. Coba lagi.
+            code: KESALAHAN_SERVER

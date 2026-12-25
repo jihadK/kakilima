@@ -1,0 +1,39 @@
+# KAKI LIMA — PostgreSQL 16 untuk pengembangan LOKAL saja (Docker Desktop di laptop).
+# Bukan untuk server. Port hanya di-bind ke 127.0.0.1 (CLAUDE.md "Keamanan").
+#
+#   docker compose -f docker-compose.dev.yml up -d
+#
+# Password dibaca dari `.env` (tidak di-commit). Lihat `.env.example` dan README.md.
+# Skrip `docker/postgres-init/` hanya berjalan saat volume masih kosong (pertama kali).
+
+name: kakilima-dev
+
+services:
+  postgres:
+    image: postgres:16
+    container_name: kakilima-pg-dev
+    restart: unless-stopped
+    environment:
+      # Superuser hanya untuk inisialisasi container lokal; aplikasi TIDAK memakainya.
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${PG_SUPERUSER_PASSWORD:?isi PG_SUPERUSER_PASSWORD di .env}
+      POSTGRES_DB: postgres
+      POSTGRES_INITDB_ARGS: "--encoding=UTF8 --auth-host=scram-sha-256 --auth-local=scram-sha-256"
+      # Dipakai skrip init untuk membuat role aplikasi & role uji.
+      KAKILIMA_APP_PASSWORD: ${DB_APP_PASSWORD:?isi DB_APP_PASSWORD di .env}
+      KAKILIMA_TEST_PASSWORD: ${DB_TEST_PASSWORD:?isi DB_TEST_PASSWORD di .env}
+      TZ: UTC
+      PGTZ: UTC
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - kakilima_pgdata:/var/lib/postgresql/data
+      - ./docker/postgres-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  kakilima_pgdata:
