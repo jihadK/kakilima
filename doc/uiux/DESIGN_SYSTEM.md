@@ -1,0 +1,300 @@
+# KAKI LIMA — Design System
+
+**Status:** Draf v2.2 untuk review · 2026-11-18 (v2.1: Beranda Pedagang tanpa tab, layar penuh pesanan baru, Keliling/Mangkal, alamat pesanan diantar · v2.2: kartu sesi lebih ringkas, Lihat Rute, Batalkan pesanan)
+**Pemilik:** kl-uiux-expert
+**Palet warna:** **Disetujui pengguna** (palet v1 "Gerobak Hangat"). Bagian lain masih draf.
+
+| Mockup | Isi |
+|---|---|
+| [mockup/00-tema-v2.html](mockup/00-tema-v2.html) | **Acuan saat ini.** Detail Lapak (pembeli) + Beranda Pedagang + Pesanan baru layar penuh + panel token, ikon, ilustrasi, tombol simulasi |
+| [mockup/00-tema-beranda-pedagang.html](mockup/00-tema-beranda-pedagang.html) | v1, disimpan untuk perbandingan |
+| [mockup/10-tema-web-dashboard.html](mockup/10-tema-web-dashboard.html) | **Web Admin:** Dashboard 1440×900 + panel token web (lihat §12) |
+| [assets/ilustrasi-gerobak.svg](assets/ilustrasi-gerobak.svg) | Ilustrasi gerobak bakso & penjual (dapat dipakai ulang) |
+
+Token di dokumen ini menjadi acuan Flutter `ThemeData` (mobile) dan CSS variables (portal admin). `tokens.css` dibuat setelah v2 disetujui.
+
+---
+
+## 1. Arah tema
+
+**Warna (v1, disetujui):** "Gerobak Hangat" — oranye sambal, cokelat kecap, krem nasi. Hangat dan khas jajanan, kontras tinggi untuk luar ruangan.
+
+**Gaya & tata letak (v2, dari gambar referensi pengguna):** modern, lapang, minimal.
+- Hero besar berlatar gradasi lembut **peach → krem** (versi hangat dari mint di referensi) dengan **ilustrasi gerobak & penjual** menggantikan foto produk.
+- Judul besar tebal di kiri atas + subjudul abu.
+- **Kartu putih bersudut besar menumpuk di atas hero**; ilustrasi "berdiri" di tepi atas kartu.
+- Pilihan menu sebagai **kotak thumbnail**, jumlah sebagai **chip** (terpilih = isi oranye), opsi ambil/antar sebagai kartu opsi.
+- **Aksi utama di bar bawah** yang terjangkau jempol (pembeli). Pada pedagang, aksi harian ada di kartu (Terima/Tolak, sesi) dan selalu 1 ketukan.
+- Ruang putih lega: padding tepi 20px, jarak antar bagian 24–32px.
+
+**Prinsip tetap (PR-01..05):** tombol besar, ikon + teks, aksi harian 1 ketukan, teks dasar pedagang 18px, target sentuh ≥48dp, WCAG AA, warna tidak pernah jadi satu-satunya penanda.
+
+**Arti warna (tetap dari v1):** hijau = ya/jalan (Terima, Mulai Jualan, Tersedia) · merah = tidak/stop (Tolak) · oranye = langkah berikutnya & aksi utama pembeli (Pesan, Siap Diambil, Antar Sekarang) · gelap (ink) = Berhenti Jualan.
+
+## 2. Warna
+
+### 2.1 Merek, latar, teks (disetujui)
+
+| Token | Terang | Gelap | Kegunaan & alasan |
+|---|---|---|---|
+| `--c-primary` | `#C2410C` | `#FB923C` | Oranye Sambal. Aksi utama, harga sorotan, chip terpilih, nav aktif. Putih di atasnya 5,2:1 |
+| `--c-primary-hover` | `#9A3412` | `#FDBA74` | Tekan / hover |
+| `--c-primary-soft` | `#FFEDD5` | `#431407` | Latar pilihan terpilih, pill nav aktif |
+| `--c-on-primary` | `#FFFFFF` | `#1C0F06` | Teks di atas primer |
+| `--c-secondary` | `#7C2D12` | `#FDBA74` | Cokelat Kecap. Ikon opsi, inisial pembeli, badan gerobak di ilustrasi |
+| `--c-secondary-soft` | `#F5E6D8` | `#3A2418` | Latar avatar |
+| `--c-bg` | `#FFF8F0` | `#15100C` | Krem Nasi. Latar layar |
+| `--c-surface` | `#FFFFFF` | `#211812` | Kartu, bar bawah |
+| `--c-surface-2` | `#FBF1E6` | `#2B2018` | Latar thumbnail, kotak rekam jejak |
+| `--c-border` | `#EBDCCD` | `#3E3027` | Garis pemisah (dekoratif) |
+| `--c-border-strong` | `#8F7766` | `#8A7363` | **v2: digelapkan** dari `#B89F8A` agar garis kontrol (chip, opsi, sakelar mati) ≥3:1 terhadap putih |
+| `--c-text` | `#2A1D14` | `#F8EEE4` | Teks utama (~15:1) |
+| `--c-text-muted` | `#6B5547` | `#CDB9A8` | Teks pelengkap (~6,6:1) |
+| `--c-text-disabled` | `#A8978A` | `#7A685B` | Nonaktif / Habis (selalu disertai label) |
+| `--c-ink` | `#2A1D14` | `#F8EEE4` | Tombol Berhenti Jualan |
+| `--hero-top` | `#FFE4CC` | `#2A1A10` | **Baru v2.** Warna status bar & puncak hero |
+| `--hero-grad` | `#FFE4CC → #FFEFE0 → #FFF8F0` | `#2E1B10 → #15100C` | **Baru v2.** Gradasi hero (vertikal) |
+
+### 2.2 Semantik (sama dengan v1)
+
+| Token | Terang | Gelap | Kegunaan |
+|---|---|---|---|
+| `--c-success` / `-soft` | `#15803D` / `#DCFCE7` | `#4ADE80` / `#052E16` | Terima, Mulai Jualan, Lanjut (saat istirahat), sakelar Tersedia, "95% pesanan selesai" |
+| `--c-warning` / `-soft` | `#B45309` / `#FEF3C7` | `#FBBF24` / `#422006` | "1 kali tidak datang" |
+| `--c-danger` / `-soft` | `#B91C1C` / `#FEE2E2` | `#F87171` / `#450A0A` | Tolak, hapus, angka di nav |
+| `--c-info` / `-soft` | `#1D4ED8` / `#DBEAFE` | `#93C5FD` / `#172554` | Pembeli baru, fokus keyboard |
+
+### 2.3 Warna badge status (STATUS_FLOW §6) — tidak berubah dari v1
+
+| Nama (§6) | Latar | Teks | Titik | Dipakai untuk |
+|---|---|---|---|---|
+| Kuning | `#FEF3C7` | `#78350F` | `#D97706` | Menunggu Konfirmasi, Diajukan, Istirahat, Menunggu Verifikasi, Laporan Dikirim |
+| Ungu | `#EDE9FE` | `#5B21B6` | `#7C3AED` | Terjadwal, Ada Tawaran Harga |
+| Biru | `#DBEAFE` | `#1E3A8A` | `#2563EB` | Sedang Disiapkan, Sedang Ditinjau |
+| Hijau muda | `#DCFCE7` | `#166534` | `#22C55E` | Siap Diambil, Sedang Diantar |
+| Hijau | `#15803D` (pekat) | `#FFFFFF` | `#FFFFFF` | Selesai, Disetujui, Sedang Berjualan, Terverifikasi, Selesai Ditinjau |
+| Merah | `#FEE2E2` | `#991B1B` | `#DC2626` | Ditolak, Tidak Datang, Nonaktif |
+| Abu-abu | `#E7E5E4` | `#44403C` | `#78716C` | Dibatalkan, Tidak Direspons, Tidak Jadi, Tidak Berjualan |
+
+Hijau muda = latar lembut (masih berjalan); Hijau = latar pekat (tuntas). Chip "Sedang Berjualan" diberi titik berkedip pelan (mati bila `prefers-reduced-motion`).
+
+### 2.4 Palet ilustrasi (bukan untuk teks/kontrol UI)
+
+| Nama | Hex | Dipakai |
+|---|---|---|
+| Cabai | `#D9412B` / gelap `#A92E1C` | Garis terpal, tutup toples, motif mangkuk |
+| Kunyit | `#F2B63D` | Papan "BAKSO", list gerobak, kuning telur, mie |
+| Daun | `#5DB38A`, `#7CC9A2`, batang `#3E8E68` | Daun dekoratif, daun bawang, sawi |
+| Kayu | `#C99566`, tua `#5A3621` | Roda, meja |
+| Biru mangkuk | `#2F7DB8` | Bibir mangkuk, baju penjual (kontras dengan latar peach) |
+| Kulit | `#C98B5A`, bayangan `#B5764A` | Penjual |
+| Pola titik | `#F2A877` | Pola titik dekoratif (gema dari referensi) |
+
+## 3. Tipografi
+
+**Font: Plus Jakarta Sans** (tetap dari v1). Font sans geometris modern yang dekat dengan gaya referensi, berlisensi OFL, dibuat studio Indonesia, dan angka/hurufnya jelas pada ukuran besar. Mengganti font tidak menambah nilai; cukup dibuat lebih tebal dan rapat pada judul hero (`letter-spacing -0.5px`). Cadangan: Roboto / system-ui.
+
+| Token | Ukuran / baris | Bobot | Contoh |
+|---|---|---|---|
+| `hero` *(baru v2)* | 32 / 38 | 800 | Nama lapak di hero Detail Lapak |
+| `display` | 34 / 40 | 800 | Hitung mundur besar (cadangan) |
+| `h1` | 28 / 36 | 800 | Nama lapak di hero pedagang, harga "Mulai dari" |
+| `h2` | 24 / 32 | 800 | Judul kartu sesi, total, hitung mundur |
+| `title` | 20 / 28 | 800 | Judul bagian, tombol besar |
+| `body` | 18 / 26 | 400–800 | **Teks dasar app pedagang** |
+| `small` | 16 / 24 | 400–800 | **Teks dasar pembeli & admin**, deskripsi |
+| `caption` | 14 / 20 | 600–700 | Hanya label pendek: nama di thumbnail, "Diperbarui 1 menit lalu", nav |
+
+Angka harga & waktu memakai `tabular-nums`. Format: `Rp15.000`, `14.30`, hitung mundur `04.32`.
+
+## 4. Jarak, radius, bayangan
+
+| Token | Nilai | Kegunaan |
+|---|---|---|
+| `--sp-*` | 4, 8, 12, 16, 20, 24, 32, 40 | Kelipatan 4 |
+| Tepi layar | 20px (pembeli), 16px (pedagang, agar kartu lebih lebar) | |
+| Antar bagian | 24px dalam kartu, 32px antar kelompok kartu | Kesan lapang |
+| `--sp-3` 12px | Jarak minimum antar tombol bersebelahan | Cegah salah ketuk |
+| `--r-sm` | 10px *(v1: 8)* | Input |
+| `--r-md` | 14px *(v1: 12)* | Tombol standar, chip pilihan, thumbnail kecil |
+| `--r-lg` | 20px *(v1: 16)* | Tombol besar, thumbnail menu, kartu opsi |
+| `--r-xl` | 28px *(v1: 24)* | Kartu |
+| `--r-2xl` | 32px *(baru)* | Kartu besar yang menumpuk di atas hero |
+| `--shadow-1/2` | bernuansa cokelat, lembut | Kartu |
+| `--shadow-up` | `0 -8px 24px` | Kartu di atas hero, bar bawah |
+| Bayangan tombol | `0 6px 16px` warna tombol 22–25% | Primer & sukses saja |
+
+## 5. Ukuran sentuh
+
+| Token | Nilai | Aturan |
+|---|---|---|
+| `--tap-min` | 48dp | Semua target: chip porsi, tautan, ikon bulat |
+| `--btn-h` | 56dp | Tombol standar |
+| `--btn-h-lg` | 64dp | Aksi harian pedagang: Terima, Tolak, Istirahat, Berhenti Jualan, Siap Diambil, Selesai |
+| — | 72dp | Mulai Jualan (satu-satunya aksi saat belum berjualan) |
+| Bar bawah pembeli | tombol 60dp | Pesan + tombol telepon persegi 60×60 |
+| Sakelar | jalur 64×36, baris ≥48 | Label "Tersedia"/"Habis" ikut berubah |
+
+## 6. Komponen
+
+| Komponen | Aturan |
+|---|---|
+| Hero | Gradasi `--hero-grad`, status bar ikut `--hero-top`. Judul kiri atas. Ilustrasi diletakkan agar **kaki penjual & roda tepat di tepi atas kartu**; bayangan lantai boleh menumpuk ke kartu, teks kartu tidak boleh tertutup (padding atas kartu ≥36px) |
+| Kartu menumpuk | Putih, sudut atas `--r-2xl`, `margin-top: -24px` di atas hero, `--shadow-up` |
+| Harga & kepercayaan (pembeli) | Kiri: "Mulai dari" + harga `h1` oranye. Kanan: ikon perisai + "95% pesanan selesai" hijau + "dari 320 pesanan" |
+| Thumbnail menu | 4 kolom, kotak 1:1 `--r-lg`, garis 2px. Terpilih: garis oranye + latar oranye lembut + lencana centang. Habis: abu-abu, redup, label "Habis", tidak bisa diketuk |
+| Chip pilihan | Tinggi 48, garis 1.5px `--c-border-strong`; terpilih isi oranye teks putih |
+| Kartu opsi | Ambil sendiri / Diantar: ikon dalam kotak + 2 baris teks; terpilih garis 2px oranye, ikon berlatar oranye |
+| Bar aksi bawah | Melayang di bawah, sudut atas 24px, `--shadow-up`. Kiri tombol sekunder persegi bergaris, kanan tombol utama memenuhi sisa lebar dengan ikon + label + total |
+| Kartu sesi pedagang *(v2.2)* | Putih, padding 22/18. Berjualan: titik hijau berdenyut + teks status sesuai cara jualan, kontrol segmen, lalu **satu baris** dua tombol setengah lebar (`minmax(0,1fr) minmax(0,1fr)`, jarak 10) tinggi **56dp**: **Istirahat** (bergaris, ikon jeda) dan **Berhenti** (ink, ikon daya, `aria-label` "Berhenti jualan"). Berhenti selalu di kanan dan tidak dipindah. Istirahat: kartu kuning, tombol kiri menjadi **Lanjut** (hijau), Berhenti tetap gelap. Tidak berjualan: satu tombol hijau 72dp "Mulai Jualan". Tujuan: judul "Pesanan" dan awal kartu pesanan pertama terlihat tanpa scroll di layar 844px |
+| Kontrol segmen *(v2.1)* | Dua pilihan berdampingan **Keliling** (ikon gerobak bergerak) / **Mangkal** (ikon pin lapak), tinggi 56dp, sudut `--r-md`. Aktif = isi oranye teks putih; lainnya garis 2px `--c-border-strong`. Satu ketukan untuk pindah. Teks status di atasnya: Keliling → "Sedang keliling" + "Lokasi terkirim baru saja" (hijau); Mangkal → "Sedang mangkal di {nama tempat}" + "Lokasi tetap · hemat baterai" |
+| Sheet "Mangkal di sini?" *(v2.1)* | Muncul saat memilih Mangkal di tempat yang belum tersimpan. Bottom sheet sudut 28: judul, alamat terdeteksi (ikon pin), isian "Nama tempat (boleh dikosongkan)" 56dp yang sudah terisi otomatis dari alamat, tombol 64dp "Ya, mangkal di sini", tautan Batal. Kosong → pakai alamat |
+| Kartu sesi ringkas *(v2.1)* | Saat kartu sesi tergulir keluar layar, satu baris menempel di bawah status bar (64dp, sudut bawah 20): titik status, "Keliling" / "Mangkal · {tempat}" / "Istirahat" / "Tidak berjualan" + keterangan kecil, dan satu tombol kecil 48dp (Istirahat / Lanjut / Mulai Jualan). Disembunyikan lagi saat kembali ke atas |
+| Baris ringkasan dagangan *(v2.1)* | Satu kartu satu baris: ikon toko, "Dagangan" + "4 tersedia · 1 habis" (angka tersedia hijau), tombol kecil "Ubah" 48dp → menu Dagangan. Daftar produk & sakelar tidak ada di Beranda |
+| Antrian pesanan *(v2.1)* | **Tanpa tab.** Satu judul "Pesanan" + jumlah. Urutan: Menunggu Konfirmasi (sisa waktu tersedikit dulu) → Sedang Disiapkan (terlama dulu). Setiap kartu hanya menampilkan tombol langkah berikutnya. Kosong: ilustrasi gerobak kecil + "Belum ada pesanan" + "Pesanan baru akan muncul memenuhi layar, dengan bunyi dan getar" |
+| Kartu pesanan | Pita kuning + hitung mundur + bilah sisa waktu, rekam jejak, Tolak bergaris merah / Terima hijau rasio 1 : 1,7, sudut `--r-xl` |
+| Baris pembeli *(v2.1)* | Ambil sendiri: nama, lalu ikon tas + "Ambil sendiri · 180 m", tanpa alamat. **Diantar:** nama, lalu ikon motor + "Diantar · 1,2 km", lalu alamat terdaftar/titik antar (16px, maksimal 2 baris lalu terpotong), lalu "Patokan: …" (14px abu, 1 baris), lalu tombol kecil bergaris **"Lihat Rute"** *(v2.2)* (ikon navigasi biru, 48dp, 16px) yang membuka Google Maps ke titik antar — bukan aksi utama. Berlaku di antrian dan layar penuh |
+| Sedang Disiapkan | Ambil sendiri: Selesai (bergaris oranye) + Siap Diambil (oranye). Diantar: Selesai + **Antar Sekarang** (oranye, ikon motor). Tidak pernah keduanya (STATUS_FLOW O13/O14). Di bawahnya tautan teks merah kecil **"Batalkan pesanan"** *(v2.2)* (16px, area sentuh 48dp, membuka pilihan alasan) |
+| Layar penuh pesanan baru *(v2.1)* | Muncul di mana pun pedagang berada, dengan bunyi keras + getar (PR-04). Atas: latar gradasi kuning status, ikon lonceng berdenyut, "Pesanan baru!", keterangan kecil "Pesanan tetap ada di Beranda" *(v2.2)*, penanda Bunyi/Getar, tombol tutup X (boleh ditutup — disetujui pengguna). Cincin hitung mundur 112px (kuning → merah ≤1 menit) + "Jawab dalam 5 menit. Kalau tidak dijawab, pesanan batal sendiri. Tidak ada hukuman." Tengah: kartu pembeli (rekam jejak, cara terima + alamat), isi, total. Bawah: Tolak (garis merah) / Terima (hijau) **72dp**, rasio 1 : 1,6 |
+| Notifikasi heads-up *(v2.1)* | Gaya Android heads-up, kartu putih sudut 22 di atas layar, bayangan kuat. Baris aplikasi (logo + "KAKI LIMA · sekarang"), judul 18px tebal, isi 16px, maksimal 3 tombol aksi sama lebar ≥48dp (label boleh 2 baris), **berbobot sama** (semua bergaris netral, tanpa pilihan yang diutamakan). Contoh: "Anda pindah tempat?" → [Mangkal di Sini] [Keliling] [Berhenti Jualan], muncul saat Mangkal keluar radius `lokasi.mangkal_radius_m` (bawaan 150 m). Tidak dijawab beberapa menit → pin disembunyikan, tanpa hukuman (PR-05) |
+| Toast | Kartu gelap (ink) di atas nav bawah, 2–3 detik, untuk konfirmasi aksi 1 ketukan ("Mangkal di …", "Diterima · Sedang Disiapkan") |
+| Navigasi bawah | 4 item ikon + label, aktif = pill oranye lembut, angka merah di Pesanan |
+| Pin peta, bottom sheet | Belum — menyusul |
+
+## 7. Ikon
+
+- Satu set bergaya **Lucide**: grid 24×24, garis **2px**, ujung & sudut bulat, tanpa isi (kecuali `play`).
+- Ukuran: 20 (dalam teks), 24 (tombol, nav), 28 (tombol 72dp).
+- Warna mengikuti `currentColor` teks di sekitarnya.
+- Selalu didampingi label teks (PR-04); ikon tanpa label hanya untuk Kembali, Bagikan, Pemberitahuan, Telepon — wajib punya `aria-label`/`semanticLabel`.
+- Set dasar: beranda, pesanan, dagangan, akun, keranjang, tas (ambil sendiri), motor (diantar), telepon, pin, lokasi terkirim, jam, perisai (rekam jejak), pembeli baru, centang, silang, mulai, istirahat, berhenti, lonceng, uang tunai, peringatan, kembali, bagikan; *(v2.1)* gerobak bergerak (Keliling), pin lapak (Mangkal), bunyi, getar.
+- Flutter: paket `lucide_icons` (atau SVG yang sama). Admin: SVG sprite yang sama.
+- Tidak memakai emoji.
+
+## 8. Ilustrasi
+
+- **Gaya:** flat/semi-flat modern, tanpa garis tepi, bentuk membulat, gradasi hanya pada kaca dan logam (panci), bayangan lantai elips 13%.
+- **Isi utama:** gerobak bakso (terpal bergaris cabai/krem dengan tepi bergelombang, etalase kaca berisi tumpukan mangkuk & toples bakso, panci kuah beruap, papan "BAKSO" kunyit, roda kayu, kaki penyangga) dan Pak Kumis (peci, kumis, mata tersenyum, baju biru, celemek putih, memegang mangkuk bakso dan sendok kuah). Dekorasi: daun, pola titik, titik aksen kunyit/cabai, lingkaran cahaya putih di belakang.
+- **Dipakai di:** hero Detail Lapak (lebar ±330px), hero Beranda Pedagang (±220px), nanti layar kosong/onboarding.
+- **Ilustrasi makanan 64×64** (bakso urat, bakso telur, mie ayam, es teh, es jeruk) hanya **pengganti foto** saat pedagang belum mengunggah foto produk; foto asli selalu diutamakan.
+- Ilustrasi bersifat dekoratif di layar fungsional: selalu `aria-hidden` atau diberi label singkat, tidak pernah membawa informasi yang tidak ada di teks.
+- Mode gelap: ilustrasi tidak diubah warnanya; latar hero ikut gelap.
+- **Satu gaya ilustrasi untuk HP dan web** (keputusan pengguna): aset yang sama (`assets/ilustrasi-gerobak.svg`), latar gradasi peach → krem (`--hero-grad`), pola titik oranye, daun hijau, bayangan lantai lembut. **Tidak** memakai gaya 3D seperti referensi web Octavia.
+- **Kapan dipakai di web:** hero dashboard, halaman login, kartu ajakan (mis. "Daftarkan pedagang baru" di sidebar), dan keadaan kosong. **Tidak** dipakai di tabel, formulir, atau halaman kerja padat (daftar pedagang, pesanan, pengaturan).
+- Di web, ilustrasi diletakkan sebagai kolom tersendiri dalam hero (teks | ilustrasi | tombol) sehingga tidak pernah menimpa teks; disembunyikan bila lebar konten < 640px.
+
+## 9. Padanan Flutter & CSS admin (usulan)
+
+| Token | Flutter | CSS admin |
+|---|---|---|
+| `--c-primary` / `on-primary` / `primary-soft` | `colorScheme.primary` / `onPrimary` / `primaryContainer` | sama |
+| `--c-secondary` | `colorScheme.secondary` | sama |
+| `--c-bg` / `--c-surface` / `--c-surface-2` | `scaffoldBackgroundColor` / `surfaceContainerLowest` / `surfaceContainer` | sama |
+| `--c-text` / `-muted` | `onSurface` / `onSurfaceVariant` | sama |
+| `--c-border` / `-strong` | `outlineVariant` / `outline` | sama |
+| `--c-danger` | `colorScheme.error` | sama |
+| `--c-success`, `--c-warning`, `--c-info`, `--st-*`, `--hero-*` | `ThemeExtension<KlColors>` | sama |
+| Tipografi | `TextTheme`: displayLarge=hero, displaySmall=display, headlineMedium=h1, headlineSmall=h2, titleLarge=title, bodyLarge=body, bodyMedium=small, labelMedium=caption | `--fs-*`, `--lh-*` |
+| Tombol | `FilledButtonThemeData(minimumSize: Size(64, 56), shape: r14)`; besar 64 / r20 | `.btn`, `.btn-lg` |
+| Kartu | `CardTheme(shape: r28, elevation 0 + shadow kustom)` | `.card` |
+| Chip pilihan | `ChoiceChip` dengan `selectedColor: primary` | `.pchip` |
+| Hero gradasi | `Container(decoration: BoxDecoration(gradient: LinearGradient(...)))` + `SystemUiOverlayStyle` sewarna `--hero-top` | `--hero-grad` |
+| Ilustrasi | `flutter_svg` dari `assets/ilustrasi-gerobak.svg` | `<img>` / sprite |
+| Mode gelap | `darkTheme`; default `ThemeMode.light` untuk pedagang (usulan) | `[data-theme="dark"]` |
+
+## 10. Perubahan dari v1
+
+| Aspek | v1 | v2 |
+|---|---|---|
+| Palet | Gerobak Hangat | **Sama — disetujui pengguna.** Tambah `--hero-top`, `--hero-grad`; `--c-border-strong` digelapkan ke `#8F7766` |
+| Header | App bar oranye pekat | Hero gradasi peach + judul besar + ilustrasi |
+| Kartu sesi | Latar hijau pekat | Kartu putih + titik hijau berdenyut |
+| Radius | 8/12/16/24 | 10/14/20/28/32 |
+| Ikon | Bebas | Set Lucide 2px |
+| Produk | Ikon umum | Ilustrasi makanan (pengganti foto) |
+| Arti warna | — | Tidak berubah |
+
+**Diubah dari referensi karena aturan produk:**
+- Bintang & jumlah ulasan → **"95% pesanan selesai · dari 320 pesanan"** (rating & ulasan = rilis 2, USER_REQUIREMENTS §Q9).
+- Tombol hati (favorit) di bar bawah → **tombol telepon/WhatsApp** (favorit UR-CARI-06 berprioritas *Could*; chat diganti telepon/WA, §Q8).
+- Pilihan warna/ukuran sepatu → **thumbnail menu + chip jumlah porsi + opsi Ambil sendiri / Diantar**.
+- Hijau tua & mint referensi → **palet hangat v1** (keputusan pengguna); hanya gaya & tata letak yang diambil.
+
+## 11. Hal yang menunggu keputusan
+
+1. Ilustrasi per kategori (sayur, gorengan, minuman) atau satu ilustrasi umum untuk semua lapak?
+2. Tombol telepon/WA di Detail Lapak menampakkan nomor pedagang sebelum ada pesanan; UR-PSN-11 hanya mewajibkan di pesanan aktif. Tampilkan atau sembunyikan sampai ada pesanan?
+3. "95% pesanan selesai" tampil ke pembeli — setuju? Mulai ditampilkan setelah berapa pesanan (usul: ≥10)?
+4. Kartu sesi pedagang putih (v2) atau hijau pekat (v1) — mana yang lebih terbaca di bawah sinar matahari?
+5. ~~Label "Berhenti Jualan" vs "Selesai Jualan"?~~ **Diputuskan:** "Mulai Jualan"; "Istirahat" (menjadi "Lanjut" saat istirahat); "Berhenti Jualan" (ringkas: "Berhenti"). Sudah dicatat analyst di USER_REQUIREMENTS v1.2 & BP-03.
+6. Detail Lapak di mockup memesan satu menu per kali (pilih menu → porsi). Keranjang multi-menu perlu layar sendiri — setuju dibuat pada spesifikasi layar berikutnya?
+7. ~~Layar penuh pesanan baru boleh ditutup?~~ **Diputuskan (v2.2):** boleh ditutup, dengan keterangan "Pesanan tetap ada di Beranda".
+8. ~~Notifikasi pindah tempat: perlu pilihan yang diutamakan?~~ **Diputuskan:** tidak ada; ketiga tombol berbobot sama (semua bergaris netral).
+9. ~~Tombol rute di pesanan diantar?~~ **Diputuskan (v2.2):** tombol kecil bergaris "Lihat Rute" ke Google Maps.
+   **Juga diputuskan (v2.2):** Istirahat | Berhenti satu baris (Berhenti tidak dipindah), tautan "Batalkan pesanan" kembali di kartu Sedang Disiapkan.
+10. *(v2.1)* Hal yang perlu ditetapkan analyst (belum ada di BPMN/requirement): mode Keliling/Mangkal yang bisa diganti selama sesi, nama tempat mangkal, parameter `lokasi.mangkal_radius_m`, batas waktu sebelum pin disembunyikan bila notifikasi pindah tempat tidak dijawab, dan alamat + patokan di data pesanan diantar.
+11. ~~*(Web)* Sapaan "Admin" atau nama?~~ **Diputuskan:** nama Admin yang login ("Selamat pagi, Ayu"); pagi 04.00–10.59, siang 11.00–14.59, sore 15.00–17.59, malam 18.00–03.59 (zona Admin).
+12. ~~*(Web)* Kolom kanan selalu tampil?~~ **Diputuskan:** hanya di Dashboard.
+13. ~~*(Web)* Tiga cincin profil?~~ **Diputuskan:** setuju; cincin yang belum punya data tampil "—".
+14. ~~*(Web)* Peta mini?~~ **Diputuskan:** statis + tautan "Buka peta".
+
+### 11.1 Pola yang disepakati untuk PLAN-01 (mockup 20/21/22)
+
+| # | Pola | Keputusan |
+|---|---|---|
+| P1 | Fitur plan berikutnya | **Disembunyikan**, tidak ditampilkan sebagai item mati "Segera hadir" — berlaku untuk tab bawah App Pedagang (Pesanan, Dagangan), tab Pesanan App Pembeli, dan menu Admin (Pesanan, Laporan Masalah, Laporan). Menu bawah kedua app di PLAN-01: **Beranda, Notifikasi, Akun** |
+| P2 | Ikon aplikasi | App Pedagang ("KAKI LIMA Pedagang") berlatar cokelat kecap `#7C2D12`; App Pembeli berlatar oranye `#C2410C` |
+| P3 | Ambil foto (lapak, KTP) | Dua tombol: **Ambil Foto** (utama, kamera) dan **Pilih dari Galeri** (sekunder) |
+| P4 | Izin ditolak | Pengguna boleh lanjut; peringatan tetap tampil sebagai banner di Beranda sampai izin diberikan (notifikasi pedagang = banner merah) |
+| P5 | Masuk di App Pembeli | Tamu boleh melihat Beranda/peta; lembar "Masuk dulu" muncul saat aksi butuh akun (pesan, notifikasi, akun) |
+| P6 | Pilih daerah manual (H15) | Kolom cari kelurahan/daerah (≥ 3 huruf) dengan hasil pencarian, bukan geser pin; di Beranda tampil baris "Sekitar Sukajadi · Ganti" |
+| P7 | Persetujuan cepat (Admin) | Satu klik + toast "Batalkan" 5 detik, tanpa dialog; tindakan menolak/menonaktifkan tetap lewat dialog beralasan |
+| P8 | Data penting sebelum simpan | Langkah konfirmasi menampilkan ulang nilai dengan huruf besar (mis. nomor HP di W04), bukan isian ganda |
+| P9 | Foto data pribadi kosong | Tampilkan kotak "Tidak ada foto KTP", bukan gambar tertutup |
+
+---
+
+## 12. Web Admin *(draf)*
+
+Mockup: [mockup/10-tema-web-dashboard.html](mockup/10-tema-web-dashboard.html) — Dashboard 1440×900, tetap rapi di 1280; sidebar menjadi ikon di bawah 1100px; kolom kanan pindah ke bawah di bawah 960px (tablet).
+Gaya tata letak dari referensi web pengguna (dashboard "Octavia"): sidebar kartu melayang, sapaan besar, kartu grafik membulat, daftar baris dengan panah, kolom kanan abu dengan profil + cincin + linimasa. **Palet, ikon, dan ilustrasi sama dengan HP.**
+
+### 12.1 Perbedaan dari HP
+
+| Aspek | HP (pedagang/pembeli) | Web Admin | Alasan |
+|---|---|---|---|
+| Latar | Krem Nasi `#FFF8F0` | Abu-krem netral `--w-bg #F5F2ED`; kolom kanan `--w-bg-2 #EDE7DF` | Kerja lama di dalam ruangan: lebih tenang, kartu putih tetap menonjol |
+| Teks dasar | 18px (pedagang) / 16px (pembeli) | **15/22**; isi tabel 14/20; label sumbu 12–13 | Layar besar, jarak baca dekat, banyak data |
+| Judul | hero 32 | sapaan 34/42 (30/38 bila sempit), angka kartu 32/38, judul kartu 18/26 | |
+| Ukuran sentuh | ≥48dp, tombol 56–72 | Tombol 44 (kecil 36), tombol bulat ikon 48, baris menu 46 | Penunjuk tetikus; tetap ≥44 agar nyaman di tablet |
+| Kepadatan tabel | — | **Nyaman 48px** (bawaan) / **Rapat 40px** (pilihan pengguna); padding sel 14; kepala tabel 40px huruf kapital kecil abu, sudut 12 | |
+| Radius | kartu 28, tombol 14–20 | kartu 24, sidebar & hero 28, kolom kanan 32 (sisi kiri), tombol 14 | Sama keluarga, sedikit lebih kecil |
+| Bayangan | hangat | sama, lebih tipis (`--shadow-card`), sidebar `--shadow-float` | |
+| Ilustrasi | hero, layar kosong | hero dashboard, login, kartu ajakan, keadaan kosong — **tidak** di tabel/halaman kerja padat | Lihat §8 |
+
+### 12.2 Kapan oranye dipakai di web
+
+Hanya untuk: **aksi utama** (satu per area, mis. "Daftarkan Pedagang"), **menu aktif** (`--c-primary-soft` + teks `#9A3412`), **sorotan data** (batang hari ini, garis "Sekarang" di linimasa, titik lonceng), dan kartu ajakan di sidebar (gradasi cokelat kecap → oranye). Selain itu netral: teks cokelat tua, garis `--c-border`, kartu putih. Status selalu memakai warna status §2.3, bukan oranye.
+
+### 12.3 Komponen web
+
+| Komponen | Aturan |
+|---|---|
+| Sidebar | Kartu putih melayang 248px, sudut 28, jarak 20 dari tepi, `position: sticky`. Logo (kotak oranye + ikon gerobak) + "KAKI LIMA / Portal Admin". Tombol ciutkan bulat 32px menempel di tepi kanan kartu. Menu 46px, ikon 22 + label 16. Badge: **kuning** = antrian (Pedagang: menunggu verifikasi), **merah** = masalah (Laporan Masalah terbuka). Pemisah, lalu Pengaturan Sistem & Keluar. Kartu ajakan gelap bergradasi cokelat kecap → oranye dengan ilustrasi gerobak + tombol putih "Daftarkan". Mode ikon (≤1099px atau diciutkan): lebar 84, badge jadi angka kecil di pojok ikon, kartu ajakan jadi tombol + oranye, label lewat `title`/tooltip |
+| Sidebar: perilaku scroll *(wajib)* | **Kartu tetap:** `position: fixed`, `top/bottom: 20px`, tinggi = layar − 40, `overflow: hidden`; konten utama scroll di dokumen biasa dengan kolom kosong selebar sidebar. Kartu dibagi tiga: **(a) kepala** logo + tombol ciutkan (tombol di dalam kepala, rata kanan, tidak pernah terpotong) — diam; **(b) daftar menu** `flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden` — **satu-satunya bagian yang scroll**, scrollbar tipis 6px berwarna garis di dalam kartu, muncul saat hover (`scrollbar-width: thin` untuk Firefox), `scrollbar-gutter: stable`; **(c) kaki** kartu ajakan — diam. **Tidak boleh ada scroll horizontal**: label panjang dipotong "…" dengan `title`. Tinggi layar < 860px: kartu ajakan diringkas jadi tombol "+ Daftarkan pedagang" tanpa ilustrasi |
+| Menu bertingkat | Maksimal **3 level**. Induk berupa tombol dengan chevron (putar 90° saat terbuka, `aria-expanded`); ketuk induk untuk buka/tutup. Level 2: tinggi 40, teks 15, indentasi + garis panduan vertikal 1,5px `--c-border`; level 3: tinggi 36, teks 14, indentasi tambahan. Item aktif di level mana pun = latar oranye lembut. Badge induk disembunyikan saat terbuka karena angkanya tampil di item submenu (mis. "Menunggu verifikasi 6"). Mode ikon: submenu **disembunyikan** (bukan flyout) — mengetuk ikon induk membuka halaman utama menu itu; dipilih karena paling sederhana dan tidak menambah perilaku hover |
+| Hero sapaan | Kartu gradasi `--hero-grad`, sudut 28, tinggi ±176–220. Tiga kolom: teks (tanggal · jam, sapaan, ringkasan antrian) \| ilustrasi gerobak 190–236px berdiri di tepi bawah \| tombol bulat Cari & Lonceng (titik oranye). Ilustrasi disembunyikan bila konten < 640px. Kartu angka harus tetap terlihat di layar 900px |
+| Kartu angka | 4 kolom (2×2 bila sempit): ikon 40 dalam kotak berwarna lembut, label 14, angka 32/800, perubahan vs kemarin dengan **panah + teks** ("naik 5 dari kemarin"); hijau = baik, merah = buruk, oranye-cokelat = perlu perhatian |
+| Daftar "Perlu tindakan" | Baris kartu `--c-surface-2` sudut 20: ikon jenis, judul 16 tebal, keterangan 14 (umur/tanggal), chip status atau tag, panah bulat. Urut paling lama di atas. Tautan "Lihat semua" |
+| Tag non-status | Garis tipis + ikon (mis. "Blokir berulang", "Di bawah 70%"). Dipakai untuk penanda yang **bukan** status di STATUS_FLOW, agar tidak tertukar dengan chip status |
+| Kolom kanan | Kartu profil (avatar inisial gradasi, nama, peran) + tiga cincin 66px; "Aktivitas hari ini" berupa linimasa jam |
+
+### 12.4 Aturan grafik
+
+1. Tanpa pustaka di mockup; implementasi boleh memakai pustaka grafik asal mengikuti aturan ini.
+2. **Batang waktu:** data biasa `--c-primary-soft` bergaris `#F4B183`; satu batang sorotan (hari ini) oranye penuh + pil angka gelap. Setiap batang berlabel angka; sumbu Y 4–5 garis putus-putus berlabel; label X di bawah ("Kam 13" … "Hari ini").
+3. **Per status:** batang horizontal, **chip status (teks + titik)** di kiri, angka di kanan, isian = warna titik status (Selesai = hijau pekat). Tidak pernah legenda warna saja.
+4. **Cincin:** 66px, garis 7, persen di tengah, label di bawah; warna: hijau (kualitas), oranye (aktivitas), biru (layanan admin).
+5. **Linimasa:** blok latar lembut keluarga warna status + garis kiri 4px warna pekat + jam di dalam teks; garis "Sekarang" oranye.
+6. **Peta:** pin Keliling = lingkaran oranye + cincin + ikon gerobak; pin Mangkal = pin tetes cokelat kecap + ikon toko (bentuk berbeda, bukan hanya warna). Legenda dengan jumlah. Pin ini juga acuan untuk peta HP.
+7. Setiap grafik punya teks alternatif (`role="img"` + `aria-label` berisi angka) dan ringkasan angka di kaki kartu.

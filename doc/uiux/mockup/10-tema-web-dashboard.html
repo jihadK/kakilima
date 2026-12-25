@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KAKI LIMA Admin — Dashboard (Review Tema Web)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* =========================================================
+   KAKI LIMA — TOKEN WEB ADMIN (Draf untuk review)
+   Palet = palet HP v1 "Gerobak Hangat" (disetujui). Sumber: doc/uiux/DESIGN_SYSTEM.md §12
+   ========================================================= */
+:root {
+  /* Palet bersama HP (disetujui) */
+  --c-primary: #C2410C; --c-primary-hover: #9A3412; --c-primary-soft: #FFEDD5; --c-on-primary: #FFFFFF;
+  --c-secondary: #7C2D12; --c-secondary-soft: #F5E6D8;
+  --c-surface: #FFFFFF; --c-surface-2: #FBF6F0;
+  --c-border: #EBE3DA; --c-border-strong: #8F7766;
+  --c-text: #2A1D14; --c-text-muted: #6B5547; --c-text-disabled: #A8978A;
+  --c-ink: #2A1D14; --c-on-ink: #FFFFFF;
+  --c-success: #15803D; --c-success-soft: #DCFCE7;
+  --c-warning: #B45309; --c-warning-soft: #FEF3C7;
+  --c-danger: #B91C1C;  --c-danger-soft: #FEE2E2;
+  --c-info: #1D4ED8;    --c-info-soft: #DBEAFE;
+  --hero-grad: linear-gradient(180deg, #FFE4CC 0%, #FFEFE0 55%, #FFF8F0 100%);
+
+  /* Status (STATUS_FLOW §6) — sama persis dengan HP */
+  --st-kuning-bg:#FEF3C7; --st-kuning-fg:#78350F; --st-kuning-dot:#D97706;
+  --st-ungu-bg:#EDE9FE;   --st-ungu-fg:#5B21B6;   --st-ungu-dot:#7C3AED;
+  --st-biru-bg:#DBEAFE;   --st-biru-fg:#1E3A8A;   --st-biru-dot:#2563EB;
+  --st-hijaumuda-bg:#DCFCE7; --st-hijaumuda-fg:#166534; --st-hijaumuda-dot:#22C55E;
+  --st-hijau-bg:#15803D;  --st-hijau-fg:#FFFFFF;  --st-hijau-dot:#FFFFFF;
+  --st-merah-bg:#FEE2E2;  --st-merah-fg:#991B1B;  --st-merah-dot:#DC2626;
+  --st-abu-bg:#E7E5E4;    --st-abu-fg:#44403C;    --st-abu-dot:#78716C;
+
+  /* Khusus web: latar netral hangat untuk kerja lama */
+  --w-bg:   #F5F2ED;  /* abu-krem sangat terang */
+  --w-bg-2: #EDE7DF;  /* kolom kanan */
+
+  /* Tipografi web */
+  --font: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
+  --fs-cap: 13px; --lh-cap: 18px;     /* label pendek, sumbu grafik */
+  --fs-sm: 14px;  --lh-sm: 20px;      /* teks tabel, keterangan */
+  --fs-base: 15px; --lh-base: 22px;   /* teks dasar web */
+  --fs-lg: 16px;  --lh-lg: 24px;      /* judul baris, menu */
+  --fs-title: 18px; --lh-title: 26px; /* judul kartu */
+  --fs-h2: 22px; --lh-h2: 30px;
+  --fs-stat: 32px; --lh-stat: 38px;   /* angka kartu */
+  --fs-hero: 34px; --lh-hero: 42px;   /* sapaan (30/38 bila sempit) */
+
+  /* Bentuk */
+  --r-sm: 10px; --r-md: 14px; --r-lg: 20px; --r-xl: 24px; --r-2xl: 28px; --r-pill: 999px;
+  --shadow-card: 0 1px 2px rgba(124,45,18,.05), 0 6px 20px rgba(124,45,18,.06);
+  --shadow-float: 0 10px 30px rgba(124,45,18,.10);
+
+  /* Tata letak */
+  --sb-w: 268px;   /* 20 jarak + 248 kartu */
+  --rc-w: 340px;
+  --row-h: 48px;   /* kepadatan tabel nyaman; rapat 40px */
+}
+@media (max-width: 1360px) { :root { --rc-w: 300px; } }
+@media (max-width: 1099px) { :root { --sb-w: 104px; } }
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font-family: var(--font); font-size: var(--fs-base); line-height: var(--lh-base); color: var(--c-text); background: var(--w-bg); }
+a { color: inherit; }
+svg.i { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: 0 0 auto; }
+svg.i.sm { width: 18px; height: 18px; }
+:focus-visible { outline: 3px solid var(--c-info); outline-offset: 2px; }
+
+.app { display: grid; grid-template-columns: var(--sb-w) minmax(0, 1fr) var(--rc-w); min-height: 100vh; }
+
+/* ================= Sidebar (kartu tetap, hanya menu yang scroll) =================
+   .sb-col = kolom kosong selebar sidebar di grid; kartu sendiri position: fixed.
+   Kartu: overflow hidden, tinggi = viewport - 40. Isi: kepala (tetap) | menu (scroll) | kaki (tetap). */
+.sb-col { min-width: 0; }
+.sidebar {
+  position: fixed; z-index: 20; top: 20px; bottom: 20px; left: 20px; width: calc(var(--sb-w) - 20px);
+  background: var(--c-surface); border-radius: var(--r-2xl); box-shadow: var(--shadow-float);
+  display: flex; flex-direction: column; overflow: hidden; padding: 18px 0 14px;
+}
+/* (a) Kepala */
+.sb-head { flex: 0 0 auto; display: flex; align-items: center; gap: 10px; padding: 0 14px 14px 20px; min-width: 0; }
+.brand-logo { width: 40px; height: 40px; border-radius: 12px; background: var(--c-primary); color: #FFF; display: grid; place-items: center; flex: 0 0 auto; }
+.brand-logo svg { width: 24px; height: 24px; }
+.brand-name { flex: 1; min-width: 0; font-size: 19px; line-height: 22px; font-weight: 800; letter-spacing: .3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.brand-name span { display: block; font-size: 12px; font-weight: 600; color: var(--c-text-muted); letter-spacing: 0; line-height: 14px; }
+.collapse {
+  flex: 0 0 auto; width: 36px; height: 36px; border-radius: 50%; padding: 0; border: 0; cursor: pointer;
+  background: var(--c-primary-soft); color: var(--c-primary-hover); display: grid; place-items: center;
+}
+.collapse:hover { background: #FED7AA; }
+.collapse svg { width: 18px; height: 18px; transition: transform .2s; }
+/* (b) Menu — satu-satunya bagian yang scroll, scrollbar tipis di DALAM kartu */
+.sb-menu {
+  flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 2px 8px 8px 14px;
+  scrollbar-gutter: stable; scrollbar-width: thin; scrollbar-color: transparent transparent;
+}
+.sb-menu:hover, .sb-menu:focus-within { scrollbar-color: #D9CBBD transparent; }
+.sb-menu::-webkit-scrollbar { width: 6px; }
+.sb-menu::-webkit-scrollbar-track { background: transparent; }
+.sb-menu::-webkit-scrollbar-thumb { background: transparent; border-radius: 3px; }
+.sb-menu:hover::-webkit-scrollbar-thumb { background: #D9CBBD; }
+.nav, .subnav { list-style: none; margin: 0; padding: 0; }
+.nav { display: flex; flex-direction: column; gap: 4px; }
+.nav-item {
+  display: flex; align-items: center; gap: 12px; width: 100%; min-width: 0; height: 46px; padding: 0 12px;
+  border: 0; background: none; border-radius: var(--r-md); cursor: pointer; text-align: left;
+  text-decoration: none; color: var(--c-text-muted); font: inherit; font-size: var(--fs-lg); font-weight: 600; position: relative;
+}
+.nav-item:hover { background: var(--c-surface-2); color: var(--c-text); }
+.nav-item.active { background: var(--c-primary-soft); color: var(--c-primary-hover); font-weight: 800; }
+.nav-item .lbl { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nav-item .chev { width: 18px; height: 18px; transition: transform .2s; color: var(--c-text-muted); }
+.has-sub[aria-expanded="true"] .chev { transform: rotate(90deg); }
+.has-sub[aria-expanded="true"] > .badge { display: none; }   /* angka pindah ke submenu saat terbuka */
+.has-sub[aria-expanded="false"] + .subnav { display: none; }
+/* Submenu level 2 & 3: indentasi + garis panduan */
+.subnav { margin: 2px 0 6px 23px; padding-left: 12px; border-left: 1.5px solid var(--c-border); display: flex; flex-direction: column; gap: 2px; }
+.subnav .nav-item { height: 40px; font-size: var(--fs-base); gap: 8px; padding: 0 10px; }
+.subnav .subnav { margin-left: 10px; }
+.subnav .subnav .nav-item { height: 36px; font-size: var(--fs-sm); }
+.subnav .nav-item.active { background: var(--c-primary-soft); color: var(--c-primary-hover); font-weight: 800; }
+.badge { flex: 0 0 auto; min-width: 24px; height: 22px; padding: 0 7px; border-radius: var(--r-pill); font-size: 12px; font-weight: 800; display: inline-grid; place-items: center; }
+.badge.kuning { background: var(--st-kuning-bg); color: var(--st-kuning-fg); }
+.badge.merah { background: var(--c-danger); color: #FFF; }
+.sep { height: 1px; background: var(--c-border); margin: 12px 8px; }
+/* (c) Kaki: kartu ajakan */
+.sb-foot { flex: 0 0 auto; padding: 10px 16px 0; }
+.cta {
+  border-radius: var(--r-xl); background: linear-gradient(150deg, #7C2D12 0%, #A3360F 55%, #C2410C 100%); color: #FFF;
+  padding: 12px 16px 16px; display: flex; flex-direction: column;
+}
+/* Ilustrasi = area sendiri bertinggi tetap di atas teks (tidak pernah menimpa teks) */
+.cta .ilus-box { height: 96px; display: flex; justify-content: center; align-items: flex-end; margin-bottom: 8px; }
+.cta .ilus { width: 133px; height: 96px; }
+.cta h3 { margin: 0; font-size: 17px; line-height: 22px; font-weight: 800; }
+.cta p { margin: 4px 0 12px; font-size: var(--fs-cap); line-height: 18px; opacity: .92; }
+.cta .btn { align-self: flex-start; background: #FFF; color: var(--c-primary-hover); }
+.sb-foot .cta-compact { display: none; width: 100%; }
+.cta-mini { display: none; width: 56px; height: 56px; margin: 0 auto; border-radius: var(--r-md); background: var(--c-primary); color: #FFF; place-items: center; border: 0; cursor: pointer; }
+/* Layar pendek: kartu ajakan diringkas jadi satu tombol agar menu punya ruang */
+@media (max-height: 859px) {
+  .cta { display: none; }
+  .sb-foot .cta-compact { display: flex; }
+}
+
+/* Mode ikon saja (tombol ciutkan atau lebar < 1100px). Submenu disembunyikan;
+   mengetuk induk membuka halaman utamanya. Badge menjadi angka kecil di pojok ikon. */
+body.sb-mini { --sb-w: 104px; }
+body.sb-mini .sb-head { flex-direction: column; padding: 0 0 12px; gap: 10px; }
+body.sb-mini .brand-name, body.sb-mini .nav-item .lbl, body.sb-mini .chev, body.sb-mini .subnav,
+body.sb-mini .cta, body.sb-mini .cta-compact { display: none !important; }
+body.sb-mini .collapse svg { transform: rotate(180deg); }
+body.sb-mini .sb-menu { padding: 2px 6px 8px 12px; }
+body.sb-mini .nav-item { width: 56px; justify-content: center; padding: 0; margin: 0 auto; }
+body.sb-mini .has-sub > .badge { display: inline-grid !important; }
+body.sb-mini .nav-item .badge { position: absolute; top: 3px; right: 1px; min-width: 18px; height: 18px; padding: 0 5px; font-size: 11px; }
+body.sb-mini .sep { width: 40px; margin: 12px auto; }
+body.sb-mini .cta-mini { display: grid; }
+@media (max-width: 1099px) {
+  .sb-head { flex-direction: column; padding: 0 0 12px; gap: 10px; }
+  .collapse { display: none; }
+  .brand-name, .nav-item .lbl, .chev, .subnav, .cta, .cta-compact { display: none !important; }
+  .sb-menu { padding: 2px 6px 8px 12px; }
+  .nav-item { width: 56px; justify-content: center; padding: 0; margin: 0 auto; }
+  .has-sub > .badge { display: inline-grid !important; }
+  .nav-item .badge { position: absolute; top: 3px; right: 1px; min-width: 18px; height: 18px; padding: 0 5px; font-size: 11px; }
+  .sep { width: 40px; margin: 12px auto; }
+  .cta-mini { display: grid; }
+}
+
+/* ================= Konten utama ================= */
+.main { padding: 20px 28px 40px; min-width: 0; container-type: inline-size; }
+/* Hero: teks | ilustrasi | tombol — tidak pernah saling menimpa */
+.hero {
+  position: relative; overflow: hidden; border-radius: var(--r-2xl); background: var(--hero-grad);
+  min-height: 176px; padding: 24px 28px 0; display: flex; gap: 16px; align-items: stretch;
+}
+.hero .txt { flex: 1; min-width: 0; align-self: center; padding-bottom: 24px; }
+.hero .date { font-size: var(--fs-sm); font-weight: 600; color: var(--c-text-muted); }
+.hero h1 { margin: 4px 0 8px; font-size: 30px; line-height: 38px; font-weight: 800; letter-spacing: -.6px; }
+.hero .sum { font-size: var(--fs-base); color: var(--c-text-muted); }
+.hero .sum b { color: var(--c-text); }
+.hero .ilus { display: none; flex: 0 0 auto; width: 190px; align-self: flex-end; margin-bottom: -10px; pointer-events: none; }
+.hero .tools { align-self: flex-start; display: flex; gap: 10px; }
+@container (min-width: 640px) { .hero .ilus { display: block; } }
+@container (min-width: 760px) { .hero .ilus { width: 236px; } .hero h1 { font-size: var(--fs-hero); line-height: var(--lh-hero); } }
+.rbtn { width: 48px; height: 48px; border-radius: 50%; background: var(--c-surface); border: 0; color: var(--c-text); box-shadow: var(--shadow-card); display: grid; place-items: center; cursor: pointer; position: relative; }
+.rbtn .dot { position: absolute; top: 11px; right: 12px; width: 10px; height: 10px; border-radius: 50%; background: var(--c-primary); border: 2px solid var(--c-surface); }
+
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 20px; }
+@media (max-width: 1180px) and (min-width: 1100px), (max-width: 760px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.card { background: var(--c-surface); border-radius: var(--r-xl); box-shadow: var(--shadow-card); padding: 20px; min-width: 0; }
+.stat { display: flex; flex-direction: column; gap: 6px; padding: 18px; }
+.stat .top { display: flex; align-items: center; gap: 10px; }
+.stat .ic { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; flex: 0 0 auto; }
+.stat .ic.or { background: var(--c-primary-soft); color: var(--c-primary-hover); }
+.stat .ic.gr { background: var(--c-success-soft); color: var(--c-success); }
+.stat .ic.ye { background: var(--st-kuning-bg); color: var(--st-kuning-fg); }
+.stat .ic.re { background: var(--c-danger-soft); color: var(--c-danger); }
+.stat .lbl { font-size: var(--fs-sm); line-height: 18px; color: var(--c-text-muted); font-weight: 600; min-height: 36px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; align-self: center; padding-top: 2px; }
+.stat .top { align-items: center; }
+.stat .delta { margin-top: auto; }
+.stat .val { font-size: var(--fs-stat); line-height: var(--lh-stat); font-weight: 800; font-variant-numeric: tabular-nums; }
+.stat .val small { font-size: var(--fs-sm); font-weight: 600; color: var(--c-text-muted); }
+.delta { display: inline-flex; align-items: center; gap: 4px; font-size: var(--fs-cap); font-weight: 700; }
+.delta.up-good, .delta.down-good { color: var(--c-success); }
+.delta.up-bad { color: var(--c-danger); }
+.delta.warn { color: var(--c-warning); }
+.delta svg { width: 16px; height: 16px; }
+
+.row2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; margin-top: 16px; }
+.row3 { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 16px; margin-top: 16px; }
+@media (max-width: 1240px) { .row2, .row3 { grid-template-columns: minmax(0, 1fr); } }
+.ch-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.ch-head h2 { margin: 0; font-size: var(--fs-title); line-height: var(--lh-title); font-weight: 800; }
+.ch-head .sub { font-size: var(--fs-sm); color: var(--c-text-muted); }
+.ch-head a { font-size: var(--fs-sm); font-weight: 700; color: var(--c-primary-hover); text-decoration: none; white-space: nowrap; padding: 4px 0; }
+.ch-head a:hover { text-decoration: underline; }
+
+/* Grafik batang 7 hari (HTML/CSS) */
+.bars { position: relative; height: 200px; margin: 30px 0 0 40px; }
+.grid-l { position: absolute; left: 0; right: 0; border-top: 1px dashed var(--c-border); }
+.grid-l span { position: absolute; left: -40px; top: -9px; width: 32px; text-align: right; font-size: 12px; color: var(--c-text-muted); font-variant-numeric: tabular-nums; }
+.grid-l.base { border-top: 1.5px solid var(--c-border-strong); }
+.cols { position: absolute; inset: 0; display: flex; align-items: flex-end; gap: 6px; }
+.col { flex: 1; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; position: relative; }
+.col .bar { width: min(38px, 72%); border-radius: 10px 10px 4px 4px; background: var(--c-primary-soft); border: 1.5px solid #F4B183; border-bottom: 0; }
+.col .v { font-size: 12px; font-weight: 700; color: var(--c-text-muted); margin-bottom: 4px; font-variant-numeric: tabular-nums; }
+.col.today .bar { background: var(--c-primary); border-color: var(--c-primary); }
+.col.today .v { background: var(--c-ink); color: #FFF; padding: 3px 10px; border-radius: var(--r-pill); font-size: 13px; position: relative; margin-bottom: 8px; }
+.col.today .v::after { content: ""; position: absolute; left: 50%; bottom: -5px; margin-left: -5px; border: 5px solid transparent; border-bottom: 0; border-top-color: var(--c-ink); }
+.xl { display: flex; gap: 6px; margin: 8px 0 0 40px; }
+.xl span { flex: 1; text-align: center; font-size: 12px; color: var(--c-text-muted); white-space: nowrap; }
+.xl span.today { color: var(--c-primary-hover); font-weight: 800; }
+.ch-foot { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--c-border); font-size: var(--fs-sm); color: var(--c-text-muted); }
+.ch-foot b { color: var(--c-text); }
+
+/* Batang horizontal per status */
+/* Satu grid untuk semua baris: kolom label selebar chip terpanjang, chip tidak pernah terpotong */
+.sbars { display: grid; grid-template-columns: max-content minmax(48px, 1fr) 36px; align-items: center; gap: 6px 10px; }
+.srow { display: contents; }
+.srow .chip { max-width: none; overflow: visible; }
+.srow .trk { height: 10px; border-radius: var(--r-pill); background: var(--c-surface-2); overflow: hidden; }
+.srow .trk i { display: block; height: 100%; border-radius: var(--r-pill); }
+.srow .n { text-align: right; font-weight: 800; font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
+
+/* Chip status (sama dengan HP, ukuran web) */
+.chip { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: var(--r-pill); font-size: 13px; font-weight: 700; line-height: 1; white-space: nowrap; max-width: 100%; overflow: hidden; }
+.chip::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex: 0 0 auto; }
+.chip.kuning { background: var(--st-kuning-bg); color: var(--st-kuning-fg); } .chip.kuning::before { background: var(--st-kuning-dot); }
+.chip.ungu { background: var(--st-ungu-bg); color: var(--st-ungu-fg); } .chip.ungu::before { background: var(--st-ungu-dot); }
+.chip.biru { background: var(--st-biru-bg); color: var(--st-biru-fg); } .chip.biru::before { background: var(--st-biru-dot); }
+.chip.hijaumuda { background: var(--st-hijaumuda-bg); color: var(--st-hijaumuda-fg); } .chip.hijaumuda::before { background: var(--st-hijaumuda-dot); }
+.chip.hijau { background: var(--st-hijau-bg); color: var(--st-hijau-fg); } .chip.hijau::before { background: var(--st-hijau-dot); }
+.chip.merah { background: var(--st-merah-bg); color: var(--st-merah-fg); } .chip.merah::before { background: var(--st-merah-dot); }
+.chip.abu { background: var(--st-abu-bg); color: var(--st-abu-fg); } .chip.abu::before { background: var(--st-abu-dot); }
+.tag { display: inline-flex; align-items: center; gap: 4px; height: 26px; padding: 0 10px; border-radius: var(--r-sm); font-size: 13px; font-weight: 700; white-space: nowrap; border: 1px solid; }
+.tag.danger { color: var(--c-danger); border-color: #F5B5B5; background: #FFF; }
+.tag.warn { color: var(--c-warning); border-color: #F3C98B; background: #FFF; }
+.tag svg { width: 15px; height: 15px; }
+
+/* Perlu tindakan */
+.todo { display: flex; flex-direction: column; gap: 8px; }
+.trow {
+  display: flex; align-items: center; gap: 14px; padding: 12px 12px 12px 14px; border-radius: var(--r-lg);
+  background: var(--c-surface-2); text-decoration: none; color: inherit; border: 1px solid transparent;
+}
+.trow:hover { border-color: var(--c-border); background: #FFF; }
+.trow .ic { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; flex: 0 0 auto; background: var(--c-surface); color: var(--c-secondary); box-shadow: var(--shadow-card); }
+.trow .tx { flex: 1; min-width: 0; }
+.trow .t1 { font-size: var(--fs-lg); line-height: 22px; font-weight: 700; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.trow .t2 { font-size: var(--fs-sm); line-height: 20px; color: var(--c-text-muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+/* Chip/tag di baris sendiri di bawah keterangan, judul mendapat lebar penuh */
+.trow .stt { display: block; margin-top: 6px; }
+.trow .go { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: var(--c-text); flex: 0 0 auto; }
+.trow:hover .go { background: var(--c-primary-soft); color: var(--c-primary-hover); }
+
+/* Peta mini */
+.map { border-radius: var(--r-lg); overflow: hidden; background: #F3ECE2; }
+.map svg { display: block; width: 100%; height: auto; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 12px; font-size: var(--fs-sm); color: var(--c-text-muted); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend b { color: var(--c-text); }
+.legend svg { width: 22px; height: 22px; }
+
+/* ================= Kolom kanan ================= */
+.right { background: var(--w-bg-2); border-radius: 32px 0 0 32px; padding: 20px 22px 32px; min-width: 0; }
+.profile { text-align: center; padding: 22px 18px 18px; }
+.ava { width: 84px; height: 84px; border-radius: 50%; margin: 0 auto; display: grid; place-items: center; font-size: 28px; font-weight: 800; color: #FFF; background: linear-gradient(150deg, #C2410C, #7C2D12); box-shadow: 0 0 0 5px var(--c-primary-soft); }
+.profile .nm { margin-top: 12px; font-size: var(--fs-title); font-weight: 800; }
+.profile .rl { font-size: var(--fs-sm); color: var(--c-text-muted); }
+.rings { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 18px; }
+.ring { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.ring .rw { position: relative; width: 66px; height: 66px; }
+.ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.ring .p { position: absolute; inset: 0; display: grid; place-items: center; font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.ring .rl2 { font-size: 12px; line-height: 16px; color: var(--c-text-muted); font-weight: 600; }
+.act-h { display: flex; align-items: center; justify-content: space-between; margin: 26px 2px 4px; }
+.act-h h2 { margin: 0; font-size: var(--fs-title); font-weight: 800; }
+.act-h .sub { font-size: var(--fs-sm); color: var(--c-text-muted); }
+.tl { position: relative; height: 352px; margin-top: 12px; }
+.tl .hr { position: absolute; left: 0; right: 0; height: 0; border-top: 1px dashed #D8CCBE; }
+.tl .hr span { position: absolute; left: 0; top: -10px; font-size: 12px; color: var(--c-text-muted); font-variant-numeric: tabular-nums; background: var(--w-bg-2); padding-right: 6px; }
+.ev { position: absolute; left: 52px; right: 0; height: 42px; border-radius: 12px; padding: 4px 10px 4px 12px; border-left: 4px solid; overflow: hidden; }
+.ev .e1 { font-size: 13px; line-height: 17px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--c-text); }
+.ev .e2 { font-size: 12px; line-height: 16px; color: var(--c-text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ev.hijau { background: var(--c-success-soft); border-color: var(--c-success); }
+.ev.kuning { background: var(--st-kuning-bg); border-color: var(--st-kuning-dot); }
+.ev.biru { background: var(--st-biru-bg); border-color: var(--st-biru-dot); }
+.ev.merah { background: var(--st-merah-bg); border-color: var(--st-merah-dot); }
+.now { position: absolute; left: 44px; right: 0; border-top: 2px solid var(--c-primary); z-index: 0; }
+.now::before { content: ""; position: absolute; left: -5px; top: -6px; width: 10px; height: 10px; border-radius: 50%; background: var(--c-primary); }
+.now span { position: absolute; right: 0; top: -20px; font-size: 11px; font-weight: 800; color: var(--c-primary-hover); }
+
+/* Tablet: kolom kanan pindah ke bawah */
+@media (max-width: 959px) {
+  .app { grid-template-columns: var(--sb-w) minmax(0, 1fr); }
+  .right { grid-column: 2; border-radius: 32px 32px 0 0; margin: 0 20px; }
+}
+
+/* Tombol */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: var(--r-md); border: 1.5px solid transparent; font: inherit; font-size: var(--fs-base); font-weight: 800; text-decoration: none; cursor: pointer; white-space: nowrap; }
+.btn-primary { background: var(--c-primary); color: #FFF; } .btn-primary:hover { background: var(--c-primary-hover); }
+.btn-outline { background: #FFF; color: var(--c-primary-hover); border-color: var(--c-primary); }
+.btn-ghost { background: #FFF; color: var(--c-text); border-color: var(--c-border-strong); }
+.btn-danger { background: var(--c-danger); color: #FFF; }
+.btn:disabled { background: var(--c-surface-2); color: var(--c-text-disabled); border-color: var(--c-border); cursor: not-allowed; }
+.btn-sm { min-height: 36px; padding: 0 12px; font-size: var(--fs-sm); border-radius: var(--r-sm); }
+
+/* ================= Panel token web ================= */
+.tokens { max-width: 1360px; margin: 32px auto 64px; padding: 0 20px; }
+.tokens > .card { padding: 28px; }
+.tokens h2 { margin: 0 0 4px; font-size: var(--fs-h2); }
+.tokens .lead { margin: 0; color: var(--c-text-muted); }
+.tokens h3 { font-size: var(--fs-title); margin: 26px 0 10px; padding-bottom: 6px; border-bottom: 1px solid var(--c-border); }
+.tgrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 40px; }
+@media (max-width: 1000px) { .tgrid { grid-template-columns: minmax(0, 1fr); } }
+.tt { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); line-height: var(--lh-sm); }
+.tt th, .tt td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--c-border); vertical-align: middle; }
+.tt th { font-size: 12px; color: var(--c-text-muted); text-transform: uppercase; letter-spacing: .5px; }
+.tt code { font-family: ui-monospace, Consolas, monospace; font-size: 12.5px; color: var(--c-text-muted); }
+/* Tabel data dengan dua kepadatan */
+.dtable { width: 100%; border-collapse: separate; border-spacing: 0; font-size: var(--fs-sm); }
+.dtable th { height: 40px; text-align: left; padding: 0 14px; font-size: 12px; font-weight: 700; color: var(--c-text-muted); text-transform: uppercase; letter-spacing: .5px; background: var(--c-surface-2); }
+.dtable th:first-child { border-radius: 12px 0 0 12px; } .dtable th:last-child { border-radius: 0 12px 12px 0; }
+.dtable td { height: var(--row-h); padding: 0 14px; border-bottom: 1px solid var(--c-border); }
+.dtable tr:hover td { background: #FFFBF6; }
+.dtable .num { text-align: right; font-variant-numeric: tabular-nums; }
+.dtable.dense { --row-h: 40px; }
+.seg2 { display: inline-flex; background: var(--c-surface-2); border-radius: var(--r-md); padding: 4px; gap: 4px; }
+.seg2 button { font: inherit; font-size: var(--fs-sm); font-weight: 700; border: 0; background: transparent; padding: 0 14px; height: 34px; border-radius: 10px; cursor: pointer; color: var(--c-text-muted); }
+.seg2 button[aria-pressed="true"] { background: #FFF; color: var(--c-text); box-shadow: var(--shadow-card); }
+.empty { display: flex; align-items: center; gap: 18px; padding: 18px; border-radius: var(--r-lg); background: var(--hero-grad); }
+.empty .ilus { width: 170px; flex: 0 0 auto; }
+.empty h4 { margin: 0; font-size: var(--fs-title); }
+.empty p { margin: 4px 0 0; color: var(--c-text-muted); font-size: var(--fs-sm); }
+.callout { margin-top: 18px; padding: 14px 16px; border-radius: var(--r-lg); background: var(--c-warning-soft); border-left: 4px solid var(--c-warning); font-size: var(--fs-sm); line-height: 21px; }
+.callout ul { margin: 6px 0 0; padding-left: 20px; }
+.demo { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+</style>
+</head>
+<body>
+
+<!-- ================= SPRITE ================= -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-dash" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></symbol>
+    <symbol id="i-store" viewBox="0 0 24 24"><path d="m2 7 4.4-4.4A2 2 0 0 1 7.8 2h8.4a2 2 0 0 1 1.4.6L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/><path d="M2 7h20v3a2 2 0 0 1-2 2 2.5 2.5 0 0 1-2-1 2.5 2.5 0 0 1-4 0 2.5 2.5 0 0 1-4 0 2.5 2.5 0 0 1-4 0 2.5 2.5 0 0 1-2 1 2 2 0 0 1-2-2Z"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></symbol>
+    <symbol id="i-receipt" viewBox="0 0 24 24"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 8h8M8 12h8M8 16h5"/></symbol>
+    <symbol id="i-tag" viewBox="0 0 24 24"><path d="M12.6 2.6A2 2 0 0 0 11.2 2H4a2 2 0 0 0-2 2v7.2a2 2 0 0 0 .6 1.4l8.7 8.7a2.4 2.4 0 0 0 3.4 0l6.6-6.6a2.4 2.4 0 0 0 0-3.4z"/><circle cx="7.5" cy="7.5" r="1"/></symbol>
+    <symbol id="i-flag" viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/></symbol>
+    <symbol id="i-chev-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+    <symbol id="i-chev-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="m22 7-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="m22 17-8.5-8.5-5 5L2 7"/><path d="M16 17h6v-6"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+    <symbol id="i-user-check" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m16 11 2 2 4-4"/></symbol>
+    <symbol id="i-user-x" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m17 8 5 5M22 8l-5 5"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3"/><path d="M12 9v4M12 17h.01"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.7 9a1 1 0 0 1-.6 0C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.2-2.7a1.2 1.2 0 0 1 1.6 0C14.5 3.8 17 5 19 5a1 1 0 0 1 1 1z"/><path d="M12 8v4M12 16h.01"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+    <symbol id="i-map" viewBox="0 0 24 24"><path d="M14.1 5.9 9.9 3.8a2 2 0 0 0-1.8 0L3.6 6a1 1 0 0 0-.6.9v13.4a1 1 0 0 0 1.4.9l4.1-2a2 2 0 0 1 1.8 0l4.2 2.1a2 2 0 0 0 1.8 0l4.1-2.1a1 1 0 0 0 .6-.9V4.7a1 1 0 0 0-1.4-.9l-4.1 2a2 2 0 0 1-1.8 0Z"/><path d="M15 5.8v15M9 3.2v15"/></symbol>
+    <symbol id="i-gerobak" viewBox="0 0 24 24"><rect x="9" y="5" width="12" height="9" rx="1.5"/><path d="M9 8H6.5L5 6"/><circle cx="12" cy="18" r="2"/><circle cx="18" cy="18" r="2"/><path d="M2 11h4M3 14.5h3"/></symbol>
+
+    <!-- Pin peta (sama dengan HP) -->
+    <symbol id="pin-keliling" viewBox="0 0 40 40">
+      <circle cx="20" cy="20" r="19" fill="#C2410C" opacity=".18"/>
+      <circle cx="20" cy="20" r="13" fill="#C2410C" stroke="#FFFFFF" stroke-width="3"/>
+      <g transform="translate(12.5 12.5) scale(.62)" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="5" width="12" height="9" rx="1.5"/><path d="M9 8H6.5L5 6"/><circle cx="12" cy="18" r="2"/><circle cx="18" cy="18" r="2"/><path d="M2 11h4M3 14.5h3"/></g>
+    </symbol>
+    <symbol id="pin-mangkal" viewBox="0 0 40 48">
+      <path d="M20 46s-15-13-15-26a15 15 0 0 1 30 0c0 13-15 26-15 26z" fill="#7C2D12" stroke="#FFFFFF" stroke-width="3"/>
+      <g transform="translate(11.5 11) scale(.7)" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m2 7 4.4-4.4A2 2 0 0 1 7.8 2h8.4a2 2 0 0 1 1.4.6L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M2 7h20v3a2 2 0 0 1-2 2 2.5 2.5 0 0 1-2-1 2.5 2.5 0 0 1-4 0 2.5 2.5 0 0 1-4 0 2.5 2.5 0 0 1-4 0 2.5 2.5 0 0 1-2 1 2 2 0 0 1-2-2Z"/></g>
+    </symbol>
+
+    <!-- Ilustrasi gerobak bakso & Pak Kumis — identik dengan doc/uiux/assets/ilustrasi-gerobak.svg -->
+    <symbol id="ilus-gerobak" viewBox="0 0 360 260">
+      <defs>
+        <linearGradient id="kl-glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#DCEFF1"/></linearGradient>
+        <linearGradient id="kl-pot" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9EAAB2"/><stop offset=".45" stop-color="#E6EBEE"/><stop offset="1" stop-color="#8E9AA3"/></linearGradient>
+        <linearGradient id="kl-body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8A3516"/><stop offset="1" stop-color="#6B260F"/></linearGradient>
+        <radialGradient id="kl-blob" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".85"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></radialGradient>
+        <pattern id="kl-dots" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.8" fill="#F2A877"/></pattern>
+      </defs>
+      <circle cx="205" cy="135" r="125" fill="url(#kl-blob)"/>
+      <rect x="292" y="12" width="62" height="62" fill="url(#kl-dots)"/>
+      <circle cx="112" cy="58" r="3" fill="#F2B63D"/><circle cx="332" cy="112" r="2.5" fill="#F2B63D"/><circle cx="22" cy="118" r="2.2" fill="#D9412B"/>
+      <path d="M26 234 Q21 192 34 150" stroke="#3E8E68" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <path d="M0 0 C8 -12 24 -12 32 0 C24 12 8 12 0 0Z" transform="translate(26 208) rotate(-150)" fill="#5DB38A"/>
+      <path d="M0 0 C8 -12 24 -12 32 0 C24 12 8 12 0 0Z" transform="translate(28 188) rotate(-35)" fill="#7CC9A2"/>
+      <path d="M0 0 C8 -12 24 -12 32 0 C24 12 8 12 0 0Z" transform="translate(31 170) rotate(-145)" fill="#7CC9A2"/>
+      <path d="M0 0 C8 -12 24 -12 32 0 C24 12 8 12 0 0Z" transform="translate(34 152) rotate(-75)" fill="#5DB38A"/>
+      <path d="M0 0 C6 -9 18 -9 24 0 C18 9 6 9 0 0Z" transform="translate(334 236) rotate(-60)" fill="#5DB38A"/>
+      <path d="M0 0 C6 -9 18 -9 24 0 C18 9 6 9 0 0Z" transform="translate(334 236) rotate(-105)" fill="#7CC9A2"/>
+      <path d="M0 0 C6 -9 18 -9 24 0 C18 9 6 9 0 0Z" transform="translate(334 236) rotate(-145)" fill="#5DB38A"/>
+      <ellipse cx="185" cy="238" rx="160" ry="11" fill="#7C2D12" opacity=".13"/>
+      <rect x="131" y="66" width="4" height="86" rx="2" fill="#3A2A20"/>
+      <rect x="293" y="66" width="4" height="86" rx="2" fill="#3A2A20"/>
+      <rect x="124" y="40" width="180" height="8" rx="4" fill="#A92E1C"/>
+      <path d="M128 46 H300 L310 70 H118 Z" fill="#FFF1DC"/>
+      <g fill="#D9412B">
+        <polygon points="128,46 142.3,46 134,70 118,70"/><polygon points="156.7,46 171,46 166,70 150,70"/>
+        <polygon points="185.3,46 199.7,46 198,70 182,70"/><polygon points="214,46 228.3,46 230,70 214,70"/>
+        <polygon points="242.7,46 257,46 262,70 246,70"/><polygon points="271.3,46 285.7,46 294,70 278,70"/>
+        <path d="M118 70 a8 8 0 0 0 16 0Z"/><path d="M150 70 a8 8 0 0 0 16 0Z"/><path d="M182 70 a8 8 0 0 0 16 0Z"/>
+        <path d="M214 70 a8 8 0 0 0 16 0Z"/><path d="M246 70 a8 8 0 0 0 16 0Z"/><path d="M278 70 a8 8 0 0 0 16 0Z"/>
+      </g>
+      <g fill="#FFF1DC">
+        <path d="M134 70 a8 8 0 0 0 16 0Z"/><path d="M166 70 a8 8 0 0 0 16 0Z"/><path d="M198 70 a8 8 0 0 0 16 0Z"/>
+        <path d="M230 70 a8 8 0 0 0 16 0Z"/><path d="M262 70 a8 8 0 0 0 16 0Z"/><path d="M294 70 a8 8 0 0 0 16 0Z"/>
+      </g>
+      <rect x="138" y="98" width="106" height="54" rx="6" fill="#5A1F0B"/>
+      <rect x="143" y="103" width="96" height="45" rx="3" fill="url(#kl-glass)"/>
+      <path d="M150 136 h30 q-2 11 -15 11 q-13 0 -15 -11Z" fill="#FFFFFF"/><path d="M150 136 h30" stroke="#2F7DB8" stroke-width="2"/><circle cx="165" cy="141" r="1.6" fill="#D9412B"/>
+      <path d="M150 129 h30 q-2 11 -15 11 q-13 0 -15 -11Z" fill="#FFFFFF"/><path d="M150 129 h30" stroke="#2F7DB8" stroke-width="2"/><circle cx="165" cy="134" r="1.6" fill="#D9412B"/>
+      <path d="M150 122 h30 q-2 11 -15 11 q-13 0 -15 -11Z" fill="#FFFFFF"/><path d="M150 122 h30" stroke="#2F7DB8" stroke-width="2"/><circle cx="165" cy="127" r="1.6" fill="#D9412B"/>
+      <rect x="190" y="112" width="40" height="34" rx="6" fill="#FFFFFF" opacity=".6"/>
+      <rect x="188" y="108" width="44" height="6" rx="3" fill="#D9412B"/>
+      <g fill="#8A5A3B"><circle cx="198" cy="138" r="5"/><circle cx="209" cy="139" r="5"/><circle cx="220" cy="138" r="5"/><circle cx="203" cy="129" r="5"/><circle cx="214" cy="129" r="5"/><circle cx="224" cy="130" r="4.5"/><circle cx="197" cy="121" r="4.5"/><circle cx="208" cy="120" r="5"/><circle cx="219" cy="121" r="4.5"/></g>
+      <g fill="#B07A52"><circle cx="196.5" cy="136.5" r="1.5"/><circle cx="207.5" cy="137.5" r="1.5"/><circle cx="218.5" cy="136.5" r="1.5"/><circle cx="201.5" cy="127.5" r="1.5"/><circle cx="212.5" cy="127.5" r="1.5"/><circle cx="206.5" cy="118.5" r="1.5"/></g>
+      <path d="M152 107 L146 119" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity=".9"/>
+      <path d="M237 107 L232 116" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity=".9"/>
+      <g stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" fill="none" opacity=".95"><path d="M262 110 c-5 -6 5 -10 0 -16 c-5 -6 5 -10 0 -14"/><path d="M284 108 c-5 -6 5 -10 0 -16 c-5 -6 5 -10 0 -12"/></g>
+      <rect x="252" y="122" width="42" height="30" rx="5" fill="url(#kl-pot)"/>
+      <rect x="246" y="128" width="8" height="4" rx="2" fill="#7D8890"/><rect x="292" y="128" width="8" height="4" rx="2" fill="#7D8890"/>
+      <ellipse cx="273" cy="122" rx="23" ry="5" fill="#CBD3D8"/>
+      <rect x="269" y="113" width="8" height="6" rx="3" fill="#3A2A20"/>
+      <rect x="126" y="150" width="178" height="9" rx="3" fill="#E7C9A0"/>
+      <rect x="130" y="158" width="170" height="50" rx="8" fill="url(#kl-body)"/>
+      <rect x="130" y="164" width="170" height="4" fill="#F2B63D"/>
+      <rect x="190" y="175" width="78" height="26" rx="6" fill="#F2B63D"/>
+      <text x="229" y="193.5" text-anchor="middle" font-family="'Plus Jakarta Sans', Arial, sans-serif" font-size="15" font-weight="800" letter-spacing="1.5" fill="#7A1F12">BAKSO</text>
+      <circle cx="158" cy="214" r="22" fill="#5A3621"/><circle cx="158" cy="214" r="17" fill="#C99566"/>
+      <g stroke="#5A3621" stroke-width="3" stroke-linecap="round"><path d="M158 197 V231"/><path d="M141 214 H175"/><path d="M146 202 L170 226"/><path d="M170 202 L146 226"/></g>
+      <circle cx="158" cy="214" r="4.5" fill="#5A3621"/>
+      <rect x="282" y="206" width="6" height="28" rx="2" fill="#3A2A20"/><rect x="276" y="232" width="18" height="4" rx="2" fill="#3A2A20"/>
+      <path d="M132 176 L100 170" stroke="#3A2A20" stroke-width="5" stroke-linecap="round"/>
+      <rect x="64" y="182" width="13" height="48" rx="5" fill="#2D3A35"/><rect x="80" y="182" width="13" height="48" rx="5" fill="#2D3A35"/>
+      <rect x="59" y="227" width="19" height="7" rx="3.5" fill="#3A2A20"/><rect x="80" y="227" width="19" height="7" rx="3.5" fill="#3A2A20"/>
+      <rect x="72" y="100" width="12" height="12" rx="3" fill="#B5764A"/>
+      <path d="M54 126 Q54 110 68 108 H88 Q102 110 102 126 L100 186 H56 Z" fill="#2F7DB8"/>
+      <path d="M70 108 L78 118 L86 108 Z" fill="#B5764A"/>
+      <path d="M61 134 H95 L98 190 Q78 194 58 190 Z" fill="#FFFFFF"/>
+      <path d="M63 135 L69 110 M93 135 L87 110" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+      <rect x="70" y="152" width="16" height="12" rx="3" fill="#FFE9D6"/>
+      <path d="M57 118 Q48 128 47 142" stroke="#2F7DB8" stroke-width="12" stroke-linecap="round" fill="none"/>
+      <path d="M47 142 Q46 154 51 162" stroke="#C98B5A" stroke-width="9" stroke-linecap="round" fill="none"/>
+      <path d="M51 160 L42 196" stroke="#8E9AA3" stroke-width="3" stroke-linecap="round"/>
+      <path d="M35 196 h14 q0 8 -7 8 q-7 0 -7 -8Z" fill="#9EAAB2"/>
+      <circle cx="51" cy="162" r="5.5" fill="#C98B5A"/>
+      <path d="M99 118 Q110 126 112 138" stroke="#2F7DB8" stroke-width="12" stroke-linecap="round" fill="none"/>
+      <path d="M112 138 Q114 146 122 146" stroke="#C98B5A" stroke-width="9" stroke-linecap="round" fill="none"/>
+      <circle cx="124" cy="145" r="5.5" fill="#C98B5A"/>
+      <circle cx="120" cy="133" r="4.5" fill="#8A5A3B"/><circle cx="129" cy="131.5" r="4.5" fill="#7A4C30"/><circle cx="136" cy="134" r="3.5" fill="#8A5A3B"/>
+      <path d="M110 136 h32 q-2 13 -16 13 q-14 0 -16 -13Z" fill="#FFFFFF"/>
+      <path d="M110 136 h32" stroke="#2F7DB8" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="126" cy="142" r="1.6" fill="#D9412B"/>
+      <g stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" fill="none" opacity=".95"><path d="M121 125 c-4 -5 4 -8 0 -13"/><path d="M131 124 c-4 -5 4 -8 0 -13"/></g>
+      <circle cx="60" cy="88" r="4.5" fill="#C98B5A"/><circle cx="96" cy="88" r="4.5" fill="#C98B5A"/>
+      <circle cx="78" cy="86" r="18" fill="#C98B5A"/>
+      <path d="M60.5 80 L62.5 66 Q78 61 93.5 66 L95.5 80 Q78 77 60.5 80Z" fill="#1E2522"/>
+      <path d="M62 76 Q78 73.5 94 76" stroke="#3B4743" stroke-width="1.5" fill="none"/>
+      <path d="M69 88 q3 -3 6 0" stroke="#2A1D14" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <path d="M81 88 q3 -3 6 0" stroke="#2A1D14" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <circle cx="67" cy="94" r="3" fill="#E5806A" opacity=".55"/><circle cx="89" cy="94" r="3" fill="#E5806A" opacity=".55"/>
+      <path d="M77 90 q1.5 3 3 1" stroke="#8C5A36" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+      <path d="M68 98 Q73 93 78 96 Q83 93 88 98 Q83 100 78 98 Q73 100 68 98Z" fill="#2A1D14"/>
+      <path d="M73 102 Q78 106 83 102" stroke="#7A3B22" stroke-width="2" fill="none" stroke-linecap="round"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="app">
+
+  <!-- ================= SIDEBAR ================= -->
+  <div class="sb-col">
+    <aside class="sidebar" aria-label="Menu admin">
+      <!-- (a) Kepala: tetap di atas -->
+      <div class="sb-head">
+        <span class="brand-logo"><svg class="i"><use href="#i-gerobak"/></svg></span>
+        <span class="brand-name">KAKI LIMA<span>Portal Admin</span></span>
+        <button class="collapse" id="collapse" aria-label="Ciutkan menu" aria-expanded="true"><svg class="i"><use href="#i-chev-left"/></svg></button>
+      </div>
+
+      <!-- (b) Menu: satu-satunya bagian yang scroll -->
+      <nav class="sb-menu" aria-label="Menu utama">
+        <ul class="nav">
+          <li><a href="#" class="nav-item active" aria-current="page" title="Dashboard"><svg class="i"><use href="#i-dash"/></svg><span class="lbl">Dashboard</span></a></li>
+          <li>
+            <button class="nav-item has-sub" aria-expanded="true" aria-controls="sub-pedagang" title="Pedagang · 6 menunggu verifikasi"><svg class="i"><use href="#i-store"/></svg><span class="lbl">Pedagang</span><span class="badge kuning" aria-label="6 menunggu verifikasi">6</span><svg class="i chev"><use href="#i-chev-right"/></svg></button>
+            <ul class="subnav" id="sub-pedagang">
+              <li><a href="#" class="nav-item"><span class="lbl">Semua pedagang</span></a></li>
+              <li><a href="#" class="nav-item"><span class="lbl">Menunggu verifikasi</span><span class="badge kuning">6</span></a></li>
+              <li><a href="#" class="nav-item"><span class="lbl">Daftarkan pedagang</span></a></li>
+            </ul>
+          </li>
+          <li><a href="#" class="nav-item" title="Pembeli"><svg class="i"><use href="#i-users"/></svg><span class="lbl">Pembeli</span></a></li>
+          <li><a href="#" class="nav-item" title="Pesanan"><svg class="i"><use href="#i-receipt"/></svg><span class="lbl">Pesanan</span></a></li>
+          <li><a href="#" class="nav-item" title="Kategori"><svg class="i"><use href="#i-tag"/></svg><span class="lbl">Kategori</span></a></li>
+          <li><a href="#" class="nav-item" title="Laporan Masalah · 4 terbuka"><svg class="i"><use href="#i-flag"/></svg><span class="lbl">Laporan Masalah</span><span class="badge merah" aria-label="4 laporan terbuka">4</span></a></li>
+          <li>
+            <button class="nav-item has-sub" aria-expanded="false" aria-controls="sub-laporan" title="Laporan"><svg class="i"><use href="#i-chart"/></svg><span class="lbl">Laporan</span><svg class="i chev"><use href="#i-chev-right"/></svg></button>
+            <ul class="subnav" id="sub-laporan">
+              <li>
+                <button class="nav-item has-sub" aria-expanded="true" aria-controls="sub-lap-pesanan"><span class="lbl">Pesanan</span><svg class="i chev"><use href="#i-chev-right"/></svg></button>
+                <ul class="subnav" id="sub-lap-pesanan">
+                  <li><a href="#" class="nav-item"><span class="lbl">Harian</span></a></li>
+                  <li><a href="#" class="nav-item"><span class="lbl">Bulanan</span></a></li>
+                </ul>
+              </li>
+              <li><a href="#" class="nav-item"><span class="lbl">Barang terlaris</span></a></li>
+              <li><a href="#" class="nav-item"><span class="lbl">Pedagang</span></a></li>
+            </ul>
+          </li>
+        </ul>
+        <div class="sep"></div>
+        <ul class="nav">
+          <li><a href="#" class="nav-item" title="Pengaturan Sistem"><svg class="i"><use href="#i-sliders"/></svg><span class="lbl">Pengaturan Sistem</span></a></li>
+          <li><a href="#" class="nav-item" title="Keluar"><svg class="i"><use href="#i-logout"/></svg><span class="lbl">Keluar</span></a></li>
+        </ul>
+      </nav>
+
+      <!-- (c) Kaki: kartu ajakan, tetap di bawah -->
+      <div class="sb-foot">
+        <div class="cta">
+          <div class="ilus-box"><svg class="ilus" viewBox="0 0 360 260" aria-hidden="true"><use href="#ilus-gerobak"/></svg></div>
+          <h3>Daftarkan pedagang baru</h3>
+          <p>Bantu pedagang mulai jualan. Akun langsung terverifikasi.</p>
+          <a href="#" class="btn btn-sm"><svg class="i sm"><use href="#i-plus"/></svg>Daftarkan</a>
+        </div>
+        <a href="#" class="btn btn-primary cta-compact"><svg class="i sm"><use href="#i-plus"/></svg>Daftarkan pedagang</a>
+        <button class="cta-mini" aria-label="Daftarkan pedagang baru" title="Daftarkan pedagang baru"><svg class="i"><use href="#i-plus"/></svg></button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ================= KONTEN UTAMA ================= -->
+  <main class="main">
+    <section class="hero">
+      <div class="txt">
+        <div class="date">Rabu, 19 November 2026 · 11.20</div>
+        <h1>Selamat pagi, Admin</h1>
+        <div class="sum">Ada <b>6 pedagang</b> menunggu verifikasi dan <b>4 laporan</b> masalah terbuka.</div>
+      </div>
+      <svg class="ilus" viewBox="0 0 360 260" aria-hidden="true"><use href="#ilus-gerobak"/></svg>
+      <div class="tools">
+        <button class="rbtn" aria-label="Cari pedagang, pembeli, atau pesanan"><svg class="i"><use href="#i-search"/></svg></button>
+        <button class="rbtn" aria-label="Pemberitahuan, ada yang baru"><svg class="i"><use href="#i-bell"/></svg><span class="dot"></span></button>
+      </div>
+    </section>
+
+    <!-- Kartu angka -->
+    <section class="stats" aria-label="Ringkasan hari ini">
+      <div class="card stat">
+        <div class="top"><span class="ic gr"><svg class="i"><use href="#i-gerobak"/></svg></span><span class="lbl">Sedang berjualan</span></div>
+        <div class="val">47 <small>dari 182</small></div>
+        <span class="delta up-good"><svg class="i"><use href="#i-up"/></svg>naik 5 dari kemarin</span>
+      </div>
+      <div class="card stat">
+        <div class="top"><span class="ic or"><svg class="i"><use href="#i-receipt"/></svg></span><span class="lbl">Pesanan hari ini</span></div>
+        <div class="val">318</div>
+        <span class="delta up-good"><svg class="i"><use href="#i-up"/></svg>naik 8% dari kemarin</span>
+      </div>
+      <div class="card stat">
+        <div class="top"><span class="ic ye"><svg class="i"><use href="#i-user-check"/></svg></span><span class="lbl">Menunggu verifikasi</span></div>
+        <div class="val">6</div>
+        <span class="delta warn"><svg class="i"><use href="#i-clock"/></svg>2 lewat 24 jam</span>
+      </div>
+      <div class="card stat">
+        <div class="top"><span class="ic re"><svg class="i"><use href="#i-flag"/></svg></span><span class="lbl">Laporan terbuka</span></div>
+        <div class="val">4</div>
+        <span class="delta up-bad"><svg class="i"><use href="#i-up"/></svg>naik 1 dari kemarin</span>
+      </div>
+    </section>
+
+    <!-- Grafik -->
+    <section class="row2">
+      <div class="card">
+        <div class="ch-head">
+          <div><h2>Pesanan 7 hari terakhir</h2><div class="sub">Semua jenis pesanan · hari ini sampai 11.20</div></div>
+          <a href="#">Lihat laporan</a>
+        </div>
+        <div class="bars" role="img" aria-label="Pesanan per hari: Kamis 241, Jumat 266, Sabtu 352, Minggu 389, Senin 274, Selasa 295, hari ini 318">
+          <div class="grid-l" style="top:0"><span>400</span></div>
+          <div class="grid-l" style="top:25%"><span>300</span></div>
+          <div class="grid-l" style="top:50%"><span>200</span></div>
+          <div class="grid-l" style="top:75%"><span>100</span></div>
+          <div class="grid-l base" style="top:100%"><span>0</span></div>
+          <div class="cols">
+            <div class="col"><span class="v">241</span><div class="bar" style="height:60.25%"></div></div>
+            <div class="col"><span class="v">266</span><div class="bar" style="height:66.5%"></div></div>
+            <div class="col"><span class="v">352</span><div class="bar" style="height:88%"></div></div>
+            <div class="col"><span class="v">389</span><div class="bar" style="height:97.25%"></div></div>
+            <div class="col"><span class="v">274</span><div class="bar" style="height:68.5%"></div></div>
+            <div class="col"><span class="v">295</span><div class="bar" style="height:73.75%"></div></div>
+            <div class="col today"><span class="v">318</span><div class="bar" style="height:79.5%"></div></div>
+          </div>
+        </div>
+        <div class="xl"><span>Kam 13</span><span>Jum 14</span><span>Sab 15</span><span>Min 16</span><span>Sen 17</span><span>Sel 18</span><span class="today">Hari ini</span></div>
+        <div class="ch-foot"><span>Total 7 hari <b>2.135</b></span><span>Rata-rata <b>305</b>/hari</span><span>Tertinggi <b>Minggu</b></span></div>
+      </div>
+
+      <div class="card">
+        <div class="ch-head">
+          <div><h2>Pesanan per status hari ini</h2><div class="sub">318 pesanan</div></div>
+          <a href="#">Buka Pesanan</a>
+        </div>
+        <div class="sbars" role="list">
+          <div class="srow" role="listitem"><span class="chip kuning">Menunggu Konfirmasi</span><span class="trk"><i style="width:3.9%;background:var(--st-kuning-dot)"></i></span><span class="n">9</span></div>
+          <div class="srow" role="listitem"><span class="chip ungu">Terjadwal</span><span class="trk"><i style="width:9.5%;background:var(--st-ungu-dot)"></i></span><span class="n">22</span></div>
+          <div class="srow" role="listitem"><span class="chip biru">Sedang Disiapkan</span><span class="trk"><i style="width:6.1%;background:var(--st-biru-dot)"></i></span><span class="n">14</span></div>
+          <div class="srow" role="listitem"><span class="chip hijaumuda">Siap Diambil</span><span class="trk"><i style="width:2.6%;background:var(--st-hijaumuda-dot)"></i></span><span class="n">6</span></div>
+          <div class="srow" role="listitem"><span class="chip hijaumuda">Sedang Diantar</span><span class="trk"><i style="width:2.2%;background:var(--st-hijaumuda-dot)"></i></span><span class="n">5</span></div>
+          <div class="srow" role="listitem"><span class="chip hijau">Selesai</span><span class="trk"><i style="width:100%;background:var(--st-hijau-bg)"></i></span><span class="n">231</span></div>
+          <div class="srow" role="listitem"><span class="chip merah">Ditolak</span><span class="trk"><i style="width:4.8%;background:var(--st-merah-dot)"></i></span><span class="n">11</span></div>
+          <div class="srow" role="listitem"><span class="chip merah">Tidak Datang</span><span class="trk"><i style="width:1.3%;background:var(--st-merah-dot)"></i></span><span class="n">3</span></div>
+          <div class="srow" role="listitem"><span class="chip abu">Dibatalkan</span><span class="trk"><i style="width:3.5%;background:var(--st-abu-dot)"></i></span><span class="n">8</span></div>
+          <div class="srow" role="listitem"><span class="chip abu">Tidak Direspons</span><span class="trk"><i style="width:3.9%;background:var(--st-abu-dot)"></i></span><span class="n">9</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Perlu tindakan + peta -->
+    <section class="row3">
+      <div class="card">
+        <div class="ch-head">
+          <div><h2>Perlu tindakan</h2><div class="sub">5 dari 13 item · paling lama di atas</div></div>
+          <a href="#">Lihat semua</a>
+        </div>
+        <div class="todo">
+          <a href="#" class="trow">
+            <span class="ic"><svg class="i"><use href="#i-user-check"/></svg></span>
+            <span class="tx"><span class="t1">Sayur Segar Bu Tini</span><span class="t2">Daftar sendiri · 17 Nov, 14.20 · menunggu 2 hari</span>
+            <span class="stt"><span class="chip kuning">Menunggu Verifikasi</span></span></span>
+            <span class="go"><svg class="i"><use href="#i-arrow"/></svg></span>
+          </a>
+          <a href="#" class="trow">
+            <span class="ic"><svg class="i"><use href="#i-flag"/></svg></span>
+            <span class="tx"><span class="t1">Pedagang tidak datang · #KL-2611-0832</span><span class="t2">Dilaporkan Rina S. · Es Dawet Pogung · 3 jam lalu</span>
+            <span class="stt"><span class="chip kuning">Laporan Dikirim</span></span></span>
+            <span class="go"><svg class="i"><use href="#i-arrow"/></svg></span>
+          </a>
+          <a href="#" class="trow">
+            <span class="ic"><svg class="i"><use href="#i-shield"/></svg></span>
+            <span class="tx"><span class="t1">Sanggahan "tidak datang" · Dimas A.</span><span class="t2">Batas sanggah 24 jam · sisa 4 jam</span>
+            <span class="stt"><span class="chip biru">Sedang Ditinjau</span></span></span>
+            <span class="go"><svg class="i"><use href="#i-arrow"/></svg></span>
+          </a>
+          <a href="#" class="trow">
+            <span class="ic"><svg class="i"><use href="#i-user-x"/></svg></span>
+            <span class="tx"><span class="t1">Andre W. diblokir otomatis lagi</span><span class="t2">3 kali tidak datang dalam 30 hari · blokir ke-2</span>
+            <span class="stt"><span class="tag danger"><svg class="i"><use href="#i-alert"/></svg>Blokir berulang</span></span></span>
+            <span class="go"><svg class="i"><use href="#i-arrow"/></svg></span>
+          </a>
+          <a href="#" class="trow">
+            <span class="ic"><svg class="i"><use href="#i-down"/></svg></span>
+            <span class="tx"><span class="t1">Gorengan Mas Bayu · penyelesaian 64%</span><span class="t2">16 selesai dari 25 diterima (30 hari) · Jl. Kaliurang Km 7</span>
+            <span class="stt"><span class="tag warn"><svg class="i"><use href="#i-alert"/></svg>Di bawah 70%</span></span></span>
+            <span class="go"><svg class="i"><use href="#i-arrow"/></svg></span>
+          </a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="ch-head">
+          <div><h2>Sebaran pedagang</h2><div class="sub">47 sedang berjualan · Pogung & sekitarnya</div></div>
+          <a href="#">Buka peta</a>
+        </div>
+        <div class="map">
+          <svg viewBox="0 0 400 270" role="img" aria-label="Peta contoh sebaran pedagang di sekitar Pogung: 29 keliling, 18 mangkal">
+            <rect width="400" height="270" fill="#F3ECE2"/>
+            <rect x="228" y="150" width="96" height="76" rx="12" fill="#DCEFD9"/>
+            <text x="276" y="193" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="13" font-weight="700" fill="#3E8E68">UGM</text>
+            <rect x="24" y="186" width="78" height="56" rx="10" fill="#E5F1DF"/>
+            <path d="M0 128 C60 118 110 138 170 126 S300 118 400 132" stroke="#BFDDEB" stroke-width="7" fill="none"/>
+            <g stroke="#E2D4C3" stroke-linecap="round" fill="none">
+              <path d="M0 58 C120 50 260 52 400 62" stroke-width="18"/>
+              <path d="M206 0 L214 270" stroke-width="16"/>
+              <path d="M342 0 L350 270" stroke-width="14"/>
+              <path d="M72 0 L64 270" stroke-width="14"/>
+              <path d="M64 160 L210 152" stroke-width="10"/>
+              <path d="M140 58 L136 270" stroke-width="8"/>
+            </g>
+            <g stroke="#FFFFFF" stroke-linecap="round" fill="none">
+              <path d="M0 58 C120 50 260 52 400 62" stroke-width="14"/>
+              <path d="M206 0 L214 270" stroke-width="12"/>
+              <path d="M342 0 L350 270" stroke-width="10"/>
+              <path d="M72 0 L64 270" stroke-width="10"/>
+              <path d="M64 160 L210 152" stroke-width="7"/>
+              <path d="M140 58 L136 270" stroke-width="5"/>
+            </g>
+            <g font-family="Plus Jakarta Sans, sans-serif" font-weight="700" fill="#8F7766" font-size="12">
+              <text x="12" y="44">Ring Road Utara</text>
+              <text x="0" y="0" transform="translate(228 250) rotate(-90)">Jl. Kaliurang</text>
+              <text x="0" y="0" transform="translate(366 250) rotate(-90)">Jl. Affandi</text>
+              <text x="0" y="0" transform="translate(56 120) rotate(-90)">Jl. Monjali</text>
+              <text x="250" y="122" font-size="11" font-style="italic" fill="#6A9FB8">Selokan Mataram</text>
+            </g>
+            <g font-family="Plus Jakarta Sans, sans-serif" font-weight="800" fill="#6B5547" font-size="14">
+              <text x="92" y="100">Pogung</text>
+              <text x="30" y="262" font-size="12">Sinduadi</text>
+              <text x="250" y="262" font-size="12">Caturtunggal</text>
+            </g>
+            <use href="#pin-mangkal" x="137" y="92" width="26" height="31"/>
+            <use href="#pin-mangkal" x="200" y="160" width="26" height="31"/>
+            <use href="#pin-mangkal" x="78" y="58" width="26" height="31"/>
+            <use href="#pin-mangkal" x="306" y="74" width="26" height="31"/>
+            <use href="#pin-mangkal" x="250" y="206" width="26" height="31"/>
+            <use href="#pin-keliling" x="194" y="82" width="32" height="32"/>
+            <use href="#pin-keliling" x="96" y="140" width="32" height="32"/>
+            <use href="#pin-keliling" x="290" y="124" width="32" height="32"/>
+            <use href="#pin-keliling" x="330" y="190" width="32" height="32"/>
+            <use href="#pin-keliling" x="246" y="26" width="32" height="32"/>
+            <use href="#pin-keliling" x="150" y="196" width="32" height="32"/>
+          </svg>
+        </div>
+        <div class="legend">
+          <span><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#pin-keliling"/></svg>Keliling (posisi langsung) <b>29</b></span>
+          <span><svg viewBox="0 0 40 48" aria-hidden="true"><use href="#pin-mangkal"/></svg>Mangkal <b>18</b></span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= KOLOM KANAN ================= -->
+  <aside class="right" aria-label="Profil & aktivitas">
+    <div class="card profile">
+      <div class="ava">AD</div>
+      <div class="nm">Ayu Damayanti</div>
+      <div class="rl">Super Admin</div>
+      <div class="rings">
+        <div class="ring">
+          <div class="rw"><svg viewBox="0 0 66 66" aria-hidden="true"><circle cx="33" cy="33" r="26" fill="none" stroke="var(--c-border)" stroke-width="7"/><circle cx="33" cy="33" r="26" fill="none" stroke="var(--c-success)" stroke-width="7" stroke-linecap="round" stroke-dasharray="163.4" stroke-dashoffset="14.7"/></svg><span class="p">91%</span></div>
+          <span class="rl2">Penyelesaian rata-rata</span>
+        </div>
+        <div class="ring">
+          <div class="rw"><svg viewBox="0 0 66 66" aria-hidden="true"><circle cx="33" cy="33" r="26" fill="none" stroke="var(--c-border)" stroke-width="7"/><circle cx="33" cy="33" r="26" fill="none" stroke="var(--c-primary)" stroke-width="7" stroke-linecap="round" stroke-dasharray="163.4" stroke-dashoffset="52.3"/></svg><span class="p">68%</span></div>
+          <span class="rl2">Pedagang aktif minggu ini</span>
+        </div>
+        <div class="ring">
+          <div class="rw"><svg viewBox="0 0 66 66" aria-hidden="true"><circle cx="33" cy="33" r="26" fill="none" stroke="var(--c-border)" stroke-width="7"/><circle cx="33" cy="33" r="26" fill="none" stroke="var(--c-info)" stroke-width="7" stroke-linecap="round" stroke-dasharray="163.4" stroke-dashoffset="27.8"/></svg><span class="p">83%</span></div>
+          <span class="rl2">Verifikasi ≤ 24 jam</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="act-h">
+      <div><h2>Aktivitas hari ini</h2><div class="sub">Rabu, 19 November</div></div>
+      <button class="rbtn" aria-label="Pilih tanggal"><svg class="i"><use href="#i-calendar"/></svg></button>
+    </div>
+    <div class="tl">
+      <div class="hr" style="top:10px"><span>08.00</span></div>
+      <div class="hr" style="top:74px"><span>09.00</span></div>
+      <div class="hr" style="top:138px"><span>10.00</span></div>
+      <div class="hr" style="top:202px"><span>11.00</span></div>
+      <div class="hr" style="top:266px"><span>12.00</span></div>
+      <div class="hr" style="top:330px"><span>13.00</span></div>
+      <div class="now" style="top:223px"><span>Sekarang 11.20</span></div>
+      <div class="ev hijau" style="top:21px"><div class="e1">08.10 · Pedagang baru didaftarkan</div><div class="e2">Es Dawet Mbak Sri · oleh Ayu</div></div>
+      <div class="ev kuning" style="top:106px"><div class="e1">09.30 · Laporan masalah masuk</div><div class="e2">Pedagang tidak datang · #KL-2611-0832</div></div>
+      <div class="ev hijau" style="top:154px"><div class="e1">10.15 · Verifikasi disetujui</div><div class="e2">Lumpia Mas Joko · Jl. Kaliurang Km 5</div></div>
+      <div class="ev merah" style="top:226px"><div class="e1">11.00 · Pembeli diblokir otomatis</div><div class="e2">Andre W. · 3× tidak datang (30 hari)</div></div>
+    </div>
+  </aside>
+</div>
+
+<!-- ================= TOKEN WEB ================= -->
+<section class="tokens">
+  <div class="card">
+    <h2>Token web Admin — draf untuk review</h2>
+    <p class="lead">Palet sama persis dengan aplikasi HP (disetujui). Ilustrasi sama dengan HP. Yang berbeda hanya latar, ukuran teks, dan kepadatan karena Admin bekerja lama di layar besar.</p>
+
+    <div class="tgrid">
+      <div>
+        <h3>Tipografi web · Plus Jakarta Sans</h3>
+        <table class="tt">
+          <tr><th>Token</th><th>Ukuran / baris</th><th>Contoh</th></tr>
+          <tr><td><code>--fs-hero</code></td><td>34/42 · 800 (30/38 bila sempit)</td><td style="font-size:22px;font-weight:800">Selamat pagi, Admin</td></tr>
+          <tr><td><code>--fs-stat</code></td><td>32/38 · 800</td><td style="font-size:22px;font-weight:800">318</td></tr>
+          <tr><td><code>--fs-h2</code></td><td>22/30 · 800</td><td style="font-size:18px;font-weight:800">Judul halaman</td></tr>
+          <tr><td><code>--fs-title</code></td><td>18/26 · 800</td><td style="font-size:18px;font-weight:800">Perlu tindakan</td></tr>
+          <tr><td><code>--fs-lg</code></td><td>16/24 · 600–700</td><td style="font-size:16px;font-weight:600">Menu, judul baris</td></tr>
+          <tr><td><code>--fs-base</code></td><td>15/22 · 400–700</td><td style="font-size:15px">Teks dasar web</td></tr>
+          <tr><td><code>--fs-sm</code></td><td>14/20</td><td style="font-size:14px">Isi tabel, keterangan</td></tr>
+          <tr><td><code>--fs-cap</code></td><td>13/18 (12 di sumbu grafik)</td><td style="font-size:13px">Label pendek saja</td></tr>
+        </table>
+
+        <h3>Kepadatan tabel</h3>
+        <div class="seg2" role="group" aria-label="Kepadatan tabel">
+          <button aria-pressed="true" data-dens="">Nyaman 48px</button>
+          <button aria-pressed="false" data-dens="dense">Rapat 40px</button>
+        </div>
+        <table class="dtable" id="dtable" style="margin-top:12px">
+          <thead><tr><th>Lapak</th><th>Tipe</th><th>Status</th><th class="num">Penyelesaian</th></tr></thead>
+          <tbody>
+            <tr><td><b>Bakso Pak Kumis</b></td><td>Keliling</td><td><span class="chip hijau">Terverifikasi</span></td><td class="num">96%</td></tr>
+            <tr><td><b>Sayur Segar Bu Tini</b></td><td>Keliling</td><td><span class="chip kuning">Menunggu Verifikasi</span></td><td class="num">–</td></tr>
+            <tr><td><b>Gorengan Mas Bayu</b></td><td>Mangkal</td><td><span class="chip hijau">Terverifikasi</span></td><td class="num" style="color:var(--c-warning);font-weight:800">64%</td></tr>
+            <tr><td><b>Es Teh Jumbo Pogung</b></td><td>Mangkal</td><td><span class="chip merah">Nonaktif</span></td><td class="num">88%</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div>
+        <h3>Sidebar, kartu, tombol</h3>
+        <table class="tt">
+          <tr><td>Sidebar</td><td>Kartu putih melayang 248px, sudut 28, jarak 20 dari tepi, bayangan hangat. Item 46px, sudut 14, ikon 22 + label 16. Aktif = latar <code>--c-primary-soft</code> + teks <code>#9A3412</code> tebal. Badge: kuning = antrian, merah = masalah. <b>&lt;1100px</b> atau tombol ciutkan: ikon saja 56px, badge jadi angka kecil di pojok ikon, kartu ajakan jadi tombol +.<br><b>Scroll:</b> kartu tetap (fixed, tinggi layar − 40, overflow hidden). Kepala & kartu ajakan diam; <b>hanya daftar menu yang scroll</b>, scrollbar 6px di dalam kartu (muncul saat hover). Tanpa scroll horizontal. Menu maksimal 3 level (indentasi + garis panduan); di mode ikon submenu disembunyikan. Tinggi layar &lt; 760px: kartu ajakan jadi tombol "+ Daftarkan pedagang".</td></tr>
+          <tr><td>Kartu</td><td>Putih, sudut 24 (hero & sidebar 28), padding 20, bayangan <code>--shadow-card</code>. Kolom kanan berlatar <code>--w-bg-2</code> sudut kiri 32.</td></tr>
+          <tr><td>Tombol</td><td>44px (kecil 36), sudut 14. Tombol bulat ikon 48px.</td></tr>
+        </table>
+        <div class="demo" style="margin-top:12px">
+          <button class="btn btn-primary"><svg class="i sm"><use href="#i-plus"/></svg>Daftarkan Pedagang</button>
+          <button class="btn btn-outline">Setujui</button>
+          <button class="btn btn-ghost">Batal</button>
+          <button class="btn btn-danger">Nonaktifkan</button>
+          <button class="btn" disabled>Nonaktif</button>
+        </div>
+
+        <h3>Grafik</h3>
+        <table class="tt">
+          <tr><td>Batang</td><td>Data biasa <code>--c-primary-soft</code> bergaris <code>#F4B183</code>; satu batang sorotan (hari ini) oranye penuh + pil angka gelap. Setiap batang berlabel angka; sumbu Y 4 garis putus-putus.</td></tr>
+          <tr><td>Status</td><td>Selalu pakai chip status (teks + titik) di samping batang, warna isian = titik status, angka di kanan. Tidak pernah legenda warna saja.</td></tr>
+          <tr><td>Cincin</td><td>66px, garis 7, persen di tengah, label di bawah.</td></tr>
+          <tr><td>Linimasa</td><td>Blok latar lembut keluarga warna status + garis kiri 4px warna pekat + jam di teks. Garis "Sekarang" oranye.</td></tr>
+          <tr><td>Pin peta</td><td>Keliling = lingkaran oranye + cincin + ikon gerobak; Mangkal = pin tetes cokelat kecap + ikon toko. Bentuk berbeda, bukan hanya warna.</td></tr>
+        </table>
+
+        <h3>Keadaan kosong (gaya ilustrasi sama dengan HP)</h3>
+        <div class="empty">
+          <svg class="ilus" viewBox="0 0 360 260" aria-hidden="true"><use href="#ilus-gerobak"/></svg>
+          <div><h4>Semua beres!</h4><p>Tidak ada pedagang yang menunggu verifikasi dan tidak ada laporan terbuka.</p></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout">
+      <b>Perlu keputusan pengguna</b>
+      <ul>
+        <li>Sapaan "Selamat pagi, Admin" memakai kata "Admin" atau nama admin yang login ("Selamat pagi, Ayu")?</li>
+        <li>Kolom kanan (profil + cincin + aktivitas) selalu tampil, atau bisa disembunyikan agar tabel lebih lebar?</li>
+        <li>Tiga cincin di profil: setuju dengan Penyelesaian rata-rata, Pedagang aktif minggu ini, dan Verifikasi ≤ 24 jam?</li>
+        <li>Peta mini: cukup gambar statis dengan tautan "Buka peta", atau peta asli yang bisa digeser langsung di dashboard?</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<script>
+(function () {
+  var btn = document.getElementById('collapse');
+  btn.addEventListener('click', function () {
+    var mini = document.body.classList.toggle('sb-mini');
+    btn.setAttribute('aria-expanded', mini ? 'false' : 'true');
+    btn.setAttribute('aria-label', mini ? 'Lebarkan menu' : 'Ciutkan menu');
+  });
+  // Menu bertingkat: ketuk induk untuk buka/tutup
+  document.querySelectorAll('.has-sub').forEach(function (b) {
+    b.addEventListener('click', function () {
+      b.setAttribute('aria-expanded', b.getAttribute('aria-expanded') === 'true' ? 'false' : 'true');
+    });
+  });
+  document.querySelectorAll('[data-dens]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      document.getElementById('dtable').classList.toggle('dense', b.dataset.dens === 'dense');
+      document.querySelectorAll('[data-dens]').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+    });
+  });
+})();
+</script>
+</body>
+</html>

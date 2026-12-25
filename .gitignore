@@ -1,0 +1,33 @@
+# Rahasia & kredensial — jangan pernah di-commit
+doc/file-requirement/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.jks
+*.keystore
+google-services.json
+GoogleService-Info.plist
+service-account*.json
+
+# Repo aplikasi mobile terpisah (kakilima-mob-cust, kakilima-mob-merchan, kakilima-mob-core)
+mobile/
+
+# Backend (Laravel Rust)
+web/kakilima/target/
+web/kakilima/storage/*
+!web/kakilima/storage/.gitkeep
+web/kakilima/node_modules/
+web/kakilima/public/build/
+
+# Sistem / editor
+.DS_Store
+Thumbs.db
+*.log
+.vscode/
+.idea/
+
+# Lokal Claude Code
+.claude/settings.local.json

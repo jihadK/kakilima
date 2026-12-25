@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arsitektur KAKI LIMA</title>
+<meta name="claude:search" content="Dokumen arsitektur aplikasi marketplace pedagang kaki lima: backend Rust (Laravel Rust di atas Axum dan Tokio), portal admin React lewat Inertia, dua aplikasi Flutter untuk pembeli dan pedagang, PostgreSQL. Berisi diagram arsitektur, tabel lapisan, alur pesanan dan lokasi live, tata letak server, repo, risiko, dan keputusan yang menunggu. Mirip dokumen desain sistem atau architecture decision record.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#FFF8F0,#1C130D);--card:light-dark(#FFFFFF,#2A1D14);--ink:light-dark(#2A1D14,#F7EDE3);--mute:light-dark(#6B5544,#C9B5A4);
+--line:light-dark(#E8D9CA,#4A3626);--pri:light-dark(#C2410C,#FB8C4C);--pri-soft:light-dark(#FFEDD5,#3D2414);--sec:light-dark(#7C2D12,#F2B48C);
+--ok:light-dark(#15803D,#4ADE80);--ok-soft:light-dark(#DCFCE7,#14301E);--warn:light-dark(#B45309,#FBBF24);--warn-soft:light-dark(#FEF3C7,#3A2C0E);
+--info:light-dark(#1D4ED8,#93B4FF);--info-soft:light-dark(#DBEAFE,#17233F)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Plus Jakarta Sans",Roboto,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.05;font-weight:800;margin:0 0 14px;letter-spacing:-.01em}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.15;font-weight:800;margin:0 0 6px}
+h3{font-size:18px;margin:0 0 4px}
+p{margin:0 0 12px;max-width:72ch}
+.lead{font-size:18px;color:var(--mute)}
+.hero{background:linear-gradient(180deg,light-dark(#FFE4CC,#2E1C10),var(--bg))}
+.badge{display:inline-flex;gap:8px;align-items:center;padding:6px 12px;border-radius:999px;background:var(--warn-soft);color:var(--warn);font-weight:700;font-size:14px;margin-bottom:16px}
+.nav{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px);background:var(--card);border-block:1px solid var(--line)}
+.nav a{flex:none;color:var(--ink);text-decoration:none;font-weight:600;font-size:14px;padding:8px 12px;border-radius:10px}
+.nav a:hover,.nav a:focus-visible{background:var(--pri-soft);color:var(--pri);outline:none}
+@media(min-width:900px){.nav{position:sticky;top:0;z-index:5}}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:22px}
+.sum div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.sum b{display:block;font-size:13px;color:var(--mute);font-weight:600;margin-bottom:2px}
+.sum span{font-size:17px;font-weight:700}
+figure{margin:24px 0 0;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:clamp(12px,2vw,24px)}
+figcaption{color:var(--mute);font-size:14px;margin-top:10px}
+.scroll{overflow-x:auto}
+svg{display:block;width:100%;height:auto;min-width:760px;color:var(--ink);font-family:inherit}
+svg .box{fill:var(--card);stroke:var(--line);stroke-width:1.5}
+svg .be{fill:var(--pri-soft);stroke:var(--pri);stroke-width:2}
+svg .mod{fill:var(--card);stroke:var(--pri);stroke-width:1.2}
+svg .ext{fill:var(--bg);stroke:var(--line);stroke-width:1.5;stroke-dasharray:5 4}
+svg .t{font-size:14px;font-weight:700;fill:currentColor}
+svg .s{font-size:12px;fill:var(--mute)}
+svg .a{font-size:11.5px;fill:var(--mute)}
+svg .tp{font-size:15px;font-weight:800;fill:var(--pri)}
+svg line,svg path.ln{stroke:currentColor;stroke-width:1.4;fill:none;opacity:.7}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:16px;overflow:hidden;margin-top:16px}
+th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top;font-size:15px}
+th{background:var(--pri-soft);color:var(--sec);font-size:14px}
+tr:last-child td{border-bottom:0}
+td:first-child{font-weight:700;white-space:nowrap}
+.flows{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px;margin-top:18px}
+.flow{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px}
+ol.steps{list-style:none;margin:12px 0 0;padding:0;counter-reset:s}
+ol.steps li{position:relative;padding:0 0 14px 42px;counter-increment:s}
+ol.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;background:var(--pri);color:#fff;display:grid;place-items:center;font-weight:800;font-size:13px}
+ol.steps li::after{content:"";position:absolute;left:13px;top:30px;bottom:2px;width:2px;background:var(--line)}
+ol.steps li:last-child::after{display:none}
+.who{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;margin-right:6px}
+.w-b{background:var(--info-soft);color:var(--info)}.w-p{background:var(--ok-soft);color:var(--ok)}.w-s{background:var(--pri-soft);color:var(--pri)}
+pre{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;font-size:13.5px;line-height:1.6;margin:16px 0 0}
+code{font-family:ui-monospace,Consolas,monospace}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:20px;align-items:start}
+.note{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:16px}
+.dec{display:grid;gap:10px;margin-top:16px}
+.dec div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.dec em{font-style:normal;font-size:13px;font-weight:700;color:var(--pri);background:var(--pri-soft);padding:4px 10px;border-radius:999px;white-space:nowrap}
+.alt{background:var(--card)}
+footer{color:var(--mute);font-size:14px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 14px;padding-inline-start:calc(8em + 14px);white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;font-weight:600;color:var(--mute)}.dec div{grid-template-columns:1fr}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band hero">
+<div class="wrap">
+  <div class="badge" style="background:var(--ok-soft);color:var(--ok)">Disetujui · 25 Desember 2026 · backend Laravel Rust 0.5.0 (dikunci)</div>
+  <h1>Satu backend Rust melayani dua aplikasi HP dan portal Admin</h1>
+  <p class="lead">KAKI LIMA dibangun dengan backend <b>Laravel Rust</b> (di atas Axum + Tokio) sebagai satu program di server. Program itu melayani API untuk aplikasi Pembeli dan Pedagang (Flutter) dan menyajikan portal Admin (React lewat Inertia), dengan PostgreSQL 16 yang sudah ada di server dev. Logika bisnis ditulis sekali dan dipakai oleh semua klien.</p>
+  <div class="sum">
+    <div><b>Backend</b><span>Laravel Rust · Axum · Tokio</span></div>
+    <div><b>Web Admin (disetujui)</b><span>Inertia + React + TypeScript + Tailwind</span></div>
+    <div><b>Mobile (disetujui)</b><span>2 app Flutter + paket bersama</span></div>
+    <div><b>Kontrak API</b><span>OpenAPI → klien TypeScript &amp; Dart otomatis</span></div>
+    <div><b>Database</b><span>PostgreSQL 16 · tbm_ tbr_ tbh_ tbs_</span></div>
+  </div>
+</div>
+</header>
+
+<nav class="nav" aria-label="Bagian dokumen">
+  <a href="#gambaran">Gambaran</a><a href="#lapisan">Lapisan</a><a href="#alur">Alur utama</a><a href="#server">Server</a><a href="#repo">Repo &amp; folder</a><a href="#risiko">Risiko</a><a href="#keputusan">Keputusan</a>
+</nav>
+
+<section class="band" id="gambaran">
+<div class="wrap">
+  <h2>Gambaran arsitektur</h2>
+  <p>Semua klien berbicara ke satu backend lewat HTTPS. Nginx yang sudah ada di server meneruskan permintaan ke program Rust. Program itu juga menjalankan WebSocket dan worker antrian, jadi tidak perlu proses PHP atau Redis tambahan.</p>
+  <figure>
+  <div class="scroll">
+  <svg viewBox="0 0 1000 640" role="img" aria-label="Diagram arsitektur: tiga klien (app Pembeli, app Pedagang, portal Admin) terhubung lewat Nginx ke satu backend Rust yang berisi API mobile, portal Admin, WebSocket, dan worker. Backend menyimpan data di PostgreSQL dan disk, serta mengirim notifikasi lewat FCM dan OTP lewat WhatsApp.">
+    <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+    <!-- klien -->
+    <rect class="box" x="20" y="20" width="290" height="92" rx="16"/>
+    <text class="t" x="40" y="52">App Pembeli · Flutter</text>
+    <text class="s" x="40" y="74">peta, cari, pesan, Open PO,</text>
+    <text class="s" x="40" y="92">lacak pesanan</text>
+    <rect class="box" x="355" y="20" width="290" height="92" rx="16"/>
+    <text class="t" x="375" y="52">App Pedagang · Flutter</text>
+    <text class="s" x="375" y="74">jualan, lokasi live, geofence,</text>
+    <text class="s" x="375" y="92">pesanan layar penuh, stok</text>
+    <rect class="box" x="690" y="20" width="290" height="92" rx="16"/>
+    <text class="t" x="710" y="52">Portal Admin · browser</text>
+    <text class="s" x="710" y="74">React + TypeScript (Inertia)</text>
+    <text class="s" x="710" y="92">dashboard, verifikasi, laporan</text>
+    <!-- panah ke nginx -->
+    <line x1="165" y1="112" x2="300" y2="168" marker-end="url(#ar)"/>
+    <line x1="500" y1="112" x2="500" y2="168" marker-end="url(#ar)"/>
+    <line x1="835" y1="112" x2="700" y2="168" marker-end="url(#ar)"/>
+    <text class="a" x="228" y="150" text-anchor="end">REST /api/v1 + WebSocket</text>
+    <text class="a" x="510" y="146">REST + WebSocket</text>
+    <text class="a" x="790" y="150">Inertia (HTML + JSON)</text>
+    <!-- nginx -->
+    <rect class="box" x="230" y="170" width="540" height="56" rx="14"/>
+    <text class="t" x="250" y="203">Nginx + Certbot (sudah ada di server)</text>
+    <text class="s" x="560" y="203">HTTPS · file statis admin</text>
+    <line x1="500" y1="226" x2="500" y2="262" marker-end="url(#ar)"/>
+    <text class="a" x="510" y="250">reverse proxy ke 127.0.0.1</text>
+    <!-- backend -->
+    <rect class="be" x="20" y="264" width="960" height="236" rx="22"/>
+    <text class="tp" x="44" y="296">Backend Rust · satu program "kakilima" · Laravel Rust di atas Axum + Tokio</text>
+    <rect class="mod" x="44" y="314" width="210" height="72" rx="12"/>
+    <text class="t" x="60" y="342">API Mobile</text><text class="s" x="60" y="364">/api/v1 · token Bearer</text>
+    <rect class="mod" x="274" y="314" width="210" height="72" rx="12"/>
+    <text class="t" x="290" y="342">Portal Admin</text><text class="s" x="290" y="364">Inertia · login session</text>
+    <rect class="mod" x="504" y="314" width="210" height="72" rx="12"/>
+    <text class="t" x="520" y="342">WebSocket</text><text class="s" x="520" y="364">lokasi live, status pesanan</text>
+    <rect class="mod" x="734" y="314" width="222" height="72" rx="12"/>
+    <text class="t" x="750" y="342">Worker &amp; Workflow</text><text class="s" x="750" y="364">antrian, scheduler, timeout</text>
+    <rect class="mod" x="44" y="404" width="440" height="72" rx="12"/>
+    <text class="t" x="60" y="432">Service · logika bisnis bersama</text>
+    <text class="s" x="60" y="454">pesanan, Open PO, blokir, zona waktu, rekam jejak</text>
+    <rect class="mod" x="504" y="404" width="452" height="72" rx="12"/>
+    <text class="t" x="520" y="432">Model + Migrasi</text>
+    <text class="s" x="520" y="454">tabel tbm_ master · tbr_ transaksi · tbh_ log · tbs_ sistem</text>
+    <!-- bawah -->
+    <line x1="140" y1="500" x2="140" y2="548" marker-end="url(#ar)"/>
+    <line x1="380" y1="500" x2="380" y2="548" marker-end="url(#ar)"/>
+    <line x1="620" y1="500" x2="620" y2="548" marker-end="url(#ar)"/>
+    <line x1="860" y1="500" x2="860" y2="548" marker-end="url(#ar)"/>
+    <text class="a" x="150" y="528">baca/tulis</text>
+    <text class="a" x="390" y="528">simpan foto</text>
+    <text class="a" x="630" y="528">kirim push</text>
+    <text class="a" x="870" y="528">kirim OTP</text>
+    <rect class="box" x="20" y="550" width="230" height="72" rx="14"/>
+    <text class="t" x="40" y="580">PostgreSQL 16</text><text class="s" x="40" y="602">db kakilima (sudah ada)</text>
+    <rect class="box" x="265" y="550" width="230" height="72" rx="14"/>
+    <text class="t" x="285" y="580">Disk server</text><text class="s" x="285" y="602">foto produk, lapak, KTP</text>
+    <rect class="ext" x="510" y="550" width="230" height="72" rx="14"/>
+    <text class="t" x="530" y="580">FCM (Firebase)</text><text class="s" x="530" y="602">push ke kedua app</text>
+    <rect class="ext" x="755" y="550" width="225" height="72" rx="14"/>
+    <text class="t" x="775" y="580">WhatsApp / SMS</text><text class="s" x="775" y="602">OTP · penyedia menyusul</text>
+  </svg>
+  </div>
+  <figcaption>Kotak oranye adalah satu program Rust. Kotak bergaris putus-putus adalah layanan pihak ketiga yang akunnya belum dibuat. Google Maps dipakai langsung di aplikasi HP, sehingga tidak tergambar di backend.</figcaption>
+  </figure>
+</div>
+</section>
+
+<section class="band alt" id="lapisan">
+<div class="wrap">
+  <h2>Setiap lapisan dan alasannya</h2>
+  <p>Aturan bisnis, alur status, dan kontrak API yang sudah disetujui di USER_REQUIREMENTS dan PLAN-01 tetap berlaku. Yang berubah hanya teknologi untuk membangunnya.</p>
+  <table class="stack">
+    <thead><tr><th>Lapisan</th><th>Teknologi</th><th>Isi dan alasan</th></tr></thead>
+    <tbody id="layers"></tbody>
+  </table>
+</div>
+</section>
+
+<section class="band" id="alur">
+<div class="wrap">
+  <h2>Dua alur yang paling menentukan</h2>
+  <p>Kedua alur ini menguji bagian tersibuk arsitektur: pemberitahuan cepat ke pedagang dan pembaruan posisi secara live.</p>
+  <div class="flows">
+    <div class="flow">
+      <h3>Pesanan baru</h3>
+      <ol class="steps" id="flowOrder"></ol>
+    </div>
+    <div class="flow">
+      <h3>Lokasi pedagang</h3>
+      <ol class="steps" id="flowLoc"></ol>
+    </div>
+  </div>
+</div>
+</section>
+
+<section class="band alt" id="server">
+<div class="wrap grid2">
+  <div>
+    <h2>Di server dev</h2>
+    <p>Server Ubuntu 22.04 sudah menjalankan tiga aplikasi Laravel lain dengan Nginx dan PostgreSQL 16, tanpa Docker, dengan sisa RAM sekitar 870 MB. KAKI LIMA cukup ditambahkan sebagai satu program Rust dan dua service systemd, tanpa mengganggu aplikasi lain.</p>
+    <div class="note">
+      <p><b>Alamat sementara:</b> belum ada domain, jadi dipakai alamat gratis berbasis sslip.io yang bisa diberi sertifikat HTTPS dari Certbot. Aplikasi Android membutuhkan HTTPS. Nanti tinggal diganti ke domain asli.</p>
+      <p style="margin:0"><b>Rahasia:</b> password database dan kunci FCM/WhatsApp hanya disimpan di <code>.env</code> di server, tidak pernah di git maupun di folder <code>doc/</code>.</p>
+    </div>
+  </div>
+  <div>
+<pre><code>/var/www/kakilima/
+├── kakilima          program Rust (cargo build --release)
+├── public/           hasil build Vite, disajikan Nginx
+├── resources/views/  template
+├── storage/          foto &amp; log
+└── .env              rahasia, tidak masuk git
+
+systemd
+├── kakilima-web.service     HTTP + WebSocket
+└── kakilima-worker.service  antrian + scheduler
+
+Nginx
+└── kakilima.&lt;alamat&gt;.sslip.io → 127.0.0.1:8000</code></pre>
+  </div>
+</div>
+</section>
+
+<section class="band" id="repo">
+<div class="wrap">
+  <h2>Repo GitHub dan isinya</h2>
+  <p>Kode dibagi ke empat repo. Tema, model data, dan klien API untuk HP ditulis sekali di paket bersama, supaya kedua aplikasi tidak menyalin kode yang sama.</p>
+  <table class="stack">
+    <thead><tr><th>Repo</th><th>Isi</th><th>Status</th></tr></thead>
+    <tbody id="repos"></tbody>
+  </table>
+</div>
+</section>
+
+<section class="band alt" id="risiko">
+<div class="wrap">
+  <h2>Risiko dan cara mengatasinya</h2>
+  <table class="stack">
+    <thead><tr><th>Risiko</th><th>Dampak</th><th>Cara mengatasi</th></tr></thead>
+    <tbody id="risks"></tbody>
+  </table>
+</div>
+</section>
+
+<section class="band" id="keputusan">
+<div class="wrap">
+  <h2>Yang perlu diputuskan sebelum mulai</h2>
+  <p>Setelah keputusan di bawah disetujui, CLAUDE.md, agent kl-api/kl-web/kl-db, dan PLAN-01 disesuaikan ke Rust. Dokumentasi resmi Laravel Rust (login token untuk HP, WebSocket, scheduler) dicek dulu sebelum menulis kode.</p>
+  <div class="dec" id="decs"></div>
+</div>
+</section>
+
+<footer class="band">
+<div class="wrap">
+  <p>Informasi tentang Laravel Rust (public beta sejak 1 Desember 2026, versi 0.x, butuh Rust 1.99+) diambil dari InfoQ, TecAdmin, dan blog Marcos Marcolin. Blog resmi Laravel tidak bisa diakses saat dokumen ini dibuat, jadi detail perlu dicek ulang ke dokumentasi resmi.</p>
+  <p style="margin:0">Dokumen terkait: doc/project-plan/USER_REQUIREMENTS.md, PLAN-01-fondasi.md, ROADMAP.md, doc/uiux/DESIGN_SYSTEM.md.</p>
+</div>
+</footer>
+
+<script>
+{
+const layers=[
+ ["Backend","Laravel Rust (Axum + Tokio)","Satu program untuk API HP, portal Admin, WebSocket, dan worker. Pemakaian RAM-nya kecil, cocok untuk server dev."],
+ ["Logika bisnis","Service di backend","Aturan pesanan, Open PO, blokir, zona waktu, dan rekam jejak ditulis sekali dan dipakai API maupun Admin."],
+ ["Database","PostgreSQL 16 (sudah ada)","Prefiks tabel mengikuti aplikasi lain di server: tbm_ master, tbr_ transaksi, tbh_ riwayat/log, tbs_ sistem. Tanpa PostGIS di rilis 1; jarak dihitung dari lat/lng."],
+ ["Antrian","Driver database","Tanpa Redis supaya hemat RAM. Cukup untuk skala pilot."],
+ ["Tugas terjadwal","Workflow + scheduler","Pengingat H-1 jam 17.00 per zona waktu, batas respons 5 menit, tawaran ambil sendiri 15 menit, sesi selesai otomatis."],
+ ["Real-time","WebSocket bawaan (kompatibel Reverb)","Posisi pedagang di peta pembeli dan perubahan status pesanan tanpa refresh."],
+ ["Web Admin","Inertia + React + TypeScript + Tailwind","Bawaan Laravel Rust: satu program, tanpa server Node, login Admin cukup session cookie. Halaman tetap komponen React biasa, jadi library seperti shadcn/ui, TanStack Table, Recharts, dan react-hook-form tetap bisa dipakai. Token warna Gerobak Hangat dipakai langsung di Tailwind. Next.js disimpan untuk website publik yang butuh SEO di masa depan."],
+ ["App Pembeli","Flutter + Riverpod + go_router + dio","Peta, cari, pesan, Open PO, lacak pesanan."],
+ ["App Pedagang","Flutter + Riverpod","Tombol besar, lokasi live (foreground service), geofence mangkal, pesanan layar penuh."],
+ ["Kode bersama HP","Paket Dart kakilima_core","Tema, model data, klien API, dan login dipakai kedua aplikasi."],
+ ["Kontrak API","OpenAPI (dibuat dari backend)","Satu sumber kebenaran untuk semua endpoint. Klien TypeScript untuk Admin dan klien Dart untuk kedua app dibuat otomatis, sehingga tipe data selalu sama di web dan HP."],
+ ["Push","Firebase Cloud Messaging","Pesanan baru berprioritas tinggi dan tampil layar penuh, serta pengingat."],
+ ["OTP","WhatsApp, SMS sebagai cadangan","Kode dibuat dan diperiksa backend, penyedia mudah diganti. Di tahap dev, OTP cukup ditampilkan di log."],
+ ["Peta","Google Maps SDK di HP","Akun menyusul. Backend hanya menyimpan dan menghitung koordinat."]
+];
+const order=[
+ ["w-b","Pembeli","Mengirim pesanan ke POST /api/v1/orders."],
+ ["w-s","Backend","Memeriksa blokir, stok, dan jarak antar, lalu menyimpan pesanan dengan status Menunggu Konfirmasi."],
+ ["w-s","Backend","Menjadwalkan batal otomatis 5 menit, lalu mengirim push berprioritas tinggi (layar penuh) dan pesan WebSocket ke Beranda pedagang."],
+ ["w-p","Pedagang","Menekan Terima."],
+ ["w-s","Backend","Mengubah status menjadi Sedang Disiapkan dan membatalkan jadwal batal otomatis."],
+ ["w-b","Pembeli","Melihat status baru lewat WebSocket dan push."]
+];
+const loc=[
+ ["w-p","Pedagang keliling","Mengirim posisi tiap 30 detik atau setiap pindah 50 m ke POST /api/v1/seller/location."],
+ ["w-s","Backend","Memperbarui posisi terakhir (satu baris per pedagang) dan menyimpan riwayat seperlunya."],
+ ["w-s","Backend","Menyiarkan posisi lewat WebSocket ke pembeli yang sedang membuka peta di area itu."],
+ ["w-p","Pedagang mangkal","GPS berhenti. Geofence di HP hanya melapor saat pedagang keluar radius 150 m."],
+ ["w-s","Backend","Kalau pertanyaan \"Anda pindah tempat?\" tidak dijawab 5 menit, pin disembunyikan tanpa hukuman."]
+];
+const repos=[
+ ["kakilima","Backend Rust, frontend Admin (React), doc/, .claude/","Repo kosong, cabang main"],
+ ["kakilima-mob-cust","Aplikasi Pembeli","Repo kosong, cabang main"],
+ ["kakilima-mob-merchan","Aplikasi Pedagang","Repo kosong, cabang main"],
+ ["kakilima-mob-core","Paket Dart bersama: tema, model, klien API","Usulan, belum dibuat"]
+];
+const risks=[
+ ["Laravel Rust masih beta (0.x)","Perintah dan API bisa berubah sebelum 1.0","Logika bisnis dipisah di service sendiri. Cadangannya Axum murni dengan struktur lapisan yang sama."],
+ ["Framework baru bagi tim dan agent","Pekerjaan lebih lambat dan lebih rawan salah","Agent membaca dokumentasi resmi sebelum menulis kode. kl-qa menguji setiap PLAN."],
+ ["Build Rust pertama lambat (sekitar 3 menit)","Deploy lebih lama","Build di laptop atau CI. Server hanya menerima hasil jadinya."],
+ ["RAM server terbatas","Aplikasi lain bisa terganggu","Satu program Rust, antrian berbasis database, tanpa Redis dan tanpa Docker."],
+ ["Aturan Google Play","Rilis bisa tertunda","Izin layar penuh (Android 14+) dan deklarasi lokasi latar disiapkan sejak awal, dengan cadangan notifikasi besar bersuara berulang."],
+ ["Port database 5432 terbuka ke internet","Berlaku juga untuk database aplikasi lain","Sebaiknya dibatasi ke IP tertentu. Menunggu persetujuan (S5)."]
+];
+const decs=[
+ ["Aplikasi HP memakai Flutter, bukan React Native: tampilan konsisten di HP murah pedagang, fitur lokasi latar dan layar penuh setara, proyek sudah siap","Disetujui"],
+ ["Kontrak API ditulis sebagai OpenAPI; klien TypeScript (Admin) dan Dart (HP) dibuat otomatis","Ikut keputusan Flutter"],
+ ["Backend Laravel Rust, mulai sekarang dengan versi 0.5.0 yang dikunci lalu upgrade ke 1.0; cadangan Axum murni. Login HP memakai Personal Access Tokens bawaan (terverifikasi di dokumentasi resmi)","Disetujui"],
+ ["Frontend Admin: Inertia + React, bukan Next.js: satu program dan satu deploy, tidak menambah RAM, login dan izin di satu tempat. Next.js hanya untuk website publik nanti","Disetujui"],
+ ["Kontrak OpenAPI ditulis manual (spec-first), karena Laravel Rust tidak punya generator OpenAPI","Disetujui"],
+ ["Membuat repo keempat kakilima-mob-core untuk kode bersama HP","Disetujui"],
+ ["S1 server tanpa Docker · S2 tanpa PostGIS · S3 buat database dan user kakilima · S4 alamat sslip.io + HTTPS","Disetujui"],
+ ["WebSocket produksi: pastikan Reverb bisa dijalankan sendiri di server; cadangan polling 10–15 detik","Dicek saat implementasi"],
+ ["S5 batasi port 5432 (berdampak ke aplikasi lain)","Diputuskan nanti"]
+];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const row=r=>"<tr>"+r.map(c=>"<td>"+esc(c)+"</td>").join("")+"</tr>";
+document.getElementById("layers").innerHTML=layers.map(row).join("");
+document.getElementById("repos").innerHTML=repos.map(row).join("");
+document.getElementById("risks").innerHTML=risks.map(row).join("");
+const step=s=>`<li><span class="who ${s[0]}">${esc(s[1])}</span>${esc(s[2])}</li>`;
+document.getElementById("flowOrder").innerHTML=order.map(step).join("");
+document.getElementById("flowLoc").innerHTML=loc.map(step).join("");
+document.getElementById("decs").innerHTML=decs.map(d=>`<div><span>${esc(d[0])}</span><em>${esc(d[1])}</em></div>`).join("");
+}
+</script>
+</body>
+</html>
