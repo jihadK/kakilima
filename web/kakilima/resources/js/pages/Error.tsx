@@ -1,3 +1,7 @@
+import { Link } from '@inertiajs/react';
+
+import EmptyState from '@/components/EmptyState';
+
 interface Props {
     error: {
         status: number;
@@ -5,17 +9,28 @@ interface Props {
     };
 }
 
+const titles: Record<number, string> = {
+    403: 'Tidak boleh dibuka',
+    404: 'Halaman tidak ditemukan',
+    500: 'Terjadi kesalahan',
+    503: 'Sedang perawatan',
+};
+
 export default function Error({ error }: Props) {
     return (
-        <>
-            <div className="flex min-h-screen items-center justify-center bg-white px-6 text-[#1b1b18]">
-                <main className="flex items-center gap-4 text-[#706f6c]">
-                    <span className="border-r border-[#1b1b18]/10 pr-4 text-lg font-medium text-[#1b1b18]">
-                        {error.status}
-                    </span>
-                    <p className="text-sm">{error.message}</p>
-                </main>
-            </div>
-        </>
+        <div className="flex min-h-screen items-center justify-center bg-w-bg px-6">
+            <main className="card max-w-[640px]">
+                <EmptyState
+                    title={`${error.status} · ${titles[error.status] ?? 'Terjadi kesalahan'}`}
+                    action={
+                        <Link href="/admin" className="btn btn-ghost btn-sm">
+                            Kembali ke Dashboard
+                        </Link>
+                    }
+                >
+                    {error.message}
+                </EmptyState>
+            </main>
+        </div>
     );
 }

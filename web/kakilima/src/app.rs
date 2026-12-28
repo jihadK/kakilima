@@ -1,4 +1,6 @@
 use laravel::foundation::ApplicationBuilder;
+use laravel::http::middleware::TokenMismatch;
+use laravel::prelude::*;
 use laravel::{Application, inertia, model};
 
 use crate::http::api_errors;
@@ -25,6 +27,17 @@ pub fn configure() -> ApplicationBuilder {
         })
         .with_errors(|errors, _| {
             api_errors::configure(errors);
+            errors.render(|_: &TokenMismatch, request, _| {
+                if request.header("X-Inertia").is_some() {
+                    return Some(
+                        Redirect::back()
+                            .status(303)
+                            .with("status", "Halaman sudah kedaluwarsa. Silakan coba lagi."),
+                    );
+                }
+
+                None
+            });
         })
         .with_middleware(|middleware, _| {
             middleware.web(|web| {

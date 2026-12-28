@@ -1,0 +1,269 @@
+mod support;
+
+use app::models::{Category, SellerProfile, User};
+use laravel::http::client::Attachment;
+use laravel::storage;
+use laravel::testing::prelude::*;
+
+async fn category_id() -> laravel::Result<String> {
+    Ok(Category::factory().create().await?.id.to_string())
+}
+
+#[laravel::test]
+async fn an_admin_registers_a_verified_seller(app: Application) -> laravel::Result<()> {
+    let disk = storage::fake("local")?;
+    support::masters().await?;
+    let admin = support::regular_admin().await?;
+    let category = category_id().await?;
+
+    let response = app
+        .post("/admin/sellers")
+        .acting_as(&admin)
+        .attach("stall_photo", Attachment::fake_image("gerobak.png", 640, 480))
+        .form([
+            ("phone", "0812 3456 7890"),
+            ("owner_name", "Darto"),
+            ("business_name", "Bakso Pak Darto"),
+            ("category_id", category.as_str()),
+            ("seller_type", "KELILING"),
+            ("timezone", "Asia/Jakarta"),
+            ("show_contact", "on"),
+        ])
+        .await;
+    response.assert_redirect();
+
+    let profile = SellerProfile::query()
+        .filter(SellerProfile::business_name.eq("Bakso Pak Darto"))
+        .first()
+        .await?
+        .expect("profile created");
+    response.assert_redirect_to(format!("/admin/sellers/{}/registered", profile.id));
+    disk.assert_exists(&profile.stall_photo_path).await;
+    assert!(profile.ktp_photo_path.is_none());
+
+    app.assert_database_has("tbm_users", json!({ "id": profile.user_id, "phone": "+6281234567890" }))
+        .await;
+    app.assert_database_has(
+        "tbm_seller_profiles",
+        json!({
+            "id": profile.id,
+            "registration_channel": "ADMIN",
+            "verification_status": "TERVERIFIKASI",
+            "created_by_admin_id": admin.id,
+            "show_contact": true,
+            "timezone_source": "OTOMATIS",
+        }),
+    )
+    .await;
+    app.assert_database_has(
+        "tbh_seller_verification_histories",
+        json!({ "seller_profile_id": profile.id, "transition_code": "V1" }),
+    )
+    .await;
+
+    app.get(format!("/admin/sellers/{}/registered", profile.id))
+        .acting_as(&admin)
+        .await
+        .assert_inertia()
+        .component("Admin/Sellers/Registered")
+        .equals("seller.has_ktp", false)
+        .satisfies("seller.whatsapp.url", |url: String| {
+            url.starts_with("https://wa.me/6281234567890?text=")
+        });
+    Ok(())
+}
+
+#[laravel::test]
+async fn a_manual_timezone_is_recorded_as_set_by_admin(app: Application) -> laravel::Result<()> {
+    storage::fake("local")?;
+    let admin = support::regular_admin().await?;
+    let category = category_id().await?;
+
+    app.post("/admin/sellers")
+        .acting_as(&admin)
+        .attach("stall_photo", Attachment::fake_image("gerobak.png", 320, 240))
+        .attach("ktp_photo", Attachment::fake_image("ktp.png", 320, 200))
+        .form([
+            ("phone", "081122334455"),
+            ("owner_name", "Ical Rahman"),
+            ("business_name", "Pisang Epe Daeng Ical"),
+            ("category_id", category.as_str()),
+            ("seller_type", "MANGKAL"),
+            ("timezone", "Asia/Makassar"),
+            ("timezone_manual", "on"),
+        ])
+        .await
+        .assert_redirect();
+
+    app.assert_database_has(
+        "tbm_seller_profiles",
+        json!({ "business_name": "Pisang Epe Daeng Ical", "timezone": "Asia/Makassar", "timezone_source": "ADMIN" }),
+    )
+    .await;
+    Ok(())
+}
+
+#[laravel::test]
+async fn registration_validates_the_required_fields(app: Application) -> laravel::Result<()> {
+    storage::fake("local")?;
+    let admin = support::regular_admin().await?;
+
+    app.post("/admin/sellers")
+        .acting_as(&admin)
+        .from("/admin/sellers/create")
+        .form([
+            ("phone", "0812-345"),
+            ("owner_name", "D"),
+            ("business_name", "Bakso"),
+            ("category_id", "999999"),
+            ("seller_type", "KELILING"),
+            ("timezone", "Asia/Jakarta"),
+        ])
+        .await
+        .assert_invalid(&["stall_photo"]);
+
+    app.post("/admin/sellers")
+        .acting_as(&admin)
+        .from("/admin/sellers/create")
+        .attach("stall_photo", Attachment::fake_image("gerobak.png", 320, 240))
+        .form([
+            ("phone", "0812-345"),
+            ("owner_name", "D"),
+            ("business_name", "Bakso"),
+            ("category_id", "999999"),
+            ("seller_type", "KELILING"),
+            ("timezone", "Asia/Jakarta"),
+        ])
+        .await
+        .assert_invalid(&["phone", "owner_name", "category_id"]);
+
+    app.assert_database_count("tbm_seller_profiles", 0).await;
+    Ok(())
+}
+
+#[laravel::test]
+async fn a_number_that_already_sells_cannot_register_again(app: Application) -> laravel::Result<()> {
+    storage::fake("local")?;
+    let admin = support::regular_admin().await?;
+    let seller = support::verified_seller().await?;
+    let owner = User::find_or_fail(seller.user_id).await?;
+    let category = category_id().await?;
+
+    app.get(format!(
+        "/admin/sellers/phone-check?phone={}",
+        owner.phone.replace('+', "%2B")
+    ))
+    .acting_as(&admin)
+    .await
+    .assert_ok()
+    .assert_json_path("registrable", false)
+    .assert_json_path("level", "error");
+
+    app.post("/admin/sellers")
+        .acting_as(&admin)
+        .from("/admin/sellers/create")
+        .attach("stall_photo", Attachment::fake_image("gerobak.png", 320, 240))
+        .form([
+            ("phone", owner.phone.as_str()),
+            ("owner_name", "Darto Kedua"),
+            ("business_name", "Bakso Kedua"),
+            ("category_id", category.as_str()),
+            ("seller_type", "KELILING"),
+            ("timezone", "Asia/Jakarta"),
+        ])
+        .await
+        .assert_invalid(&["phone"]);
+
+    app.assert_database_count("tbm_seller_profiles", 1).await;
+    Ok(())
+}
+
+#[laravel::test]
+async fn a_buyer_number_becomes_a_seller_on_the_same_account(app: Application) -> laravel::Result<()> {
+    storage::fake("local")?;
+    let admin = support::regular_admin().await?;
+    let buyer = User::factory().create().await?;
+    let category = category_id().await?;
+
+    app.get(format!(
+        "/admin/sellers/phone-check?phone={}",
+        buyer.phone.replace('+', "%2B")
+    ))
+    .acting_as(&admin)
+    .await
+    .assert_json_path("level", "info")
+    .assert_json_path("registrable", true);
+
+    app.post("/admin/sellers")
+        .acting_as(&admin)
+        .attach("stall_photo", Attachment::fake_image("gerobak.png", 320, 240))
+        .form([
+            ("phone", buyer.phone.as_str()),
+            ("owner_name", "Rina"),
+            ("business_name", "Seblak Teh Rina"),
+            ("category_id", category.as_str()),
+            ("seller_type", "KELILING"),
+            ("timezone", "Asia/Jakarta"),
+        ])
+        .await
+        .assert_redirect();
+
+    app.assert_database_count("tbm_users", 1).await;
+    app.assert_database_has("tbm_seller_profiles", json!({ "user_id": buyer.id }))
+        .await;
+    Ok(())
+}
+
+#[laravel::test]
+async fn viewing_a_ktp_is_audited_and_uses_a_signed_url(app: Application) -> laravel::Result<()> {
+    let disk = storage::fake("local")?;
+    disk.put("sellers/ktp/uji.jpg", b"ktp-bytes".to_vec()).await?;
+    let admin = support::regular_admin().await?;
+    let seller = support::pending_seller().await?;
+
+    app.get(format!("/admin/sellers/{}/ktp", seller.id))
+        .acting_as(&admin)
+        .await
+        .assert_forbidden();
+
+    let page = app
+        .post(format!("/admin/sellers/{}/ktp", seller.id))
+        .acting_as(&admin)
+        .from(&format!("/admin/sellers/{}", seller.id))
+        .follow_redirects()
+        .await;
+    page.assert_inertia().has_flash("ktp_url.url");
+    app.assert_database_has(
+        "tbh_audit_logs",
+        json!({ "action": "seller.ktp_viewed", "subject_type": "seller_profile", "subject_id": seller.id, "actor_id": admin.id }),
+    )
+    .await;
+
+    let inertia = page.assert_inertia();
+    let url = inertia.page().flash["ktp_url"]["url"]
+        .as_str()
+        .expect("signed url")
+        .to_owned();
+    app.get(&url).acting_as(&admin).await.assert_ok();
+    app.get(&url).await.assert_redirect_to("/admin/login");
+    Ok(())
+}
+
+#[laravel::test]
+async fn opening_the_whatsapp_link_is_audited(app: Application) -> laravel::Result<()> {
+    let admin = support::regular_admin().await?;
+    let seller = support::verified_seller().await?;
+
+    app.post(format!("/admin/sellers/{}/whatsapp", seller.id))
+        .acting_as(&admin)
+        .from(&format!("/admin/sellers/{}", seller.id))
+        .await
+        .assert_redirect_back();
+
+    app.assert_database_has(
+        "tbh_audit_logs",
+        json!({ "action": "seller.whatsapp_link_opened", "subject_id": seller.id }),
+    )
+    .await;
+    Ok(())
+}

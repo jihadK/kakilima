@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 260" width="360" height="260" role="img" aria-labelledby="kl-t">
+  <title id="kl-t">Pak Kumis tersenyum di samping gerobak bakso beratap terpal bergaris, panci kuah beruap, membawa semangkuk bakso</title>
+  <!-- KAKI LIMA · Ilustrasi gerobak bakso & penjual · v2 · palet "Gerobak Hangat" -->
+  <defs>
+    <linearGradient id="kl-glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#DCEFF1"/></linearGradient>
+    <linearGradient id="kl-pot" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9EAAB2"/><stop offset=".45" stop-color="#E6EBEE"/><stop offset="1" stop-color="#8E9AA3"/></linearGradient>
+    <linearGradient id="kl-body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8A3516"/><stop offset="1" stop-color="#6B260F"/></linearGradient>
+    <radialGradient id="kl-blob" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".85"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></radialGradient>
+    <pattern id="kl-dots" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.8" fill="#F2A877"/></pattern>
+  </defs>
+
+  <!-- Dekorasi -->
+  <circle cx="205" cy="135" r="125" fill="url(#kl-blob)"/>
+  <rect x="292" y="12" width="62" height="62" fill="url(#kl-dots)"/>
+  <circle cx="112" cy="58" r="3" fill="#F2B63D"/>
+  <circle cx="332" cy="112" r="2.5" fill="#F2B63D"/>
+  <circle cx="22" cy="118" r="2.2" fill="#D9412B"/>
+  <path d="M26 234 Q21 192 34 150" stroke="#3E8E68" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <path d="M0 0 C8 -12 24 -12 32 0 C24 12 8 12 0 0Z" transform="translate(26 208) rotate(-150)" fill="#5DB38A"/>
+  <path d="M0 0 C8 -12 24 -12 32 0 C24 12 8 12 0 0Z" transform="translate(28 188) rotate(-35)" fill="#7CC9A2"/>
+  <path d="M0 0 C8 -12 24 -12 32 0 C24 12 8 12 0 0Z" transform="translate(31 170) rotate(-145)" fill="#7CC9A2"/>
+  <path d="M0 0 C8 -12 24 -12 32 0 C24 12 8 12 0 0Z" transform="translate(34 152) rotate(-75)" fill="#5DB38A"/>
+  <path d="M0 0 C6 -9 18 -9 24 0 C18 9 6 9 0 0Z" transform="translate(334 236) rotate(-60)" fill="#5DB38A"/>
+  <path d="M0 0 C6 -9 18 -9 24 0 C18 9 6 9 0 0Z" transform="translate(334 236) rotate(-105)" fill="#7CC9A2"/>
+  <path d="M0 0 C6 -9 18 -9 24 0 C18 9 6 9 0 0Z" transform="translate(334 236) rotate(-145)" fill="#5DB38A"/>
+
+  <!-- Bayangan lantai -->
+  <ellipse cx="185" cy="238" rx="160" ry="11" fill="#7C2D12" opacity=".13"/>
+
+  <!-- Gerobak: tiang & atap terpal -->
+  <rect x="131" y="66" width="4" height="86" rx="2" fill="#3A2A20"/>
+  <rect x="293" y="66" width="4" height="86" rx="2" fill="#3A2A20"/>
+  <rect x="124" y="40" width="180" height="8" rx="4" fill="#A92E1C"/>
+  <path d="M128 46 H300 L310 70 H118 Z" fill="#FFF1DC"/>
+  <g fill="#D9412B">
+    <polygon points="128,46 142.3,46 134,70 118,70"/>
+    <polygon points="156.7,46 171,46 166,70 150,70"/>
+    <polygon points="185.3,46 199.7,46 198,70 182,70"/>
+    <polygon points="214,46 228.3,46 230,70 214,70"/>
+    <polygon points="242.7,46 257,46 262,70 246,70"/>
+    <polygon points="271.3,46 285.7,46 294,70 278,70"/>
+    <path d="M118 70 a8 8 0 0 0 16 0Z"/><path d="M150 70 a8 8 0 0 0 16 0Z"/><path d="M182 70 a8 8 0 0 0 16 0Z"/>
+    <path d="M214 70 a8 8 0 0 0 16 0Z"/><path d="M246 70 a8 8 0 0 0 16 0Z"/><path d="M278 70 a8 8 0 0 0 16 0Z"/>
+  </g>
+  <g fill="#FFF1DC">
+    <path d="M134 70 a8 8 0 0 0 16 0Z"/><path d="M166 70 a8 8 0 0 0 16 0Z"/><path d="M198 70 a8 8 0 0 0 16 0Z"/>
+    <path d="M230 70 a8 8 0 0 0 16 0Z"/><path d="M262 70 a8 8 0 0 0 16 0Z"/><path d="M294 70 a8 8 0 0 0 16 0Z"/>
+  </g>
+
+  <!-- Etalase kaca -->
+  <rect x="138" y="98" width="106" height="54" rx="6" fill="#5A1F0B"/>
+  <rect x="143" y="103" width="96" height="45" rx="3" fill="url(#kl-glass)"/>
+  <path d="M150 136 h30 q-2 11 -15 11 q-13 0 -15 -11Z" fill="#FFFFFF"/><path d="M150 136 h30" stroke="#2F7DB8" stroke-width="2"/><circle cx="165" cy="141" r="1.6" fill="#D9412B"/>
+  <path d="M150 129 h30 q-2 11 -15 11 q-13 0 -15 -11Z" fill="#FFFFFF"/><path d="M150 129 h30" stroke="#2F7DB8" stroke-width="2"/><circle cx="165" cy="134" r="1.6" fill="#D9412B"/>
+  <path d="M150 122 h30 q-2 11 -15 11 q-13 0 -15 -11Z" fill="#FFFFFF"/><path d="M150 122 h30" stroke="#2F7DB8" stroke-width="2"/><circle cx="165" cy="127" r="1.6" fill="#D9412B"/>
+  <rect x="190" y="112" width="40" height="34" rx="6" fill="#FFFFFF" opacity=".6"/>
+  <rect x="188" y="108" width="44" height="6" rx="3" fill="#D9412B"/>
+  <g fill="#8A5A3B">
+    <circle cx="198" cy="138" r="5"/><circle cx="209" cy="139" r="5"/><circle cx="220" cy="138" r="5"/>
+    <circle cx="203" cy="129" r="5"/><circle cx="214" cy="129" r="5"/><circle cx="224" cy="130" r="4.5"/>
+    <circle cx="197" cy="121" r="4.5"/><circle cx="208" cy="120" r="5"/><circle cx="219" cy="121" r="4.5"/>
+  </g>
+  <g fill="#B07A52">
+    <circle cx="196.5" cy="136.5" r="1.5"/><circle cx="207.5" cy="137.5" r="1.5"/><circle cx="218.5" cy="136.5" r="1.5"/>
+    <circle cx="201.5" cy="127.5" r="1.5"/><circle cx="212.5" cy="127.5" r="1.5"/><circle cx="206.5" cy="118.5" r="1.5"/>
+  </g>
+  <path d="M152 107 L146 119" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity=".9"/>
+  <path d="M237 107 L232 116" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity=".9"/>
+
+  <!-- Panci kuah beruap -->
+  <g stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" fill="none" opacity=".95">
+    <path d="M262 110 c-5 -6 5 -10 0 -16 c-5 -6 5 -10 0 -14"/>
+    <path d="M284 108 c-5 -6 5 -10 0 -16 c-5 -6 5 -10 0 -12"/>
+  </g>
+  <rect x="252" y="122" width="42" height="30" rx="5" fill="url(#kl-pot)"/>
+  <rect x="246" y="128" width="8" height="4" rx="2" fill="#7D8890"/>
+  <rect x="292" y="128" width="8" height="4" rx="2" fill="#7D8890"/>
+  <ellipse cx="273" cy="122" rx="23" ry="5" fill="#CBD3D8"/>
+  <rect x="269" y="113" width="8" height="6" rx="3" fill="#3A2A20"/>
+
+  <!-- Meja & badan gerobak -->
+  <rect x="126" y="150" width="178" height="9" rx="3" fill="#E7C9A0"/>
+  <rect x="130" y="158" width="170" height="50" rx="8" fill="url(#kl-body)"/>
+  <rect x="130" y="164" width="170" height="4" fill="#F2B63D"/>
+  <rect x="190" y="175" width="78" height="26" rx="6" fill="#F2B63D"/>
+  <text x="229" y="193.5" text-anchor="middle" font-family="'Plus Jakarta Sans', Arial, sans-serif" font-size="15" font-weight="800" letter-spacing="1.5" fill="#7A1F12">BAKSO</text>
+
+  <!-- Roda kayu & kaki penyangga -->
+  <circle cx="158" cy="214" r="22" fill="#5A3621"/>
+  <circle cx="158" cy="214" r="17" fill="#C99566"/>
+  <g stroke="#5A3621" stroke-width="3" stroke-linecap="round">
+    <path d="M158 197 V231"/><path d="M141 214 H175"/><path d="M146 202 L170 226"/><path d="M170 202 L146 226"/>
+  </g>
+  <circle cx="158" cy="214" r="4.5" fill="#5A3621"/>
+  <rect x="282" y="206" width="6" height="28" rx="2" fill="#3A2A20"/>
+  <rect x="276" y="232" width="18" height="4" rx="2" fill="#3A2A20"/>
+  <path d="M132 176 L100 170" stroke="#3A2A20" stroke-width="5" stroke-linecap="round"/>
+
+  <!-- Penjual: Pak Kumis -->
+  <rect x="64" y="182" width="13" height="48" rx="5" fill="#2D3A35"/>
+  <rect x="80" y="182" width="13" height="48" rx="5" fill="#2D3A35"/>
+  <rect x="59" y="227" width="19" height="7" rx="3.5" fill="#3A2A20"/>
+  <rect x="80" y="227" width="19" height="7" rx="3.5" fill="#3A2A20"/>
+  <rect x="72" y="100" width="12" height="12" rx="3" fill="#B5764A"/>
+  <path d="M54 126 Q54 110 68 108 H88 Q102 110 102 126 L100 186 H56 Z" fill="#2F7DB8"/>
+  <path d="M70 108 L78 118 L86 108 Z" fill="#B5764A"/>
+  <path d="M61 134 H95 L98 190 Q78 194 58 190 Z" fill="#FFFFFF"/>
+  <path d="M63 135 L69 110 M93 135 L87 110" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+  <rect x="70" y="152" width="16" height="12" rx="3" fill="#FFE9D6"/>
+  <!-- lengan kiri + sendok kuah -->
+  <path d="M57 118 Q48 128 47 142" stroke="#2F7DB8" stroke-width="12" stroke-linecap="round" fill="none"/>
+  <path d="M47 142 Q46 154 51 162" stroke="#C98B5A" stroke-width="9" stroke-linecap="round" fill="none"/>
+  <path d="M51 160 L42 196" stroke="#8E9AA3" stroke-width="3" stroke-linecap="round"/>
+  <path d="M35 196 h14 q0 8 -7 8 q-7 0 -7 -8Z" fill="#9EAAB2"/>
+  <circle cx="51" cy="162" r="5.5" fill="#C98B5A"/>
+  <!-- lengan kanan + mangkuk -->
+  <path d="M99 118 Q110 126 112 138" stroke="#2F7DB8" stroke-width="12" stroke-linecap="round" fill="none"/>
+  <path d="M112 138 Q114 146 122 146" stroke="#C98B5A" stroke-width="9" stroke-linecap="round" fill="none"/>
+  <circle cx="124" cy="145" r="5.5" fill="#C98B5A"/>
+  <circle cx="120" cy="133" r="4.5" fill="#8A5A3B"/><circle cx="129" cy="131.5" r="4.5" fill="#7A4C30"/><circle cx="136" cy="134" r="3.5" fill="#8A5A3B"/>
+  <path d="M110 136 h32 q-2 13 -16 13 q-14 0 -16 -13Z" fill="#FFFFFF"/>
+  <path d="M110 136 h32" stroke="#2F7DB8" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="126" cy="142" r="1.6" fill="#D9412B"/>
+  <g stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" fill="none" opacity=".95">
+    <path d="M121 125 c-4 -5 4 -8 0 -13"/><path d="M131 124 c-4 -5 4 -8 0 -13"/>
+  </g>
+  <!-- kepala -->
+  <circle cx="60" cy="88" r="4.5" fill="#C98B5A"/>
+  <circle cx="96" cy="88" r="4.5" fill="#C98B5A"/>
+  <circle cx="78" cy="86" r="18" fill="#C98B5A"/>
+  <path d="M60.5 80 L62.5 66 Q78 61 93.5 66 L95.5 80 Q78 77 60.5 80Z" fill="#1E2522"/>
+  <path d="M62 76 Q78 73.5 94 76" stroke="#3B4743" stroke-width="1.5" fill="none"/>
+  <path d="M69 88 q3 -3 6 0" stroke="#2A1D14" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <path d="M81 88 q3 -3 6 0" stroke="#2A1D14" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <circle cx="67" cy="94" r="3" fill="#E5806A" opacity=".55"/>
+  <circle cx="89" cy="94" r="3" fill="#E5806A" opacity=".55"/>
+  <path d="M77 90 q1.5 3 3 1" stroke="#8C5A36" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+  <path d="M68 98 Q73 93 78 96 Q83 93 88 98 Q83 100 78 98 Q73 100 68 98Z" fill="#2A1D14"/>
+  <path d="M73 102 Q78 106 83 102" stroke="#7A3B22" stroke-width="2" fill="none" stroke-linecap="round"/>
+</svg>
