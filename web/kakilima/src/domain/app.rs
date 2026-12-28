@@ -157,6 +157,44 @@ impl AppVersion {
     pub fn needs_upgrade(self, minimum: AppVersion) -> bool {
         self < minimum
     }
+
+    /// The 426 check on an `X-App-Version` header (D-21): a missing or unreadable header counts as
+    /// older than the minimum. Not applied to E10 and `/health`.
+    pub fn header_needs_upgrade(header: Option<&str>, minimum: AppVersion) -> bool {
+        header
+            .and_then(Self::parse)
+            .is_none_or(|version| version.needs_upgrade(minimum))
+    }
+}
+
+/// The app a request acts for (D-22). With a token, its scope decides and `X-App-Id` is ignored;
+/// a body `app` that disagrees is 422 (`errors.app`). Without a token (E01, E02) the body `app`
+/// decides.
+pub fn request_app(scope: Option<Scope>, body_app: Option<AppId>) -> Result<AppId, AppConflict> {
+    match (scope, body_app) {
+        (Some(scope), Some(app)) if scope.app() != app => Err(AppConflict::DisagreesWithToken),
+        (Some(scope), _) => Ok(scope.app()),
+        (None, Some(app)) => Ok(app),
+        (None, None) => Err(AppConflict::Missing),
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
+pub enum AppConflict {
+    #[error("app does not match the token scope")]
+    DisagreesWithToken,
+    #[error("app is missing")]
+    Missing,
+}
+
+impl AppConflict {
+    /// `errors.app` of the 422 `DATA_TIDAK_VALID` response.
+    pub fn message(self) -> &'static str {
+        match self {
+            Self::DisagreesWithToken => "Aplikasi tidak sesuai dengan akun yang masuk.",
+            Self::Missing => "Aplikasi tidak dikenal.",
+        }
+    }
 }
 
 impl Ord for AppVersion {
@@ -215,6 +253,52 @@ mod tests {
         assert!(Scope::Pedagang.allows_device_app(AppId::Merchant));
         assert!(!Scope::Pedagang.allows_device_app(AppId::Customer));
         assert!(Scope::Pembeli.allows_device_app(AppId::Customer));
+    }
+
+    #[test]
+    fn d21_missing_or_unreadable_versions_need_an_upgrade() {
+        let minimum = AppVersion::parse("1.2.0").unwrap();
+        assert!(!AppVersion::header_needs_upgrade(Some("1.2.0"), minimum));
+        assert!(!AppVersion::header_needs_upgrade(Some("1.10.0+45"), minimum));
+        assert!(AppVersion::header_needs_upgrade(Some("1.1.9"), minimum));
+        assert!(AppVersion::header_needs_upgrade(None, minimum));
+        assert!(AppVersion::header_needs_upgrade(Some(""), minimum));
+        assert!(AppVersion::header_needs_upgrade(Some("versi-baru"), minimum));
+        assert!(AppVersion::header_needs_upgrade(Some("1.2"), minimum));
+    }
+
+    #[test]
+    fn d22_the_token_scope_decides_the_app() {
+        assert_eq!(
+            request_app(Some(Scope::Pedagang), None),
+            Ok(AppId::Merchant),
+            "X-App-Id is not even consulted"
+        );
+        assert_eq!(
+            request_app(Some(Scope::Pembeli), Some(AppId::Customer)),
+            Ok(AppId::Customer)
+        );
+        assert_eq!(
+            request_app(Some(Scope::Pembeli), Some(AppId::Merchant)),
+            Err(AppConflict::DisagreesWithToken)
+        );
+        assert_eq!(request_app(None, Some(AppId::Merchant)), Ok(AppId::Merchant));
+        assert_eq!(request_app(None, None), Err(AppConflict::Missing));
+        assert_eq!(
+            AppConflict::DisagreesWithToken.message(),
+            "Aplikasi tidak sesuai dengan akun yang masuk."
+        );
+    }
+
+    #[test]
+    fn d27_token_policy_defaults_are_k12() {
+        assert_eq!(
+            TokenPolicy::default(),
+            TokenPolicy {
+                lifetime_days: 180,
+                refresh_within_days: 30
+            }
+        );
     }
 
     #[test]

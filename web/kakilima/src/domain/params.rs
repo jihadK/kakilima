@@ -1,10 +1,10 @@
 //! System parameters (`tbs_settings`, PLAN-01 §6.5, §6.6, K-14): typed values, range and step
 //! checks, and the cross-parameter rules X1..X5.
 //!
-//! [`CATALOG`] mirrors the 39 seeded parameters (defaults, ranges, steps, units, public flag) so
-//! the service can validate a change even if a row's `min_value`/`max_value` were edited by hand;
-//! kl-db's seeder is the source for labels and descriptions. Values are JSON as stored in
-//! `tbs_settings.value` (`jsonb`).
+//! [`CATALOG`] is the single source of the 39 parameters (code, type, default, range, step, unit,
+//! public flag): the seeder writes `tbs_settings` from it, and the service validates against it
+//! even if a row's `min_value`/`max_value` were edited by hand. The seeder only adds labels and
+//! descriptions. Values are JSON as stored in `tbs_settings.value` (`jsonb`).
 
 use std::collections::HashMap;
 
@@ -130,7 +130,8 @@ pub enum Rule {
         max: i64,
         step: i64,
     },
-    /// §6.5 ranges such as "H-1 06:00 … H-3 23:30" bound the day and the time separately.
+    /// Compared as one number, minutes before 00:00 of day H (D-16): `min` is the moment closest
+    /// to day H, `max` the farthest; steps count from `min` (D-17).
     DayTime {
         default: DayTime,
         min: DayTime,
@@ -231,12 +232,16 @@ impl ParamSpec {
                 },
                 Value::DayTime(v),
             ) => {
-                let days_ok = (min.days_before..=max.days_before).contains(&v.days_before);
-                let time_ok = (min.time..=max.time).contains(&v.time);
-                if !days_ok || !time_ok {
+                let value = v.minutes_before_day();
+                let in_range = if awaits_kp1(self.code) {
+                    (KP1_DAYS_MIN..=max.days_before).contains(&v.days_before)
+                } else {
+                    (min.minutes_before_day()..=max.minutes_before_day()).contains(&value)
+                };
+                if !in_range {
                     return Err(ParamError::OutOfRange);
                 }
-                if v.time.minutes() % step_minutes != 0 {
+                if (value - min.minutes_before_day()) % i64::from(step_minutes) != 0 {
                     return Err(ParamError::NotOnStep);
                 }
                 Ok(())
@@ -250,7 +255,7 @@ impl ParamSpec {
                 if *v < min || *v > max {
                     return Err(ParamError::OutOfRange);
                 }
-                if v.minutes() % step_minutes != 0 {
+                if (v.minutes() - min.minutes()) % step_minutes != 0 {
                     return Err(ParamError::NotOnStep);
                 }
                 Ok(())
@@ -271,6 +276,44 @@ impl ParamSpec {
         }
     }
 
+    /// `tbs_settings.default_value` as JSON text; `None` for `kontak.wa_admin`, whose default comes
+    /// from `.env` at seed time.
+    pub fn default_json_text(&self) -> Option<String> {
+        self.default_value().map(|value| self.json_text(&value))
+    }
+
+    /// `tbs_settings.min_value` and `max_value` as JSON text.
+    pub fn bounds_json_text(&self) -> Option<(String, String)> {
+        let (min, max) = match self.rule {
+            Rule::Number { min, max, .. } => (Value::Number(min), Value::Number(max)),
+            Rule::DayTime { min, max, .. } => (Value::DayTime(min), Value::DayTime(max)),
+            Rule::Time { min, max, .. } => (Value::Time(min), Value::Time(max)),
+            Rule::Phone => return None,
+        };
+        Some((self.json_text(&min), self.json_text(&max)))
+    }
+
+    /// `tbs_settings.step` (`numeric`) in the value's unit; minutes for TIME and DAY_TIME (D-06).
+    pub fn step_text(&self) -> Option<String> {
+        match self.rule {
+            Rule::Number { step, .. } => Some(self.plain_number(step)),
+            Rule::DayTime { step_minutes, .. } | Rule::Time { step_minutes, .. } => Some(step_minutes.to_string()),
+            Rule::Phone => None,
+        }
+    }
+
+    /// Compact JSON with whole DECIMAL values written without a fraction (`2`, `0.5`), as seeded.
+    fn json_text(&self, value: &Value) -> String {
+        match value {
+            Value::Number(v) => self.plain_number(*v),
+            other => self.to_json(other).to_string(),
+        }
+    }
+
+    fn plain_number(&self, scaled: i64) -> String {
+        self.number_text(scaled).replace('.', "").replace(',', ".")
+    }
+
     /// "Nilai harus antara 15 dan 120 detik." (U50: the message names the allowed range).
     pub fn range_message(&self) -> String {
         match self.rule {
@@ -282,10 +325,13 @@ impl ParamSpec {
                     self.number_text(max)
                 )
             }
-            Rule::DayTime { min, max, .. } => format!(
-                "Pilih H-{} sampai H-{}, jam {} sampai {} (jam setempat lapak).",
-                min.days_before, max.days_before, min.time, max.time
-            ),
+            Rule::DayTime { max, .. } if awaits_kp1(self.code) => {
+                format!(
+                    "Pilih H-{KP1_DAYS_MIN} sampai H-{} (jam setempat lapak).",
+                    max.days_before
+                )
+            }
+            Rule::DayTime { min, max, .. } => format!("Pilih antara {min} dan {max} (jam setempat lapak)."),
             Rule::Time { min, max, .. } => format!("Pilih jam {min} sampai {max} (jam setempat lapak)."),
             Rule::Phone => "Isi nomor WhatsApp yang valid, contoh 0812 3456 7890.".to_owned(),
         }
@@ -492,6 +538,18 @@ pub const CATALOG: &[ParamSpec] = &[
         public: true,
     },
 ];
+
+/// TODO(KP-1): the §6.5 ranges of these two parameters are written backwards — their defaults
+/// (H-1 20:00, H-1 17:00) lie outside "H-1 06:00 … H-3 23:30" once compared as one number (D-16).
+/// Until the owner decides (analyst proposal: H-1 23:30 … H-3 06:00 and H-1 23:00 … H-3 06:00),
+/// only the day is bounded (H-1 … H-max) so the seed and W09 keep working. Step and X3 still apply.
+/// When KP-1 is decided: fix the ranges in [`CATALOG`], then empty this list.
+pub const AWAITING_KP1: [&str; 2] = ["po.batas_pesan_default", "po.pengingat_pembeli"];
+const KP1_DAYS_MIN: u8 = 1;
+
+fn awaits_kp1(code: &str) -> bool {
+    AWAITING_KP1.contains(&code)
+}
 
 pub fn spec(code: &str) -> Option<&'static ParamSpec> {
     CATALOG.iter().find(|spec| spec.code == code)
@@ -835,28 +893,161 @@ mod tests {
         );
     }
 
+    fn dt(days: u8, time: &str) -> Json {
+        json!({ "days_before": days, "time": time })
+    }
+
+    /// A DAY_TIME parameter with the range the analyst proposes for KP-1.
+    const PROPOSED_DEADLINE: ParamSpec = day_time(
+        "test.batas_pesan",
+        DayTime::new(1, hm(20, 0)),
+        DayTime::new(1, hm(23, 30)),
+        DayTime::new(3, hm(6, 0)),
+    );
+
     #[test]
-    fn day_times_bound_day_and_time_separately() {
-        let spec = spec_of("po.batas_pesan_default");
-        let dt = |days: u8, time: &str| json!({ "days_before": days, "time": time });
-        assert!(spec.parse(&dt(1, "06:00")).is_ok());
-        assert!(spec.parse(&dt(3, "23:30")).is_ok());
-        assert!(spec.parse(&dt(2, "12:30")).is_ok());
-        assert_eq!(spec.parse(&dt(0, "20:00")), Err(ParamError::OutOfRange));
-        assert_eq!(spec.parse(&dt(4, "20:00")), Err(ParamError::OutOfRange));
-        assert_eq!(spec.parse(&dt(1, "05:30")), Err(ParamError::OutOfRange));
-        assert_eq!(spec.parse(&dt(1, "20:15")), Err(ParamError::NotOnStep));
+    fn d16_day_times_are_compared_as_minutes_before_day_h() {
+        let spec = PROPOSED_DEADLINE;
+        assert_eq!(
+            spec.parse(&dt(1, "23:30")),
+            Ok(Value::DayTime(DayTime::new(1, hm(23, 30))))
+        );
+        assert!(spec.parse(&dt(3, "06:00")).is_ok());
+        assert!(spec.parse(&dt(1, "20:00")).is_ok());
+        assert!(spec.parse(&dt(1, "00:00")).is_ok());
+        assert!(
+            spec.parse(&dt(3, "23:00")).is_ok(),
+            "H-3 23:00 is nearer to day H than H-3 06:00; a separate time check would refuse it"
+        );
+        assert!(
+            spec.parse(&dt(2, "03:00")).is_ok(),
+            "a separate time check would refuse 03:00 too"
+        );
+        assert_eq!(spec.parse(&dt(3, "05:30")), Err(ParamError::OutOfRange));
+        assert_eq!(spec.parse(&dt(0, "23:30")), Err(ParamError::OutOfRange));
+        assert_eq!(spec.parse(&dt(4, "23:30")), Err(ParamError::OutOfRange));
         assert_eq!(
             spec.parse(&json!({ "days_before": 300, "time": "20:00" })),
             Err(ParamError::OutOfRange)
         );
         assert_eq!(spec.parse(&dt(1, "24:00")), Err(ParamError::WrongType));
         assert_eq!(spec.parse(&json!({ "days_before": 1 })), Err(ParamError::WrongType));
-        assert_eq!(spec.to_json(&spec.default_value().unwrap()), dt(1, "20:00"));
         assert_eq!(
-            ParamError::OutOfRange.message(Some(spec)),
-            "Pilih H-1 sampai H-3, jam 06:00 sampai 23:30 (jam setempat lapak)."
+            ParamError::OutOfRange.message(Some(&spec)),
+            "Pilih antara H-1 23:30 dan H-3 06:00 (jam setempat lapak)."
         );
+    }
+
+    #[test]
+    fn d17_day_time_and_time_steps_count_from_the_minimum() {
+        assert_eq!(PROPOSED_DEADLINE.parse(&dt(1, "20:15")), Err(ParamError::NotOnStep));
+        assert_eq!(
+            ParamError::NotOnStep.message(Some(&PROPOSED_DEADLINE)),
+            "Jam harus kelipatan 30 menit."
+        );
+
+        let odd_min = day_time(
+            "test.odd",
+            DayTime::new(1, hm(20, 15)),
+            DayTime::new(1, hm(23, 45)),
+            DayTime::new(2, hm(0, 15)),
+        );
+        assert!(odd_min.parse(&dt(1, "23:15")).is_ok());
+        assert!(odd_min.parse(&dt(1, "00:15")).is_ok());
+        assert_eq!(odd_min.parse(&dt(1, "23:00")), Err(ParamError::NotOnStep));
+
+        let time = ParamSpec {
+            code: "test.time",
+            value_type: ValueType::Time,
+            rule: Rule::Time {
+                default: hm(4, 45),
+                min: hm(4, 15),
+                max: hm(10, 15),
+                step_minutes: 30,
+            },
+            unit: None,
+            public: false,
+        };
+        assert!(time.parse(&json!("04:45")).is_ok());
+        assert_eq!(time.parse(&json!("05:00")), Err(ParamError::NotOnStep));
+    }
+
+    #[test]
+    fn kp1_parameters_only_bound_the_day_until_the_owner_decides() {
+        for code in AWAITING_KP1 {
+            let spec = spec_of(code);
+            assert!(spec.parse(&dt(1, "05:30")).is_ok(), "{code}");
+            assert!(spec.parse(&dt(3, "23:30")).is_ok(), "{code}");
+            assert_eq!(spec.parse(&dt(0, "20:00")), Err(ParamError::OutOfRange), "{code}");
+            assert_eq!(spec.parse(&dt(4, "20:00")), Err(ParamError::OutOfRange), "{code}");
+            assert_eq!(spec.parse(&dt(1, "20:15")), Err(ParamError::NotOnStep), "{code}");
+            assert_eq!(
+                ParamError::OutOfRange.message(Some(spec)),
+                "Pilih H-1 sampai H-3 (jam setempat lapak)."
+            );
+        }
+        assert_eq!(
+            spec_of("po.batas_pesan_default").to_json(&spec_of("po.batas_pesan_default").default_value().unwrap()),
+            dt(1, "20:00")
+        );
+    }
+
+    #[test]
+    fn kp1_ranges_are_still_backwards() {
+        for code in AWAITING_KP1 {
+            let Rule::DayTime { default, min, max, .. } = spec_of(code).rule else {
+                panic!("{code} is a DAY_TIME parameter");
+            };
+            let range = min.minutes_before_day()..=max.minutes_before_day();
+            assert!(
+                !range.contains(&default.minutes_before_day()),
+                "KP-1 looks fixed for {code}: remove it from AWAITING_KP1 so the D-16 range applies"
+            );
+        }
+    }
+
+    #[test]
+    fn seed_columns_come_from_the_catalog() {
+        let seed = |code: &str| {
+            let spec = spec_of(code);
+            (spec.default_json_text(), spec.bounds_json_text(), spec.step_text())
+        };
+        assert_eq!(
+            seed("lokasi.interval_kirim_detik"),
+            (Some("30".into()), Some(("15".into(), "120".into())), Some("5".into()))
+        );
+        assert_eq!(
+            seed("pesanan.radius_antar_default_km"),
+            (Some("2".into()), Some(("0.5".into(), "10".into())), Some("0.5".into()))
+        );
+        assert_eq!(
+            seed("amn.po_maks_nilai_pembeli_baru"),
+            (
+                Some("100000".into()),
+                Some(("20000".into(), "1000000".into())),
+                Some("5000".into())
+            )
+        );
+        assert_eq!(
+            seed("po.batas_pesan_default"),
+            (
+                Some(r#"{"days_before":1,"time":"20:00"}"#.into()),
+                Some((
+                    r#"{"days_before":1,"time":"06:00"}"#.into(),
+                    r#"{"days_before":3,"time":"23:30"}"#.into()
+                )),
+                Some("30".into())
+            )
+        );
+        assert_eq!(
+            seed("po.pengingat_pedagang"),
+            (
+                Some(r#""06:00""#.into()),
+                Some((r#""04:00""#.into(), r#""10:00""#.into())),
+                Some("30".into())
+            )
+        );
+        assert_eq!(seed("kontak.wa_admin"), (None, None, None));
     }
 
     #[test]
@@ -885,6 +1076,12 @@ mod tests {
         let spec = spec_of("kontak.wa_admin");
         assert!(spec.parse(&json!("0811-1111-1111")).is_ok());
         assert_eq!(spec.parse(&json!("12345")), Err(ParamError::InvalidPhone));
+        assert_eq!(
+            spec.parse(&json!("021-555-1234")),
+            Err(ParamError::InvalidPhone),
+            "D-18: landlines are refused"
+        );
+        assert_eq!(spec.parse(&json!("+6591234567")), Err(ParamError::InvalidPhone));
         assert_eq!(spec.parse(&json!(811)), Err(ParamError::WrongType));
         assert_eq!(
             spec.to_json(&Value::Text("0811-1111-1111".into())),

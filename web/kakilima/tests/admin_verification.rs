@@ -43,8 +43,11 @@ async fn approving_verifies_the_seller_and_notifies_them(app: Application) -> la
         json!({ "seller_profile_id": seller.id, "transition_code": "V3", "actor_type": "ADMIN", "actor_id": admin.id }),
     )
     .await;
-    app.assert_database_has("tbr_notifications", json!({ "user_id": seller.user_id }))
-        .await;
+    app.assert_database_has(
+        "tbr_notifications",
+        json!({ "user_id": seller.user_id, "target": { "screen": "SELLER_HOME", "id": null } }),
+    )
+    .await;
     app.assert_database_has(
         "tbh_audit_logs",
         json!({ "action": "seller.approved", "subject_type": "seller_profile", "subject_id": seller.id }),

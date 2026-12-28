@@ -4,11 +4,11 @@ openapi: 3.1.0
 # Ubah file ini DULU, baru handler. Naikkan info.version setiap kontrak berubah.
 # Klien Dart (kakilima_core, openapi-generator dart-dio) & TypeScript di-generate dari file ini;
 # jangan menulis kontrak di tempat lain dan jangan mengedit kode hasil generate.
-# Pemilik: kl-api. Masukan: PLAN-01 v1.4 §7. Rute portal Admin (Inertia, sesi cookie) BUKAN bagian spec ini.
+# Pemilik: kl-api. Masukan: PLAN-01 v1.5 §7 + §12.3 (D-15, D-21..D-28). Rute portal Admin (Inertia, sesi cookie) BUKAN bagian spec ini.
 
 info:
   title: KAKI LIMA API
-  version: 0.2.0
+  version: 0.3.0
   summary: REST API /api/v1 untuk app Pembeli ("KAKI LIMA") dan app Pedagang ("KAKI LIMA Pedagang").
   license:
     name: Proprietary
@@ -33,8 +33,19 @@ info:
     **Header dari app (dipasang interceptor klien)**
     `X-App-Id` (`CUSTOMER`/`MERCHANT`), `X-App-Version` (`1.0.0`), `X-App-Platform` (`android`),
     `X-Timezone` (IANA, zona HP), `X-Install-Id` (UUID acak per instalasi, hanya untuk rate limit
-    & cache; bukan id perangkat). `X-App-Version` di bawah versi minimum app itu → 426 `PERLU_PEMBARUAN`
-    (kecuali `GET /app-config` dan `GET /health`).
+    & cache; bukan id perangkat).
+
+    **Versi app (D-21).** `X-App-Version` di bawah versi minimum app itu → 426 `PERLU_PEMBARUAN`.
+    Header yang **tidak ada atau tidak bisa dibaca** (bukan `angka.angka.angka`; metadata `+build`
+    boleh) diperlakukan sebagai di bawah minimum → 426 juga. Pengecualian: `GET /app-config` (E10,
+    agar app lama tetap bisa membaca `min_version` & tautan pembaruan) dan `GET /health` (untuk
+    pemantau server, bukan app). Header ditandai `required: false` di spec karena dipasang interceptor
+    klien, bukan per panggilan.
+
+    **App yang berlaku (D-22).** Pada permintaan bertoken, **scope token yang menentukan app**
+    (`pembeli` → `CUSTOMER`, `pedagang` → `MERCHANT`); `X-App-Id` diabaikan. Field `app` di body yang
+    bertentangan dengan scope → 422 `DATA_TIDAK_VALID` (`errors.app`, E11). Tanpa token (E01, E02)
+    app diambil dari field `app` di body; E10 memakai `X-App-Id`.
 
     **Auth & scope (AT-01, T-01-e)**
     `Authorization: Bearer <token>`. Token diterbitkan E02 dengan scope sesuai `app`:
@@ -44,7 +55,15 @@ info:
 
     **Endpoint publik (§7.1a)**: E01, E02, E09, E10, E19 (dan `/health`) — `security: []`.
     Batas laju per operasi tercantum di `x-rate-limit` (§5.4); batas berbasis nomor diambil dari
-    parameter sistem grup `otp`, batas IP/token dari konfigurasi teknis.
+    parameter sistem grup `otp`, batas IP/token dari konfigurasi teknis (`.env`):
+    - E01 & E02: batas publik umum 30 permintaan/menit per IP (D-25) + batas per nomor; E01 juga
+      20 permintaan/jam per IP.
+    - E09, E10, E19: batas **jelajah tamu** 60/menit per IP **dan** 30/menit per `X-Install-Id`,
+      2.000/hari per IP (D-26) — E10 dipanggil setiap app dibuka dan banyak pengguna seluler berbagi
+      satu IP operator (CGNAT). Nilai IP dapat dinaikkan lewat konfigurasi.
+    - Endpoint bertoken: 60/menit per token.
+    - 10 kode salah per nomor per jam → nomor dikunci `otp.kunci_menit`; angka 10 adalah konfigurasi
+      teknis `OTP_MAKS_SALAH_PER_JAM`, bukan parameter sistem (D-05).
   contact:
     name: Tim KAKI LIMA (kl-api)
 
@@ -79,7 +98,8 @@ paths:
       summary: Periksa kesehatan aplikasi & database
       description: |
         Publik, tanpa token. Menjalankan `SELECT 1` ke database (batas waktu 3 detik).
-        Respons datar (tanpa pembungkus `data`) agar mudah dibaca pemantau.
+        Respons datar (tanpa pembungkus `data`) agar mudah dibaca pemantau. Untuk pemantau server,
+        bukan app: tidak memeriksa `X-App-Version` (tidak pernah 426, D-21).
       security: []
       responses:
         "200":
@@ -119,13 +139,19 @@ paths:
         (AT-03). Nomor dinormalisasi ke E.164 (AT-02): `0812…`, `62812…`, `+62812…`, `812…`; hanya
         nomor seluler Indonesia. Bila WhatsApp & SMS sama-sama gagal → 503 dan jeda kirim ulang tidak
         dihitung (U71c). Nomor yang terkunci karena terlalu banyak kode salah tidak bisa minta kode (U13).
+
+        Batas per jam & per hari dihitung **bergulir** (60 menit / 24 jam terakhir, D-11) dan hanya
+        menghitung kode yang diterima penyedia (D-12). Pesan `OTP_BATAS_KIRIM` menyebut jam saat kuota
+        terbuka lagi (dibulatkan ke menit berikutnya) dalam zona `X-Timezone` — WIB/WITA/WIT, zona lain
+        → WIB — ditambah `retry_after` detik (D-15).
       security: []
       x-rate-limit:
         - { key: phone, limit: "otp.jeda_kirim_ulang_detik (60 dtk)", window: "jeda antar kirim", code: OTP_TUNGGU }
         - { key: phone, limit: "otp.maks_kirim_per_jam (5)", window: 1h, code: OTP_BATAS_KIRIM }
         - { key: phone, limit: "otp.maks_kirim_per_hari (10)", window: 24h bergulir, code: OTP_BATAS_KIRIM }
-        - { key: phone, limit: "terkunci otp.kunci_menit (30) setelah 10 kode salah / jam", code: OTP_TERKUNCI }
+        - { key: phone, limit: "terkunci otp.kunci_menit (30) setelah OTP_MAKS_SALAH_PER_JAM (10) kode salah / jam", code: OTP_TERKUNCI }
         - { key: ip, limit: 20, window: 1h, code: TERLALU_BANYAK_PERMINTAAN, source: konfigurasi teknis }
+        - { key: ip, limit: 30, window: 1m, code: TERLALU_BANYAK_PERMINTAAN, source: "konfigurasi teknis (batas publik umum, D-25)" }
       parameters:
         - $ref: "#/components/parameters/XAppId"
         - $ref: "#/components/parameters/XAppVersion"
@@ -193,7 +219,7 @@ paths:
                     retry_after: 40
                 batasKirim:
                   value:
-                    message: Terlalu sering minta kode. Coba lagi dalam 25 menit.
+                    message: Terlalu sering minta kode. Coba lagi pukul 14.25 WIB.
                     code: OTP_BATAS_KIRIM
                     retry_after: 1500
                 terkunci:
@@ -233,13 +259,16 @@ paths:
         - `phone_verified_at` & `last_login_at` diisi; kode ditandai terpakai.
         - Bila `phone` cocok dengan `pending_phone` aktif suatu akun (AT-18), nomor akun itu diganti,
           semua token lama dicabut, lalu token baru dibuat.
-        - `app` harus sama dengan `app` saat E01; bila beda, dijawab sebagai kode salah.
+        - `app` harus sama dengan `app` saat E01; bila beda, dijawab sebagai kode salah (menambah
+          hitungan salah, D-13). Hash kode mengikat nomor + tujuan + app + kode (D-14).
+        - Pesan `OTP_SALAH`: "Kode salah. Sisa {n} kali percobaan."; saat sisa 1 "Kode salah. Tinggal 1
+          kali percobaan lagi." (D-15); saat sisa 0 "Kode salah. Minta kode baru."
         - Kode salah ke-`otp.maks_salah_per_kode` masih 422 (sisa 0), percobaan berikutnya 410.
       security: []
       x-rate-limit:
         - { key: code, limit: "otp.maks_salah_per_kode (5)", code: "OTP_SALAH lalu OTP_KEDALUWARSA" }
-        - { key: phone, limit: "10 kode salah / jam → kunci otp.kunci_menit (30)", code: OTP_TERKUNCI }
-        - { key: ip, limit: 30, window: 1m, code: TERLALU_BANYAK_PERMINTAAN, source: konfigurasi teknis }
+        - { key: phone, limit: "OTP_MAKS_SALAH_PER_JAM (10) kode salah / jam → kunci otp.kunci_menit (30)", code: OTP_TERKUNCI }
+        - { key: ip, limit: 30, window: 1m, code: TERLALU_BANYAK_PERMINTAAN, source: "konfigurasi teknis (batas publik umum, D-25)" }
       parameters:
         - $ref: "#/components/parameters/XAppId"
         - $ref: "#/components/parameters/XAppVersion"
@@ -308,6 +337,14 @@ paths:
                 salah:
                   value:
                     message: Kode salah. Sisa 3 kali percobaan.
+                    code: OTP_SALAH
+                terakhir:
+                  value:
+                    message: Kode salah. Tinggal 1 kali percobaan lagi.
+                    code: OTP_SALAH
+                habis:
+                  value:
+                    message: Kode salah. Minta kode baru.
                     code: OTP_SALAH
                 app:
                   value:
@@ -809,7 +846,9 @@ paths:
         dengan `ETag` terakhir untuk mendapat 304.
       security: []
       x-rate-limit:
-        - { key: ip, limit: 30, window: 1m, code: TERLALU_BANYAK_PERMINTAAN }
+        - { key: ip, limit: 60, window: 1m, code: TERLALU_BANYAK_PERMINTAAN }
+        - { key: X-Install-Id, limit: 30, window: 1m, code: TERLALU_BANYAK_PERMINTAAN }
+        - { key: ip, limit: 2000, window: 1d, code: TERLALU_BANYAK_PERMINTAAN }
       parameters:
         - $ref: "#/components/parameters/XAppId"
         - $ref: "#/components/parameters/XAppVersion"
@@ -858,14 +897,17 @@ paths:
       summary: E10 Konfigurasi aplikasi
       description: |
         Publik. Dibaca saat app dibuka dan saat kembali ke depan bila > 1 jam sejak terakhir.
-        Hanya parameter publik. `X-App-Id` wajib: `min_version`, `latest_version`, `play_store_url`
+        Hanya parameter publik, sebagai map `params` berkunci kode bertitik (D-28); `kontak.wa_admin`
+        tidak ada di `params` tetapi dikirim sebagai `app.support_whatsapp` (D-19). Batas jelajah tamu (D-26). `X-App-Id` wajib: `min_version`, `latest_version`, `play_store_url`
         milik app itu, `other_app_store_url` = app satunya. Endpoint ini **tidak** menjawab 426 agar app
         lama tetap bisa membaca `min_version` dan tautan pembaruan. `server_time` memakai offset zona
         `X-Timezone`. Tenggat yang terlihat pengguna selalu dikirim server pada objek transaksinya,
         bukan dihitung app dari parameter.
       security: []
       x-rate-limit:
-        - { key: ip, limit: 30, window: 1m, code: TERLALU_BANYAK_PERMINTAAN }
+        - { key: ip, limit: 60, window: 1m, code: TERLALU_BANYAK_PERMINTAAN }
+        - { key: X-Install-Id, limit: 30, window: 1m, code: TERLALU_BANYAK_PERMINTAAN }
+        - { key: ip, limit: 2000, window: 1d, code: TERLALU_BANYAK_PERMINTAAN }
       parameters:
         - name: X-App-Id
           in: header
@@ -929,7 +971,8 @@ paths:
         Dipanggil setelah login, saat FCM memperbarui token, dan saat app dibuka (memperbarui
         `last_seen_at`). Upsert berdasar `fcm_token`; token milik akun lain dipindah ke akun ini.
         `app` harus cocok dengan scope token (`MERCHANT` ↔ `pedagang`, `CUSTOMER` ↔ `pembeli`),
-        selain itu 422. Satu HP dengan kedua app punya dua token FCM yang tercatat terpisah.
+        selain itu 422 (D-22: scope token yang menentukan app; `X-App-Id` diabaikan). Satu HP dengan
+        kedua app punya dua token FCM yang tercatat terpisah.
       x-token-scopes: [pembeli, pedagang]
       x-rate-limit:
         - { key: token, limit: 60, window: 1m, code: TERLALU_BANYAK_PERMINTAAN }
@@ -987,11 +1030,16 @@ paths:
           $ref: "#/components/responses/TooManyRequests"
         "500":
           $ref: "#/components/responses/ServerError"
-    delete:
+
+  /devices/remove:
+    post:
       tags: [Perangkat]
-      operationId: deleteDevice
+      operationId: removeDevice
       summary: E12 Hapus token FCM
-      description: Idempoten — 204 juga bila token tidak ada atau bukan milik akun ini (tidak menghapus milik akun lain).
+      description: |
+        `POST` dengan body (D-24; sebelum 0.3.0: `DELETE /devices`) karena sebagian klien & proxy membuang
+        body pada `DELETE`. Idempoten — 204 juga bila token tidak ada atau bukan milik akun ini (tidak
+        menghapus milik akun lain).
       x-token-scopes: [pembeli, pedagang]
       x-rate-limit:
         - { key: token, limit: 60, window: 1m, code: TERLALU_BANYAK_PERMINTAAN }
@@ -1187,17 +1235,19 @@ paths:
     get:
       tags: [Referensi]
       operationId: searchAreas
-      summary: E19 Cari wilayah (kelurahan/desa)
+      summary: E19 Cari wilayah (kelurahan/desa & kecamatan)
       description: |
         Publik (tamu). Untuk H15 saat izin lokasi ditolak (AT-28). Data dari kode wilayah resmi
-        Kemendagri (KPT-117); pencarian tidak peka huruf besar/kecil & tanda baca, pada nama kelurahan
-        beserta kecamatan/kota induknya. Daftar kosong → app menampilkan "Daerah tidak ditemukan. Coba
-        nama kelurahan atau kecamatan." dan **isian teks bebas opsional** (KPT-117).
+        Kemendagri (KPT-117). Mencari tingkat **KELURAHAN dan KECAMATAN** (D-23; field `level`);
+        kelurahan diurutkan lebih dulu. Pencarian tidak peka huruf besar/kecil & tanda baca, pada nama
+        wilayah beserta kecamatan/kota induknya. `lat`/`lng` = titik pusat wilayah itu sendiri atau
+        induk terdekat yang punya koordinat (D-01). Setiap item membawa `code`. `limit` default 10,
+        maksimal 20. Daftar kosong → app menampilkan "Daerah tidak ditemukan. Coba nama kelurahan atau
+        kecamatan." dan **isian teks bebas opsional** (KPT-117).
 
         **Teks bebas (KPT-117).** Nama daerah yang diketik sendiri (2–80 karakter) disimpan di HP
-        sebagai label (`custom_area_name`) bersama satu wilayah resmi yang tetap dipilih dari hasil E19;
-        titik pusat wilayah resmi itu yang dipakai peta. Di PLAN-01 teks bebas tidak dikirim ke server;
-        cara memilih wilayah induk (kecamatan/kota) dirinci di PLAN-03.
+        sebagai label bersama satu wilayah resmi yang tetap dipilih dari hasil E19; titik pusat wilayah
+        resmi itu yang dipakai peta. Teks bebas pembeli **tidak pernah** dikirim ke server (D-02).
       security: []
       x-rate-limit:
         - { key: ip, limit: 60, window: 1m, code: TERLALU_BANYAK_PERMINTAAN }
@@ -1236,10 +1286,18 @@ paths:
               example:
                 data:
                   - id: 30211
-                    code: "3273011001"
+                    code: "32.73.10.1001"
                     level: KELURAHAN
                     name: Sukajadi
                     label: Sukajadi, Kec. Sukajadi, Kota Bandung
+                    lat: -6.8899
+                    lng: 107.5938
+                    timezone: Asia/Jakarta
+                  - id: 30210
+                    code: "32.73.10"
+                    level: KECAMATAN
+                    name: Sukajadi
+                    label: Kec. Sukajadi, Kota Bandung
                     lat: -6.8899
                     lng: 107.5938
                     timezone: Asia/Jakarta
@@ -1278,14 +1336,19 @@ components:
       name: X-App-Id
       in: header
       required: false
-      description: App pengirim. Dikirim semua app; scope token tetap yang menentukan akses.
+      description: |
+        App pengirim. Dikirim semua app. Pada permintaan bertoken diabaikan — scope token yang menentukan
+        app (D-22).
       schema:
         $ref: "#/components/schemas/AppId"
     XAppVersion:
       name: X-App-Version
       in: header
       required: false
-      description: Versi app `MAJOR.MINOR.PATCH`. Di bawah `min_version` app itu → 426.
+      description: |
+        Versi app `MAJOR.MINOR.PATCH` (metadata `+build` boleh). Di bawah `min_version` app itu → 426.
+        Tidak ada / tidak bisa dibaca → 426 juga (D-21), kecuali E10 dan `/health`. Dipasang interceptor
+        klien di setiap permintaan, maka `required: false` di spec.
       schema:
         type: string
         pattern: '^\d+\.\d+\.\d+(\+[0-9A-Za-z.-]+)?$'
@@ -1432,8 +1495,8 @@ components:
       enum: [VERIFIKASI_TOLAK, PEDAGANG_NONAKTIF, AKUN_NONAKTIF, PESANAN_TOLAK]
     AreaLevel:
       type: string
-      enum: [KELURAHAN]
-      description: Rilis 1 hanya kelurahan/desa; kecamatan & kota menjadi teks induk di `label`.
+      enum: [KELURAHAN, KECAMATAN]
+      description: Tingkat wilayah hasil E19 (D-23). Kota/kabupaten & provinsi hanya menjadi teks induk di `label`.
 
     OtpRequestBody:
       type: object
@@ -1838,25 +1901,36 @@ components:
     PublicParams:
       type: object
       description: |
-        Parameter sistem publik (§6.5). `kontak.wa_admin` dikirim sebagai `app.support_whatsapp`.
-        Plan berikutnya boleh menambah kunci baru; app mengabaikan kunci yang tidak dikenal.
-      required:
-        - lokasi.interval_kirim_detik
-        - lokasi.jarak_kirim_meter
-        - lokasi.mangkal_radius_m
-        - pesanan.radius_antar_default_km
-        - cari.radius_default_km
+        Parameter sistem publik (§6.5, `is_public`) sebagai map **kode bertitik → nilai** (D-28), tanpa
+        properti per kunci: parameter publik baru tidak mengubah spec. Bentuk nilai mengikuti
+        `value_type` parameter: INT/MONEY/PERCENT = bilangan bulat, DECIMAL = bilangan (mis. `2.0`),
+        TIME = teks `"HH:mm"`, DAY_TIME = objek `{"days_before": 1, "time": "20:00"}`.
+        `kontak.*` tidak pernah ada di sini — nomor bantuan dikirim sebagai `app.support_whatsapp` (D-19).
+        Kunci rilis 1: `lokasi.interval_kirim_detik`, `lokasi.jarak_kirim_meter`,
+        `lokasi.mangkal_radius_m`, `pesanan.radius_antar_default_km`, `cari.radius_default_km`.
+        App membaca lewat konstanta kode & pembaca bertipe di `kakilima_core` dan mengabaikan kunci yang
+        tidak dikenal.
+      additionalProperties:
+        $ref: "#/components/schemas/ParamValue"
+    ParamValue:
+      description: Nilai satu parameter publik — bilangan, teks jam `"HH:mm"`, atau objek DAY_TIME.
+      oneOf:
+        - type: number
+        - type: string
+          pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$'
+        - $ref: "#/components/schemas/DayTimeValue"
+    DayTimeValue:
+      type: object
+      additionalProperties: false
+      required: [days_before, time]
+      description: "\"H-n jam\" di zona lapak, mis. H-1 20:00."
       properties:
-        lokasi.interval_kirim_detik:
+        days_before:
           type: integer
-        lokasi.jarak_kirim_meter:
-          type: integer
-        lokasi.mangkal_radius_m:
-          type: integer
-        pesanan.radius_antar_default_km:
-          type: number
-        cari.radius_default_km:
-          type: number
+          minimum: 0
+        time:
+          type: string
+          pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$'
     AppInfo:
       type: object
       required: [min_version, latest_version, play_store_url, other_app_store_url, support_whatsapp]
@@ -2044,7 +2118,9 @@ components:
           type: string
         label:
           type: string
-          description: Nama lengkap untuk tampilan, mis. "Sukajadi, Kec. Sukajadi, Kota Bandung".
+          description: |
+            Nama lengkap untuk tampilan: kelurahan "Sukajadi, Kec. Sukajadi, Kota Bandung"; kecamatan
+            "Kec. Sukajadi, Kota Bandung".
         lat:
           type: number
           description: Lintang titik pusat (pusat peta & pencarian).
@@ -2133,7 +2209,7 @@ components:
               category_id: ["Pilih jenis dagangan."]
               consent: ["Setujui penggunaan data untuk melanjutkan."]
     UpgradeRequired:
-      description: Versi aplikasi di bawah versi minimum.
+      description: Versi aplikasi di bawah versi minimum, atau header `X-App-Version` tidak ada / tidak bisa dibaca (D-21).
       content:
         application/json:
           schema:

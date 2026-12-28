@@ -140,3 +140,41 @@ async fn decimal_values_accept_a_comma(app: Application) -> laravel::Result<()> 
     .await;
     Ok(())
 }
+
+/// TODO(KP-1): while the owner decides the backwards ranges, W09 still saves these values with only
+/// the day bounded (PLAN-01 v1.5 D-16).
+#[laravel::test]
+async fn kp1_order_deadline_can_still_be_changed(app: Application) -> laravel::Result<()> {
+    support::masters().await?;
+    let admin = support::super_admin().await?;
+    let url = setting_url("po.batas_pesan_default").await?;
+
+    app.put(&url)
+        .acting_as(&admin)
+        .form([
+            ("days_before", "1"),
+            ("time", "19:30"),
+            ("reason", "Uji KP-1"),
+            ("acknowledged", "on"),
+        ])
+        .await
+        .assert_redirect_to("/admin/settings");
+    app.assert_database_has(
+        "tbh_setting_histories",
+        json!({ "new_value": { "days_before": 1, "time": "19:30" }, "admin_id": admin.id }),
+    )
+    .await;
+
+    app.put(&url)
+        .acting_as(&admin)
+        .from("/admin/settings")
+        .form([
+            ("days_before", "4"),
+            ("time", "19:30"),
+            ("reason", "Uji KP-1"),
+            ("acknowledged", "on"),
+        ])
+        .await
+        .assert_invalid_messages(&[("time", "Pilih H-1 sampai H-3")]);
+    Ok(())
+}

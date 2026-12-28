@@ -79,15 +79,43 @@ fn strip_jpeg(bytes: &[u8]) -> Option<Vec<u8>> {
         }
         let end = i + 2 + length;
         if marker == 0xDA {
-            // Start of scan: everything after this is image data.
-            out.extend_from_slice(&bytes[i..]);
-            return Some(out);
+            // Start of scan: copy the entropy-coded data up to the next real marker, then keep
+            // parsing (progressive JPEGs have several scans). Whatever follows EOI is dropped:
+            // phones append Multi-Picture images there, each with its own EXIF (GPS included).
+            let scan_end = entropy_data_end(bytes, end);
+            out.extend_from_slice(&bytes[i..scan_end]);
+            if scan_end >= bytes.len() {
+                return Some(out);
+            }
+            i = scan_end;
+            continue;
         }
-        if !matches!(marker, 0xE1 | 0xED | 0xFE) {
+        let multi_picture = marker == 0xE2 && bytes[i + 4..end].starts_with(b"MPF\0");
+        if !matches!(marker, 0xE1 | 0xED | 0xFE) && !multi_picture {
             out.extend_from_slice(&bytes[i..end]);
         }
         i = end;
     }
+}
+
+/// Index of the first marker after entropy-coded data starting at `from` (`0xFF00` stuffing and
+/// restart markers belong to the data), or the end of the file.
+fn entropy_data_end(bytes: &[u8], from: usize) -> usize {
+    let mut j = from;
+    while j + 1 < bytes.len() {
+        if bytes[j] == 0xFF {
+            let next = bytes[j + 1];
+            if next == 0x00 || (0xD0..=0xD7).contains(&next) {
+                j += 2;
+                continue;
+            }
+            if next != 0xFF {
+                return j;
+            }
+        }
+        j += 1;
+    }
+    bytes.len()
 }
 
 /// Drops `eXIf` and text/time chunks.
@@ -144,6 +172,40 @@ mod tests {
         assert!(!out.windows(4).any(|w| w == b"Exif"));
         assert!(out.starts_with(&[0xFF, 0xD8, 0xFF, 0xE0]));
         assert!(out.ends_with(&[0x11, 0x22, 0xFF, 0xD9]));
+    }
+
+    #[test]
+    fn jpeg_data_after_the_end_marker_and_multi_picture_index_are_removed() {
+        let mut jpeg = vec![0xFF, 0xD8];
+        jpeg.extend_from_slice(&[0xFF, 0xE2, 0x00, 0x08, b'M', b'P', b'F', 0x00, 0x01, 0x02]);
+        jpeg.extend_from_slice(&[0xFF, 0xE2, 0x00, 0x06, b'I', b'C', b'C', b'_']);
+        jpeg.extend_from_slice(&[0xFF, 0xDA, 0x00, 0x02, 0x11, 0xFF, 0x00, 0xFF, 0xD0, 0x22, 0xFF, 0xD9]);
+        // A second picture appended by the camera, with its own EXIF block.
+        jpeg.extend_from_slice(&[0xFF, 0xD8, 0xFF, 0xE1, 0x00, 0x06, b'E', b'x', b'i', b'f', 0xFF, 0xD9]);
+
+        let (_, out) = strip_metadata(&jpeg).expect("valid jpeg");
+
+        assert!(!out.windows(4).any(|w| w == b"Exif"));
+        assert!(!out.windows(3).any(|w| w == b"MPF"));
+        assert!(out.windows(4).any(|w| w == b"ICC_"), "colour profiles stay");
+        assert!(out.ends_with(&[0x11, 0xFF, 0x00, 0xFF, 0xD0, 0x22, 0xFF, 0xD9]));
+    }
+
+    #[test]
+    fn progressive_jpeg_scans_are_all_kept() {
+        let mut jpeg = vec![0xFF, 0xD8];
+        jpeg.extend_from_slice(&[0xFF, 0xDA, 0x00, 0x02, 0x11, 0x12]);
+        jpeg.extend_from_slice(&[0xFF, 0xC4, 0x00, 0x03, 0x33]);
+        jpeg.extend_from_slice(&[0xFF, 0xE1, 0x00, 0x06, b'E', b'x', b'i', b'f']);
+        jpeg.extend_from_slice(&[0xFF, 0xDA, 0x00, 0x02, 0x44, 0x45, 0xFF, 0xD9]);
+
+        let (_, out) = strip_metadata(&jpeg).expect("valid jpeg");
+
+        let mut expected = vec![0xFF, 0xD8];
+        expected.extend_from_slice(&[0xFF, 0xDA, 0x00, 0x02, 0x11, 0x12]);
+        expected.extend_from_slice(&[0xFF, 0xC4, 0x00, 0x03, 0x33]);
+        expected.extend_from_slice(&[0xFF, 0xDA, 0x00, 0x02, 0x44, 0x45, 0xFF, 0xD9]);
+        assert_eq!(out, expected);
     }
 
     #[test]

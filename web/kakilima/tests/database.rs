@@ -275,6 +275,38 @@ async fn the_settings_seeder_keeps_values_changed_by_an_admin(app: Application) 
     Ok(())
 }
 
+#[laravel::test(app = app_with_admin_seed)]
+async fn seeded_settings_match_the_domain_catalog(app: Application) -> laravel::Result<()> {
+    app.seed(seeders::settings).await;
+
+    for spec in app::domain::params::CATALOG {
+        let row = db::query!("SELECT value, default_value FROM tbs_settings WHERE code = {spec.code}")
+            .select_one()
+            .await?
+            .expect("setting row");
+        let value: serde_json::Value = row.try_get("value")?;
+        let default: serde_json::Value = row.try_get("default_value")?;
+        assert_eq!(value, default, "{}", spec.code);
+        assert_eq!(spec.parse(&value).map(|_| ()), Ok(()), "{} = {value}", spec.code);
+        if spec.code == "kontak.wa_admin" {
+            assert_eq!(value, json!("+628110000000"));
+        }
+    }
+
+    Ok(())
+}
+
+fn app_with_landline_contact() -> Application {
+    app::testing::configure()
+        .with_envs([("KONTAK_WA_ADMIN", "+62215551234")])
+        .create()
+}
+
+#[laravel::test(app = app_with_landline_contact)]
+async fn the_settings_seeder_refuses_a_non_mobile_admin_number(_app: Application) {
+    assert!(seeders::settings().await.is_err());
+}
+
 fn app_without_admin_password() -> Application {
     app::testing::configure()
         .with_envs([

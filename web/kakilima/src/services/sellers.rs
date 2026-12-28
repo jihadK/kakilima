@@ -168,7 +168,8 @@ pub async fn apply(
                 kind,
                 title: *title,
                 body: body.clone(),
-                target: Some(json!({ "screen": screen, "id": "" })),
+                // OpenAPI `NotificationTarget.id` is `string | null`; these screens need no id.
+                target: Some(json!({ "screen": screen, "id": null })),
             })
             .await?;
         }

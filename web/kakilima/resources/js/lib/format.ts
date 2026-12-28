@@ -88,7 +88,7 @@ export const statusColors: Record<VerificationStatus, 'kuning' | 'hijau' | 'mera
 export const sellerTypeLabels: Record<SellerType, string> = {
     KELILING: 'Keliling',
     MANGKAL: 'Mangkal',
-    KEDUANYA: 'Keliling & mangkal',
+    KEDUANYA: 'Keliling & Mangkal',
 };
 
 export const channelLabels: Record<RegistrationChannel, string> = {

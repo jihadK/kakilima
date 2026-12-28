@@ -1,5 +1,5 @@
-//! Area search for H15 / E19 (AT-28, KPT-117): official Kemendagri villages, and an optional
-//! free-text name when the place is not on the list.
+//! Area search for H15 / E19 (AT-28, KPT-117): official Kemendagri villages and districts (D-23),
+//! and an optional free-text name when the place is not on the list.
 
 /// E19 `q`: at least 3 letters (§7.2 E19).
 pub const QUERY_MIN_CHARS: usize = 3;
@@ -68,10 +68,49 @@ pub fn clamp_limit(limit: Option<u32>) -> u32 {
     limit.unwrap_or(LIMIT_DEFAULT).clamp(1, LIMIT_MAX)
 }
 
+/// E19 `level`: the two levels E19 searches (D-23). Provinces and cities only appear as parent
+/// text in the label.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
+pub enum AreaLevel {
+    /// Listed first in E19 results.
+    Kelurahan,
+    Kecamatan,
+}
+
+impl AreaLevel {
+    pub const SEARCHED: [Self; 2] = [Self::Kelurahan, Self::Kecamatan];
+
+    /// `tbm_areas.level` and E19 `level`.
+    pub fn code(self) -> &'static str {
+        match self {
+            Self::Kelurahan => "KELURAHAN",
+            Self::Kecamatan => "KECAMATAN",
+        }
+    }
+
+    /// `None` for `PROVINSI` / `KABKOTA`, which E19 does not return.
+    pub fn parse(code: &str) -> Option<Self> {
+        Self::SEARCHED.into_iter().find(|level| level.code() == code)
+    }
+}
+
 /// `"Sukajadi, Kec. Sukajadi, Kota Bandung"` — `city_name` already carries "Kota"/"Kab." in the
 /// official data.
 pub fn display_label(name: &str, district_name: &str, city_name: &str) -> String {
     format!("{name}, Kec. {district_name}, {city_name}")
+}
+
+/// E19 label of a KECAMATAN row: `"Kec. Sukajadi, Kota Bandung"`.
+pub fn district_label(district_name: &str, city_name: &str) -> String {
+    format!("Kec. {district_name}, {city_name}")
+}
+
+/// E19 label for either level; `district_name` is the row's own name for a KECAMATAN.
+pub fn label_for(level: AreaLevel, name: &str, district_name: &str, city_name: &str) -> String {
+    match level {
+        AreaLevel::Kelurahan => display_label(name, district_name, city_name),
+        AreaLevel::Kecamatan => district_label(district_name, city_name),
+    }
 }
 
 /// Validates the optional free-text area name (trimmed, 2–80 characters); `None` when blank.
@@ -134,6 +173,23 @@ mod tests {
         assert_eq!(
             display_label("Sukajadi", "Sukajadi", "Kota Bandung"),
             "Sukajadi, Kec. Sukajadi, Kota Bandung"
+        );
+    }
+
+    #[test]
+    fn d23_villages_and_districts_are_searched_villages_first() {
+        assert_eq!(AreaLevel::parse("KELURAHAN"), Some(AreaLevel::Kelurahan));
+        assert_eq!(AreaLevel::parse("KECAMATAN"), Some(AreaLevel::Kecamatan));
+        assert_eq!(AreaLevel::parse("KABKOTA"), None);
+        assert_eq!(AreaLevel::parse("PROVINSI"), None);
+        assert!(AreaLevel::Kelurahan < AreaLevel::Kecamatan);
+        assert_eq!(
+            label_for(AreaLevel::Kecamatan, "Sukajadi", "Sukajadi", "Kota Bandung"),
+            "Kec. Sukajadi, Kota Bandung"
+        );
+        assert_eq!(
+            label_for(AreaLevel::Kelurahan, "Pasteur", "Sukajadi", "Kota Bandung"),
+            "Pasteur, Kec. Sukajadi, Kota Bandung"
         );
     }
 

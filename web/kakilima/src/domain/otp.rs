@@ -1,7 +1,7 @@
 //! One-time login codes created and checked by the backend itself (AT-03, §5.4, K-01, K-03).
 //!
-//! Codes are 6 digits from the OS CSPRNG, stored only as HMAC-SHA256 (keyed with `APP_KEY`),
-//! compared in constant time, single use, and expire. Every limit comes from [`OtpPolicy`], which
+//! Codes are 6 digits from the OS CSPRNG, stored only as HMAC-SHA256 (keyed with `APP_KEY`) over
+//! phone + purpose + app + code (D-14), compared in constant time, single use, and expire. Every limit comes from [`OtpPolicy`], which
 //! the caller fills from the `otp.*` system parameters (§6.5) — nothing here is hard-coded except
 //! the code length, which AT-03 fixes at 6.
 //!
@@ -19,12 +19,17 @@ use subtle::ConstantTimeEq;
 
 use super::app::AppId;
 use super::phone::Phone;
+use super::timezone::SellerTimezone;
 
 pub const CODE_LENGTH: usize = 6;
 const CODE_SPACE: u32 = 1_000_000;
 
 /// Hex length of a stored hash (`tbs_otp_codes.code_hash char(64)`).
 pub const HASH_HEX_LENGTH: usize = 64;
+
+/// Default of the technical setting `OTP_MAKS_SALAH_PER_JAM` (§5.4, D-05/D-10). Deliberately not a
+/// system parameter: the brute-force guard must not be loosened from the Admin portal.
+pub const MAKS_SALAH_PER_JAM_DEFAULT: u32 = 10;
 
 /// The `otp.*` parameters (§6.5) plus the per-number wrong-code limit from §5.4.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -41,8 +46,8 @@ pub struct OtpPolicy {
     pub maks_salah_per_kode: u32,
     /// `otp.kunci_menit`
     pub kunci_menit: u32,
-    /// Wrong codes per number within one hour before the number is locked (§5.4: 10). Not one of
-    /// the §6.5 parameters, so it comes from technical configuration; 0 disables the lock.
+    /// Wrong codes per number within one hour before the number is locked (§5.4: 10). Technical
+    /// configuration `OTP_MAKS_SALAH_PER_JAM`, not a §6.5 parameter (D-05); 0 disables the lock.
     pub maks_salah_per_jam: u32,
 }
 
@@ -201,6 +206,7 @@ impl VerifyOutcome {
         match self {
             Self::Accepted => None,
             Self::Wrong { remaining: 0 } => Some("Kode salah. Minta kode baru.".to_owned()),
+            Self::Wrong { remaining: 1 } => Some("Kode salah. Tinggal 1 kali percobaan lagi.".to_owned()),
             Self::Wrong { remaining } => Some(format!("Kode salah. Sisa {remaining} kali percobaan.")),
             Self::Expired => Some("Kode sudah tidak berlaku. Minta kode baru.".to_owned()),
         }
@@ -212,10 +218,11 @@ impl<'k> OtpHasher<'k> {
         Self { key }
     }
 
-    /// HMAC-SHA256 over the code bound to its number and purpose, as 64 lowercase hex characters.
-    pub fn hash(&self, phone: &Phone, purpose: OtpPurpose, code: &str) -> String {
+    /// HMAC-SHA256 over the code bound to its number, purpose, and app (D-14), as 64 lowercase hex
+    /// characters.
+    pub fn hash(&self, phone: &Phone, purpose: OtpPurpose, app: AppId, code: &str) -> String {
         let mut mac = <Hmac<Sha256> as KeyInit>::new_from_slice(self.key).expect("HMAC accepts keys of any length");
-        for part in ["kakilima-otp-v1", purpose.code(), phone.as_str(), code] {
+        for part in ["kakilima-otp-v2", purpose.code(), phone.as_str(), app.code(), code] {
             mac.update(part.as_bytes());
             mac.update(&[0]);
         }
@@ -235,7 +242,9 @@ impl<'k> OtpHasher<'k> {
             return VerifyOutcome::Expired;
         }
 
-        let computed = self.hash(stored.phone, stored.purpose, code);
+        // Hashed with the app that is asking, so a code requested in the other app never matches and
+        // counts as a wrong code (D-13).
+        let computed = self.hash(stored.phone, stored.purpose, app, code);
         let hash_matches: bool = computed.as_bytes().ct_eq(stored.code_hash.as_bytes()).into();
 
         if hash_matches && app == stored.app {
@@ -282,13 +291,16 @@ impl SendRefusal {
         ceil_secs(self.retry_at().duration_since(now))
     }
 
-    pub fn message(&self, now: Timestamp) -> String {
+    /// `zone` is the phone's zone from `X-Timezone` (`SellerTimezone::from_header_or_default`).
+    pub fn message(&self, now: Timestamp, zone: SellerTimezone) -> String {
         let wait = self.retry_after_secs(now);
         match self {
             Self::Locked { .. } => locked_message(wait),
-            Self::DailyLimit { .. } | Self::HourlyLimit { .. } => {
-                format!("Terlalu sering minta kode. Coba lagi {}.", wait_phrase(wait))
-            }
+            Self::DailyLimit { retry_at } | Self::HourlyLimit { retry_at } => format!(
+                "Terlalu sering minta kode. Coba lagi pukul {} {}.",
+                clock_time(*retry_at, zone),
+                zone.label()
+            ),
             Self::Cooldown { .. } => format!("Tunggu {wait} detik sebelum minta kode lagi."),
         }
     }
@@ -388,12 +400,12 @@ fn ceil_div(value: i64, by: i64) -> i64 {
     (value + by - 1).div_euclid(by)
 }
 
-fn wait_phrase(secs: i64) -> String {
-    if secs < 3600 {
-        format!("dalam {} menit", ceil_div(secs, 60).max(1))
-    } else {
-        format!("dalam {} jam", ceil_div(secs, 3600))
-    }
+/// `HH.mm` in `zone`, rounded up to the next whole minute so the quota is open by then (D-15).
+fn clock_time(at: Timestamp, zone: SellerTimezone) -> String {
+    let secs = at.as_second() + i64::from(at.subsec_nanosecond() > 0);
+    let minute = ceil_div(secs, 60) * 60;
+    let at = Timestamp::from_second(minute).unwrap_or(at);
+    zone.local(at).strftime("%H.%M").to_string()
 }
 
 #[cfg(test)]
@@ -430,7 +442,7 @@ mod tests {
     impl Fixture {
         fn new(code: &str) -> Self {
             let phone = phone();
-            let hash = OtpHasher::new(KEY).hash(&phone, OtpPurpose::Login, code);
+            let hash = OtpHasher::new(KEY).hash(&phone, OtpPurpose::Login, AppId::Merchant, code);
             Self { phone, hash }
         }
 
@@ -512,31 +524,42 @@ mod tests {
 
     #[test]
     fn hashes_are_64_hex_chars_and_never_contain_the_code() {
-        let hash = OtpHasher::new(KEY).hash(&phone(), OtpPurpose::Login, "482913");
+        let hash = OtpHasher::new(KEY).hash(&phone(), OtpPurpose::Login, AppId::Merchant, "482913");
         assert_eq!(hash.len(), HASH_HEX_LENGTH);
         assert!(hash.bytes().all(|b| b.is_ascii_hexdigit() && !b.is_ascii_uppercase()));
         assert!(!hash.contains("482913"));
     }
 
     #[test]
-    fn hashes_depend_on_key_phone_purpose_and_code() {
-        let base = OtpHasher::new(KEY).hash(&phone(), OtpPurpose::Login, "482913");
+    fn hashes_depend_on_key_phone_purpose_app_and_code() {
+        let base = OtpHasher::new(KEY).hash(&phone(), OtpPurpose::Login, AppId::Merchant, "482913");
         let other_phone = Phone::parse("081234567891").unwrap();
 
-        assert_eq!(base, OtpHasher::new(KEY).hash(&phone(), OtpPurpose::Login, "482913"));
-        assert_ne!(
+        assert_eq!(
             base,
-            OtpHasher::new(b"other-key").hash(&phone(), OtpPurpose::Login, "482913")
+            OtpHasher::new(KEY).hash(&phone(), OtpPurpose::Login, AppId::Merchant, "482913")
         );
         assert_ne!(
             base,
-            OtpHasher::new(KEY).hash(&other_phone, OtpPurpose::Login, "482913")
+            OtpHasher::new(b"other-key").hash(&phone(), OtpPurpose::Login, AppId::Merchant, "482913")
         );
         assert_ne!(
             base,
-            OtpHasher::new(KEY).hash(&phone(), OtpPurpose::GantiNomor, "482913")
+            OtpHasher::new(KEY).hash(&other_phone, OtpPurpose::Login, AppId::Merchant, "482913")
         );
-        assert_ne!(base, OtpHasher::new(KEY).hash(&phone(), OtpPurpose::Login, "482914"));
+        assert_ne!(
+            base,
+            OtpHasher::new(KEY).hash(&phone(), OtpPurpose::GantiNomor, AppId::Merchant, "482913")
+        );
+        assert_ne!(
+            base,
+            OtpHasher::new(KEY).hash(&phone(), OtpPurpose::Login, AppId::Merchant, "482914")
+        );
+        assert_ne!(
+            base,
+            OtpHasher::new(KEY).hash(&phone(), OtpPurpose::Login, AppId::Customer, "482913"),
+            "D-14: the app is part of the hash"
+        );
     }
 
     #[test]
@@ -634,6 +657,14 @@ mod tests {
             VerifyOutcome::Wrong { remaining: 2 }.message().unwrap(),
             "Kode salah. Sisa 2 kali percobaan."
         );
+        assert_eq!(
+            VerifyOutcome::Wrong { remaining: 1 }.message().unwrap(),
+            "Kode salah. Tinggal 1 kali percobaan lagi."
+        );
+        assert_eq!(
+            VerifyOutcome::Wrong { remaining: 0 }.message().unwrap(),
+            "Kode salah. Minta kode baru."
+        );
         assert_eq!(VerifyOutcome::Expired.status(), 410);
         assert_eq!(VerifyOutcome::Expired.code(), Some("OTP_KEDALUWARSA"));
     }
@@ -661,7 +692,10 @@ mod tests {
         assert_eq!(refusal, SendRefusal::Cooldown { retry_at: at(60) });
         assert_eq!(refusal.code(), "OTP_TUNGGU");
         assert_eq!(refusal.retry_after_secs(at(20)), 40);
-        assert_eq!(refusal.message(at(20)), "Tunggu 40 detik sebelum minta kode lagi.");
+        assert_eq!(
+            refusal.message(at(20), SellerTimezone::Wib),
+            "Tunggu 40 detik sebelum minta kode lagi."
+        );
 
         assert_eq!(check_send(&[at(0)], &[], at(60), &policy()), Ok(()));
     }
@@ -672,9 +706,14 @@ mod tests {
         let refusal = check_send(&sends, &[], at(3000), &policy()).unwrap_err();
         assert_eq!(refusal, SendRefusal::HourlyLimit { retry_at: at(3600) });
         assert_eq!(refusal.code(), "OTP_BATAS_KIRIM");
+        assert_eq!(refusal.retry_after_secs(at(3000)), 600);
         assert_eq!(
-            refusal.message(at(3000)),
-            "Terlalu sering minta kode. Coba lagi dalam 10 menit."
+            refusal.message(at(3000), SellerTimezone::Wib),
+            "Terlalu sering minta kode. Coba lagi pukul 16.00 WIB."
+        );
+        assert_eq!(
+            refusal.message(at(3000), SellerTimezone::Wita),
+            "Terlalu sering minta kode. Coba lagi pukul 17.00 WITA."
         );
 
         assert_eq!(check_send(&sends, &[], at(3600), &policy()), Ok(()));
@@ -686,7 +725,10 @@ mod tests {
         let now = at(9 * 7200 + 120);
         let refusal = check_send(&sends, &[], now, &policy()).unwrap_err();
         assert_eq!(refusal, SendRefusal::DailyLimit { retry_at: at(86_400) });
-        assert!(refusal.message(now).contains("jam"));
+        assert_eq!(
+            refusal.message(now, SellerTimezone::Wit),
+            "Terlalu sering minta kode. Coba lagi pukul 17.00 WIT."
+        );
 
         assert_eq!(check_send(&sends, &[], at(86_400), &policy()), Ok(()));
     }
@@ -730,7 +772,7 @@ mod tests {
         let refusal = check_send(&[], &wrong, now, &policy()).unwrap_err();
         assert_eq!(refusal.code(), "OTP_TERKUNCI");
         assert_eq!(
-            refusal.message(now),
+            refusal.message(now, SellerTimezone::Wib),
             "Terlalu banyak kode salah. Coba lagi dalam 30 menit."
         );
         assert_eq!(lock_until(&wrong, at(2700 + 1800), &policy()), None);
@@ -769,6 +811,20 @@ mod tests {
         let mut wrong: Vec<_> = (0..10).map(|i| at(i * 60)).collect();
         wrong.push(at(1200));
         assert_eq!(lock_until(&wrong, at(1300), &policy()), Some(at(1200 + 1800)));
+    }
+
+    #[test]
+    fn d15_quota_time_rounds_up_to_the_next_minute() {
+        let refusal = SendRefusal::HourlyLimit { retry_at: at(3601) };
+        assert_eq!(
+            refusal.message(at(3000), SellerTimezone::Wib),
+            "Terlalu sering minta kode. Coba lagi pukul 16.01 WIB."
+        );
+        let exact = SendRefusal::DailyLimit { retry_at: at(3540) };
+        assert_eq!(
+            exact.message(at(3000), SellerTimezone::Wib),
+            "Terlalu sering minta kode. Coba lagi pukul 15.59 WIB."
+        );
     }
 
     #[test]
