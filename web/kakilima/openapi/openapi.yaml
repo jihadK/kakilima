@@ -4,21 +4,47 @@ openapi: 3.1.0
 # Ubah file ini DULU, baru handler. Naikkan info.version setiap kontrak berubah.
 # Klien Dart (kakilima_core, openapi-generator dart-dio) & TypeScript di-generate dari file ini;
 # jangan menulis kontrak di tempat lain dan jangan mengedit kode hasil generate.
-# Pemilik: kl-api. Masukan: PLAN-01 §7.
+# Pemilik: kl-api. Masukan: PLAN-01 v1.4 §7. Rute portal Admin (Inertia, sesi cookie) BUKAN bagian spec ini.
 
 info:
   title: KAKI LIMA API
-  version: 0.1.0
+  version: 0.2.0
   summary: REST API /api/v1 untuk app Pembeli ("KAKI LIMA") dan app Pedagang ("KAKI LIMA Pedagang").
+  license:
+    name: Proprietary
+    identifier: LicenseRef-KakiLima-Proprietary
   description: |
-    Fondasi (PLAN-01 langkah 0). Baru berisi endpoint pemeriksaan kesehatan.
+    Kontrak lengkap PLAN-01 (E01–E20) + pemeriksaan kesehatan.
+
+    **Status implementasi (KPT-119).** Laravel Rust 0.5.0 belum memuat Personal Access Token.
+    Penerbitan token & guard menunggu rilis resmi berikutnya (batas 11 Jan 2027). Kontrak di sini
+    tidak bergantung pada cara token disimpan; endpoint ber-token belum diimplementasikan.
 
     **Konvensi (PLAN-01 §7.1)**
     - Sukses: `{"data": ...}`; daftar: `{"data": [...], "meta": {"page", "per_page", "total"}}`.
-      Pengecualian: `GET /health` mengembalikan objek datar untuk pemantau (uptime monitor).
+      Pengecualian: `GET /health` mengembalikan objek datar untuk pemantau.
     - Error: `ErrorResponse` — `{"message", "code", "errors"}`; `errors` hanya pada 422.
-    - Waktu: ISO 8601 dengan offset; disimpan UTC.
-    - Auth (endpoint berikutnya): `Authorization: Bearer <token>`, scope `pembeli` / `pedagang`.
+      429 dari batas OTP menambah `retry_after` (detik) dan header `Retry-After`.
+    - Waktu: disimpan UTC, dikirim ISO 8601 **dengan offset**. Objek milik lapak memakai offset zona
+      lapak dan menyertakan `timezone` + `timezone_label`; objek lain memakai zona header `X-Timezone`
+      (default `Asia/Jakarta`). Server menerima offset apa pun.
+    - Label status mengikuti STATUS_FLOW §6 (`verification_status` + `verification_label`).
+
+    **Header dari app (dipasang interceptor klien)**
+    `X-App-Id` (`CUSTOMER`/`MERCHANT`), `X-App-Version` (`1.0.0`), `X-App-Platform` (`android`),
+    `X-Timezone` (IANA, zona HP), `X-Install-Id` (UUID acak per instalasi, hanya untuk rate limit
+    & cache; bukan id perangkat). `X-App-Version` di bawah versi minimum app itu → 426 `PERLU_PEMBARUAN`
+    (kecuali `GET /app-config` dan `GET /health`).
+
+    **Auth & scope (AT-01, T-01-e)**
+    `Authorization: Bearer <token>`. Token diterbitkan E02 dengan scope sesuai `app`:
+    `CUSTOMER` → `pembeli`, `MERCHANT` → `pedagang`; berlaku 180 hari, diperpanjang E18.
+    Endpoint `/seller/*` hanya scope `pedagang`; endpoint lain di spec ini menerima kedua scope.
+    Scope salah → 403 `TIDAK_DIIZINKAN`. Scope wajib per operasi tercantum di `x-token-scopes`.
+
+    **Endpoint publik (§7.1a)**: E01, E02, E09, E10, E19 (dan `/health`) — `security: []`.
+    Batas laju per operasi tercantum di `x-rate-limit` (§5.4); batas berbasis nomor diambil dari
+    parameter sistem grup `otp`, batas IP/token dari konfigurasi teknis.
   contact:
     name: Tim KAKI LIMA (kl-api)
 
@@ -26,9 +52,24 @@ servers:
   - url: http://127.0.0.1:8000/api/v1
     description: Dev lokal (laptop)
 
+security:
+  - bearerAuth: []
+
 tags:
   - name: Sistem
-    description: Pemeriksaan kesehatan & informasi sistem
+    description: Pemeriksaan kesehatan & konfigurasi aplikasi
+  - name: Masuk
+    description: Login OTP, token, keluar
+  - name: Profil
+    description: Akun pengguna yang sedang masuk
+  - name: Pendaftaran Pedagang
+    description: Pendaftaran mandiri (jalur B) & status verifikasi — hanya app Pedagang
+  - name: Referensi
+    description: Kategori, wilayah, daftar alasan
+  - name: Perangkat
+    description: Token push FCM
+  - name: Notifikasi
+    description: Kotak notifikasi per app
 
 paths:
   /health:
@@ -64,13 +105,1222 @@ paths:
         "500":
           $ref: "#/components/responses/ServerError"
 
+  /auth/otp/request:
+    post:
+      tags: [Masuk]
+      operationId: requestOtp
+      summary: E01 Minta kode OTP
+      description: |
+        Mengirim kode 6 digit lewat WhatsApp; bila WhatsApp gagal/ditolak penyedia, server otomatis
+        mencoba SMS dan `channel` menunjukkan saluran yang berhasil (K-01). `channel: SMS` di request
+        untuk tombol "Kirim lewat SMS".
+
+        Respons **tidak** mengungkap apakah nomor sudah terdaftar. Kode baru membatalkan kode lama
+        (AT-03). Nomor dinormalisasi ke E.164 (AT-02): `0812…`, `62812…`, `+62812…`, `812…`; hanya
+        nomor seluler Indonesia. Bila WhatsApp & SMS sama-sama gagal → 503 dan jeda kirim ulang tidak
+        dihitung (U71c). Nomor yang terkunci karena terlalu banyak kode salah tidak bisa minta kode (U13).
+      security: []
+      x-rate-limit:
+        - { key: phone, limit: "otp.jeda_kirim_ulang_detik (60 dtk)", window: "jeda antar kirim", code: OTP_TUNGGU }
+        - { key: phone, limit: "otp.maks_kirim_per_jam (5)", window: 1h, code: OTP_BATAS_KIRIM }
+        - { key: phone, limit: "otp.maks_kirim_per_hari (10)", window: 24h bergulir, code: OTP_BATAS_KIRIM }
+        - { key: phone, limit: "terkunci otp.kunci_menit (30) setelah 10 kode salah / jam", code: OTP_TERKUNCI }
+        - { key: ip, limit: 20, window: 1h, code: TERLALU_BANYAK_PERMINTAAN, source: konfigurasi teknis }
+      parameters:
+        - $ref: "#/components/parameters/XAppId"
+        - $ref: "#/components/parameters/XAppVersion"
+        - $ref: "#/components/parameters/XAppPlatform"
+        - $ref: "#/components/parameters/XTimezone"
+        - $ref: "#/components/parameters/XInstallId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OtpRequestBody"
+            example:
+              phone: 0812-3456-7890
+              app: MERCHANT
+      responses:
+        "200":
+          description: Kode terkirim.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OtpRequestResponse"
+              example:
+                data:
+                  phone: "+6281234567890"
+                  channel: WHATSAPP
+                  expires_in: 300
+                  resend_in: 60
+                  code_length: 6
+        "422":
+          description: Nomor tidak valid atau `app` tidak dikenal.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              examples:
+                nomor:
+                  value:
+                    message: "Nomor HP tidak valid. Contoh: 0812 3456 7890."
+                    code: NOMOR_TIDAK_VALID
+                    errors:
+                      phone: ["Nomor HP tidak valid. Contoh: 0812 3456 7890."]
+                app:
+                  value:
+                    message: Periksa kembali isian Anda.
+                    code: DATA_TIDAK_VALID
+                    errors:
+                      app: ["Aplikasi tidak dikenal."]
+        "426":
+          $ref: "#/components/responses/UpgradeRequired"
+        "429":
+          description: Batas permintaan kode terlampaui.
+          headers:
+            Retry-After:
+              $ref: "#/components/headers/RetryAfter"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              examples:
+                tunggu:
+                  value:
+                    message: Tunggu 40 detik sebelum minta kode lagi.
+                    code: OTP_TUNGGU
+                    retry_after: 40
+                batasKirim:
+                  value:
+                    message: Terlalu sering minta kode. Coba lagi dalam 25 menit.
+                    code: OTP_BATAS_KIRIM
+                    retry_after: 1500
+                terkunci:
+                  value:
+                    message: Terlalu banyak kode salah. Coba lagi dalam 30 menit.
+                    code: OTP_TERKUNCI
+                    retry_after: 1800
+                ip:
+                  value:
+                    message: Terlalu banyak permintaan. Coba lagi sebentar lagi.
+                    code: TERLALU_BANYAK_PERMINTAAN
+                    retry_after: 600
+        "500":
+          $ref: "#/components/responses/ServerError"
+        "503":
+          description: WhatsApp dan SMS sama-sama gagal.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              example:
+                message: Kode belum bisa dikirim. Coba lagi beberapa saat.
+                code: OTP_GAGAL_KIRIM
+
+  /auth/otp/verify:
+    post:
+      tags: [Masuk]
+      operationId: verifyOtp
+      summary: E02 Verifikasi kode OTP & terbitkan token
+      description: |
+        OTP dicek oleh backend sendiri (hash HMAC, sekali pakai, perbandingan waktu-konstan). Setelah
+        cocok, server menerbitkan token akses dengan scope sesuai `app` (+180 hari). Nilai token polos
+        hanya muncul di respons ini.
+
+        - Akun dibuat bila belum ada (`is_new_user: true`, `user.name: null` → app menampilkan H04).
+        - Login di app Pedagang tanpa profil pedagang tetap berhasil (`user.seller: null` → H08).
+        - `phone_verified_at` & `last_login_at` diisi; kode ditandai terpakai.
+        - Bila `phone` cocok dengan `pending_phone` aktif suatu akun (AT-18), nomor akun itu diganti,
+          semua token lama dicabut, lalu token baru dibuat.
+        - `app` harus sama dengan `app` saat E01; bila beda, dijawab sebagai kode salah.
+        - Kode salah ke-`otp.maks_salah_per_kode` masih 422 (sisa 0), percobaan berikutnya 410.
+      security: []
+      x-rate-limit:
+        - { key: code, limit: "otp.maks_salah_per_kode (5)", code: "OTP_SALAH lalu OTP_KEDALUWARSA" }
+        - { key: phone, limit: "10 kode salah / jam → kunci otp.kunci_menit (30)", code: OTP_TERKUNCI }
+        - { key: ip, limit: 30, window: 1m, code: TERLALU_BANYAK_PERMINTAAN, source: konfigurasi teknis }
+      parameters:
+        - $ref: "#/components/parameters/XAppId"
+        - $ref: "#/components/parameters/XAppVersion"
+        - $ref: "#/components/parameters/XAppPlatform"
+        - $ref: "#/components/parameters/XTimezone"
+        - $ref: "#/components/parameters/XInstallId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OtpVerifyBody"
+            example:
+              phone: "+6281234567890"
+              code: "482913"
+              device_name: Redmi 9A
+              app: MERCHANT
+      responses:
+        "200":
+          description: Kode benar; token terbit.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthTokenResponse"
+              example:
+                data:
+                  token: "15|q8ZkExampleTokenValue"
+                  token_type: Bearer
+                  scope: pedagang
+                  expires_at: "2027-06-23T10:00:00+07:00"
+                  is_new_user: false
+                  user:
+                    id: 1201
+                    name: Darto
+                    phone: "+6281234567890"
+                    roles: [PEMBELI, PEDAGANG]
+                    token_scope: pedagang
+                    token_expires_at: "2027-06-23T10:00:00+07:00"
+                    seller: null
+                    unread_notifications: 0
+        "403":
+          description: Akun dinonaktifkan Admin (AT-08).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              example:
+                message: Akun Anda dinonaktifkan. Hubungi Admin KAKI LIMA.
+                code: AKUN_DINONAKTIFKAN
+        "410":
+          description: Kode kedaluwarsa, sudah dipakai, sudah diganti kode baru, atau hangus.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              example:
+                message: Kode sudah tidak berlaku. Minta kode baru.
+                code: OTP_KEDALUWARSA
+        "422":
+          description: Kode salah, atau isian tidak valid.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              examples:
+                salah:
+                  value:
+                    message: Kode salah. Sisa 3 kali percobaan.
+                    code: OTP_SALAH
+                app:
+                  value:
+                    message: Periksa kembali isian Anda.
+                    code: DATA_TIDAK_VALID
+                    errors:
+                      app: ["Aplikasi tidak dikenal."]
+        "426":
+          $ref: "#/components/responses/UpgradeRequired"
+        "429":
+          description: Nomor terkunci atau batas IP.
+          headers:
+            Retry-After:
+              $ref: "#/components/headers/RetryAfter"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              examples:
+                terkunci:
+                  value:
+                    message: Terlalu banyak kode salah. Coba lagi dalam 30 menit.
+                    code: OTP_TERKUNCI
+                    retry_after: 1800
+                ip:
+                  value:
+                    message: Terlalu banyak permintaan. Coba lagi sebentar lagi.
+                    code: TERLALU_BANYAK_PERMINTAAN
+                    retry_after: 30
+        "500":
+          $ref: "#/components/responses/ServerError"
+
+  /auth/logout:
+    post:
+      tags: [Masuk]
+      operationId: logout
+      summary: E03 Keluar dari app & HP ini
+      description: |
+        Mencabut token yang sedang dipakai (hanya app & perangkat ini; app lain di HP yang sama tetap
+        masuk, BR-AKN-04). Token FCM yang dikirim, atau yang tertaut ke token ini, dihapus.
+      x-token-scopes: [pembeli, pedagang]
+      x-rate-limit:
+        - { key: token, limit: 60, window: 1m, code: TERLALU_BANYAK_PERMINTAAN }
+      parameters:
+        - $ref: "#/components/parameters/XAppId"
+        - $ref: "#/components/parameters/XAppVersion"
+        - $ref: "#/components/parameters/XAppPlatform"
+        - $ref: "#/components/parameters/XTimezone"
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LogoutBody"
+            example:
+              fcm_token: dXkExampleFcmToken
+      responses:
+        "204":
+          description: Sudah keluar.
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "426":
+          $ref: "#/components/responses/UpgradeRequired"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/ServerError"
+
+  /auth/logout-all:
+    post:
+      tags: [Masuk]
+      operationId: logoutAll
+      summary: E17 Keluar dari semua HP
+      description: |
+        Mencabut semua token akun ini di **kedua** app dan semua perangkat, serta menghapus semua token
+        FCM akun. Permintaan berikutnya dari HP mana pun mendapat 401.
+      x-token-scopes: [pembeli, pedagang]
+      x-rate-limit:
+        - { key: token, limit: 60, window: 1m, code: TERLALU_BANYAK_PERMINTAAN }
+      parameters:
+        - $ref: "#/components/parameters/XAppId"
+        - $ref: "#/components/parameters/XAppVersion"
+        - $ref: "#/components/parameters/XAppPlatform"
+        - $ref: "#/components/parameters/XTimezone"
+      responses:
+        "204":
+          description: Semua token dicabut.
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "426":
+          $ref: "#/components/responses/UpgradeRequired"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/ServerError"
+
+  /auth/token/refresh:
+    post:
+      tags: [Masuk]
+      operationId: refreshToken
+      summary: E18 Perpanjang token
+      description: |
+        Dipanggil app saat dibuka bila `expires_at` kurang dari 30 hari lagi (AT-19). Server membuat
+        token baru (scope sama, +180 hari) dan mencabut token lama dalam transaksi yang sama.
+        Token yang sudah kedaluwarsa/dicabut → 401 (app kembali ke H02).
+      x-token-scopes: [pembeli, pedagang]
+      x-rate-limit:
+        - { key: token, limit: 60, window: 1m, code: TERLALU_BANYAK_PERMINTAAN }
+      parameters:
+        - $ref: "#/components/parameters/XAppId"
+        - $ref: "#/components/parameters/XAppVersion"
+        - $ref: "#/components/parameters/XAppPlatform"
+        - $ref: "#/components/parameters/XTimezone"
+      responses:
+        "200":
+          description: Token baru terbit; token lama sudah tidak berlaku.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TokenResponse"
+              example:
+                data:
+                  token: "16|r9AlExampleTokenValue"
+                  token_type: Bearer
+                  scope: pedagang
+                  expires_at: "2027-12-20T10:00:00+07:00"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "426":
+          $ref: "#/components/responses/UpgradeRequired"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/ServerError"
+
+  /me:
+    get:
+      tags: [Profil]
+      operationId: getMe
+      summary: E04 Profil saya
+      description: |
+        `seller` = `null` bila belum pedagang. `unread_notifications` hanya menghitung notifikasi app
+        sesuai scope token. `seller.show_welcome` = true bila `registration_channel = ADMIN` dan kartu
+        sambutan belum ditutup (AT-22, E20). `can_start_selling` = `verification_status == TERVERIFIKASI`.
+      x-token-scopes: [pembeli, pedagang]
+      x-rate-limit:
+        - { key: token, limit: 60, window: 1m, code: TERLALU_BANYAK_PERMINTAAN }
+      parameters:
+        - $ref: "#/components/parameters/XAppId"
+        - $ref: "#/components/parameters/XAppVersion"
+        - $ref: "#/components/parameters/XAppPlatform"
+        - $ref: "#/components/parameters/XTimezone"
+      responses:
+        "200":
+          description: Profil pengguna.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MeResponse"
+              example:
+                data:
+                  id: 1201
+                  name: Darto
+                  phone: "+6281234567890"
+                  roles: [PEMBELI, PEDAGANG]
+                  token_scope: pedagang
+                  token_expires_at: "2027-06-23T10:00:00+07:00"
+                  seller:
+                    id: 55
+                    business_name: Bakso Pak Darto
+                    category: { id: 1, name: "Bakso & Mie Ayam" }
+                    seller_type: KELILING
+                    seller_type_label: Keliling
+                    registration_channel: ADMIN
+                    verification_status: TERVERIFIKASI
+                    verification_label: Terverifikasi
+                    status_reason: null
+                    selling_status: OFFLINE
+                    can_start_selling: true
+                    show_welcome: true
+                    stall_photo_url: https://kakilima.example/storage/stall/55.jpg
+                    timezone: Asia/Makassar
+                    timezone_label: WITA
+                    show_contact: true
+                    delivery_enabled: true
+                    delivery_available_now: false
+                  unread_notifications: 2
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "426":
+          $ref: "#/components/responses/UpgradeRequired"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/ServerError"
+    patch:
+      tags: [Profil]
+      operationId: updateMe
+      summary: E05 Ubah profil (nama)
+      description: |
+        Nama 2–60 karakter (spasi di awal/akhir dibuang, spasi ganda dirapikan). Nomor HP tidak dapat
+        diubah sendiri; ganti nomor lewat Admin (AT-18).
+      x-token-scopes: [pembeli, pedagang]
+      x-rate-limit:
+        - { key: token, limit: 60, window: 1m, code: TERLALU_BANYAK_PERMINTAAN }
+      parameters:
+        - $ref: "#/components/parameters/XAppId"
+        - $ref: "#/components/parameters/XAppVersion"
+        - $ref: "#/components/parameters/XAppPlatform"
+        - $ref: "#/components/parameters/XTimezone"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateMeBody"
+            example:
+              name: Darto
+      responses:
+        "200":
+          description: Profil terbaru (sama dengan E04).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MeResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "422":
+          description: Nama tidak valid.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              example:
+                message: Periksa kembali isian Anda.
+                code: DATA_TIDAK_VALID
+                errors:
+                  name: ["Nama wajib diisi, 2–60 huruf."]
+        "426":
+          $ref: "#/components/responses/UpgradeRequired"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/ServerError"
+
+  /seller/registration:
+    get:
+      tags: [Pendaftaran Pedagang]
+      operationId: getSellerRegistration
+      summary: E06 Lihat data pendaftaran pedagang
+      description: |
+        Foto KTP **tidak pernah** dikembalikan; hanya `has_ktp_photo`. Hanya data milik pengguna token.
+      x-token-scopes: [pedagang]
+      x-rate-limit:
+        - { key: token, limit: 60, window: 1m, code: TERLALU_BANYAK_PERMINTAAN }
+      parameters:
+        - $ref: "#/components/parameters/XAppId"
+        - $ref: "#/components/parameters/XAppVersion"
+        - $ref: "#/components/parameters/XAppPlatform"
+        - $ref: "#/components/parameters/XTimezone"
+      responses:
+        "200":
+          description: Data pendaftaran.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SellerRegistrationResponse"
+              example:
+                data:
+                  seller_id: 77
+                  business_name: Es Teh Bu Sri
+                  category: { id: 14, name: "Es & Minuman" }
+                  seller_type: MANGKAL
+                  seller_type_label: Mangkal
+                  stall_photo_url: https://kakilima.example/storage/stall/77.jpg
+                  has_ktp_photo: true
+                  registration_channel: MANDIRI
+                  verification_status: DITOLAK
+                  verification_label: Ditolak
+                  status_reason:
+                    code: FOTO_KTP_TIDAK_JELAS
+                    label: Foto KTP kurang jelas
+                    note: Foto buram, ulangi di tempat terang
+                  submitted_at: "2026-11-17T10:02:00+07:00"
+                  timezone: Asia/Jakarta
+                  timezone_label: WIB
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          description: Belum pernah mendaftar sebagai pedagang.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              example:
+                message: Anda belum mendaftar sebagai pedagang.
+                code: TIDAK_DITEMUKAN
+        "426":
+          $ref: "#/components/responses/UpgradeRequired"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/ServerError"
+    post:
+      tags: [Pendaftaran Pedagang]
+      operationId: createSellerRegistration
+      summary: E07 Daftar sendiri sebagai pedagang (jalur B, V2)
+      description: |
+        Akun belum punya profil pedagang dan nama sudah diisi. Hasil: `MENUNGGU_VERIFIKASI`.
+        `timezone` lapak diisi dari header `X-Timezone` bila salah satu dari `Asia/Jakarta`,
+        `Asia/Makassar`, `Asia/Jayapura`; selain itu `Asia/Jakarta` (AT-15). Foto JPG/PNG/WebP ≤ 5 MB,
+        dikompres & metadata EXIF dibuang di server (AT-23); KTP disimpan privat (AT-11).
+      x-token-scopes: [pedagang]
+      x-rate-limit:
+        - { key: token, limit: 60, window: 1m, code: TERLALU_BANYAK_PERMINTAAN }
+      parameters:
+        - $ref: "#/components/parameters/XAppId"
+        - $ref: "#/components/parameters/XAppVersion"
+        - $ref: "#/components/parameters/XAppPlatform"
+        - $ref: "#/components/parameters/XTimezone"
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/SellerRegistrationForm"
+            encoding:
+              stall_photo:
+                contentType: image/jpeg, image/png, image/webp
+              ktp_photo:
+                contentType: image/jpeg, image/png, image/webp
+      responses:
+        "201":
+          description: Pendaftaran terkirim.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SellerRegistrationResultResponse"
+              example:
+                data:
+                  seller_id: 77
+                  verification_status: MENUNGGU_VERIFIKASI
+                  verification_label: Menunggu Verifikasi
+                  message: Pendaftaran terkirim. Admin akan memeriksa dalam 1×24 jam.
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          description: Scope bukan `pedagang`, atau nama belum diisi.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              examples:
+                scope:
+                  value:
+                    message: Anda tidak punya akses untuk aksi ini.
+                    code: TIDAK_DIIZINKAN
+                nama:
+                  value:
+                    message: Isi nama Anda terlebih dahulu.
+                    code: NAMA_BELUM_DIISI
+        "409":
+          description: Akun sudah punya profil pedagang.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              example:
+                message: Nomor ini sudah terdaftar sebagai pedagang.
+                code: SUDAH_TERDAFTAR_PEDAGANG
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
+        "422":
+          $ref: "#/components/responses/RegistrationValidationError"
+        "426":
+          $ref: "#/components/responses/UpgradeRequired"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/ServerError"
+
+  /seller/registration/update:
+    post:
+      tags: [Pendaftaran Pedagang]
+      operationId: updateSellerRegistration
+      summary: E08 Perbaiki / ajukan ulang pendaftaran (V5)
+      description: |
+        `POST` multipart agar upload mudah di Android. Semua field opsional; yang tidak dikirim tetap.
+        - `MENUNGGU_VERIFIKASI` → data diperbarui, status & urutan antrian tetap (AT-06).
+        - `DITOLAK` → data diperbarui dan status menjadi `MENUNGGU_VERIFIKASI` (V5), `submitted_at` baru.
+        - `TERVERIFIKASI` / `NONAKTIF` → 409 (data lapak diubah lewat Pengaturan Lapak, PLAN-02).
+        `consent: true` wajib bila `ktp_photo` dikirim.
+      x-token-scopes: [pedagang]
+      x-rate-limit:
+        - { key: token, limit: 60, window: 1m, code: TERLALU_BANYAK_PERMINTAAN }
+      parameters:
+        - $ref: "#/components/parameters/XAppId"
+        - $ref: "#/components/parameters/XAppVersion"
+        - $ref: "#/components/parameters/XAppPlatform"
+        - $ref: "#/components/parameters/XTimezone"
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/SellerRegistrationUpdateForm"
+            encoding:
+              stall_photo:
+                contentType: image/jpeg, image/png, image/webp
+              ktp_photo:
+                contentType: image/jpeg, image/png, image/webp
+      responses:
+        "200":
+          description: Data tersimpan.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SellerRegistrationResultResponse"
+              example:
+                data:
+                  seller_id: 77
+                  verification_status: MENUNGGU_VERIFIKASI
+                  verification_label: Menunggu Verifikasi
+                  message: Pendaftaran terkirim. Admin akan memeriksa dalam 1×24 jam.
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          description: Belum pernah mendaftar.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              example:
+                message: Anda belum mendaftar sebagai pedagang.
+                code: TIDAK_DITEMUKAN
+        "409":
+          description: Lapak sudah disetujui atau dinonaktifkan.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              example:
+                message: Data lapak yang sudah disetujui diubah lewat menu Pengaturan Lapak.
+                code: TRANSISI_TIDAK_SAH
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
+        "422":
+          $ref: "#/components/responses/RegistrationValidationError"
+        "426":
+          $ref: "#/components/responses/UpgradeRequired"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/ServerError"
+
+  /seller/welcome/seen:
+    post:
+      tags: [Pendaftaran Pedagang]
+      operationId: markSellerWelcomeSeen
+      summary: E20 Kartu sambutan sudah dilihat
+      description: |
+        Mengisi `welcome_seen_at` (AT-22) sehingga `seller.show_welcome` menjadi false di semua HP.
+        Idempoten. Akun tanpa profil pedagang → 404.
+      x-token-scopes: [pedagang]
+      x-rate-limit:
+        - { key: token, limit: 60, window: 1m, code: TERLALU_BANYAK_PERMINTAAN }
+      parameters:
+        - $ref: "#/components/parameters/XAppId"
+        - $ref: "#/components/parameters/XAppVersion"
+        - $ref: "#/components/parameters/XAppPlatform"
+        - $ref: "#/components/parameters/XTimezone"
+      responses:
+        "204":
+          description: Tersimpan.
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "426":
+          $ref: "#/components/responses/UpgradeRequired"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/ServerError"
+
+  /categories:
+    get:
+      tags: [Referensi]
+      operationId: listCategories
+      summary: E09 Daftar kategori dagangan
+      description: |
+        Publik. Hanya kategori aktif, urut `sort_order`. Boleh di-cache 1 jam; kirim `If-None-Match`
+        dengan `ETag` terakhir untuk mendapat 304.
+      security: []
+      x-rate-limit:
+        - { key: ip, limit: 30, window: 1m, code: TERLALU_BANYAK_PERMINTAAN }
+      parameters:
+        - $ref: "#/components/parameters/XAppId"
+        - $ref: "#/components/parameters/XAppVersion"
+        - $ref: "#/components/parameters/XAppPlatform"
+        - $ref: "#/components/parameters/XTimezone"
+        - $ref: "#/components/parameters/XInstallId"
+        - name: If-None-Match
+          in: header
+          required: false
+          description: Nilai `ETag` dari respons sebelumnya.
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Kategori aktif.
+          headers:
+            ETag:
+              description: Versi daftar kategori.
+              schema:
+                type: string
+            Cache-Control:
+              description: "`public, max-age=3600`"
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CategoryListResponse"
+              example:
+                data:
+                  - { id: 1, name: "Bakso & Mie Ayam", slug: bakso-mie-ayam, icon_url: "https://kakilima.example/icons/bakso.png" }
+                  - { id: 17, name: "Sayur & Bumbu Dapur", slug: sayur, icon_url: "https://kakilima.example/icons/sayur.png" }
+        "304":
+          description: Tidak berubah sejak `ETag` yang dikirim.
+        "426":
+          $ref: "#/components/responses/UpgradeRequired"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/ServerError"
+
+  /app-config:
+    get:
+      tags: [Sistem]
+      operationId: getAppConfig
+      summary: E10 Konfigurasi aplikasi
+      description: |
+        Publik. Dibaca saat app dibuka dan saat kembali ke depan bila > 1 jam sejak terakhir.
+        Hanya parameter publik. `X-App-Id` wajib: `min_version`, `latest_version`, `play_store_url`
+        milik app itu, `other_app_store_url` = app satunya. Endpoint ini **tidak** menjawab 426 agar app
+        lama tetap bisa membaca `min_version` dan tautan pembaruan. `server_time` memakai offset zona
+        `X-Timezone`. Tenggat yang terlihat pengguna selalu dikirim server pada objek transaksinya,
+        bukan dihitung app dari parameter.
+      security: []
+      x-rate-limit:
+        - { key: ip, limit: 30, window: 1m, code: TERLALU_BANYAK_PERMINTAAN }
+      parameters:
+        - name: X-App-Id
+          in: header
+          required: true
+          description: App yang meminta.
+          schema:
+            $ref: "#/components/schemas/AppId"
+        - $ref: "#/components/parameters/XAppVersion"
+        - $ref: "#/components/parameters/XAppPlatform"
+        - $ref: "#/components/parameters/XTimezone"
+        - $ref: "#/components/parameters/XInstallId"
+      responses:
+        "200":
+          description: Konfigurasi.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AppConfigResponse"
+              example:
+                data:
+                  params:
+                    lokasi.interval_kirim_detik: 30
+                    lokasi.jarak_kirim_meter: 50
+                    lokasi.mangkal_radius_m: 150
+                    pesanan.radius_antar_default_km: 2.0
+                    cari.radius_default_km: 3.0
+                  app:
+                    min_version: 1.0.0
+                    latest_version: 1.0.0
+                    play_store_url: https://play.google.com/store/apps/details?id=id.kakilima.customer
+                    other_app_store_url: https://play.google.com/store/apps/details?id=id.kakilima.merchant
+                    support_whatsapp: "+6281100000000"
+                  server_time: "2026-11-17T09:30:00+07:00"
+                  updated_at: "2026-11-17T08:00:00+07:00"
+                  timezones:
+                    - { id: Asia/Jakarta, label: WIB, offset: "+07:00" }
+                    - { id: Asia/Makassar, label: WITA, offset: "+08:00" }
+                    - { id: Asia/Jayapura, label: WIT, offset: "+09:00" }
+        "422":
+          description: "`X-App-Id` kosong atau tidak dikenal."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              example:
+                message: Periksa kembali isian Anda.
+                code: DATA_TIDAK_VALID
+                errors:
+                  X-App-Id: ["Aplikasi tidak dikenal."]
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/ServerError"
+
+  /devices:
+    post:
+      tags: [Perangkat]
+      operationId: registerDevice
+      summary: E11 Daftarkan token FCM
+      description: |
+        Dipanggil setelah login, saat FCM memperbarui token, dan saat app dibuka (memperbarui
+        `last_seen_at`). Upsert berdasar `fcm_token`; token milik akun lain dipindah ke akun ini.
+        `app` harus cocok dengan scope token (`MERCHANT` ↔ `pedagang`, `CUSTOMER` ↔ `pembeli`),
+        selain itu 422. Satu HP dengan kedua app punya dua token FCM yang tercatat terpisah.
+      x-token-scopes: [pembeli, pedagang]
+      x-rate-limit:
+        - { key: token, limit: 60, window: 1m, code: TERLALU_BANYAK_PERMINTAAN }
+      parameters:
+        - $ref: "#/components/parameters/XAppId"
+        - $ref: "#/components/parameters/XAppVersion"
+        - $ref: "#/components/parameters/XAppPlatform"
+        - $ref: "#/components/parameters/XTimezone"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DeviceRegisterBody"
+            example:
+              fcm_token: dXkExampleFcmToken
+              platform: ANDROID
+              app: MERCHANT
+              app_version: 1.0.0
+              device_name: Redmi 9A
+      responses:
+        "200":
+          description: Token tersimpan.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeviceRegisteredResponse"
+              example:
+                data:
+                  registered: true
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "422":
+          description: Token kosong/tidak valid atau `app` tidak cocok dengan scope.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              examples:
+                token:
+                  value:
+                    message: Periksa kembali isian Anda.
+                    code: DATA_TIDAK_VALID
+                    errors:
+                      fcm_token: ["Token perangkat tidak valid."]
+                app:
+                  value:
+                    message: Periksa kembali isian Anda.
+                    code: DATA_TIDAK_VALID
+                    errors:
+                      app: ["Aplikasi tidak sesuai dengan akun yang masuk."]
+        "426":
+          $ref: "#/components/responses/UpgradeRequired"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/ServerError"
+    delete:
+      tags: [Perangkat]
+      operationId: deleteDevice
+      summary: E12 Hapus token FCM
+      description: Idempoten — 204 juga bila token tidak ada atau bukan milik akun ini (tidak menghapus milik akun lain).
+      x-token-scopes: [pembeli, pedagang]
+      x-rate-limit:
+        - { key: token, limit: 60, window: 1m, code: TERLALU_BANYAK_PERMINTAAN }
+      parameters:
+        - $ref: "#/components/parameters/XAppId"
+        - $ref: "#/components/parameters/XAppVersion"
+        - $ref: "#/components/parameters/XAppPlatform"
+        - $ref: "#/components/parameters/XTimezone"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DeviceDeleteBody"
+            example:
+              fcm_token: dXkExampleFcmToken
+      responses:
+        "204":
+          description: Terhapus (atau memang tidak ada).
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+        "426":
+          $ref: "#/components/responses/UpgradeRequired"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/ServerError"
+
+  /notifications:
+    get:
+      tags: [Notifikasi]
+      operationId: listNotifications
+      summary: E13 Daftar notifikasi
+      description: |
+        Hanya notifikasi untuk app sesuai scope token (`pembeli` → `CUSTOMER`, `pedagang` → `MERCHANT`),
+        terbaru di atas, 20 per halaman. Waktu memakai zona `X-Timezone`.
+      x-token-scopes: [pembeli, pedagang]
+      x-rate-limit:
+        - { key: token, limit: 60, window: 1m, code: TERLALU_BANYAK_PERMINTAAN }
+      parameters:
+        - $ref: "#/components/parameters/XAppId"
+        - $ref: "#/components/parameters/XAppVersion"
+        - $ref: "#/components/parameters/XAppPlatform"
+        - $ref: "#/components/parameters/XTimezone"
+        - name: page
+          in: query
+          required: false
+          description: Nomor halaman, mulai 1.
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+      responses:
+        "200":
+          description: Satu halaman notifikasi.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NotificationListResponse"
+              example:
+                data:
+                  - id: 9b1c2f4e-6a1d-4c1e-9a7b-3f2d1e0c5b6a
+                    kind: VERIFIKASI_DISETUJUI
+                    app: MERCHANT
+                    title: Lapak disetujui
+                    body: Selamat! Bakso Pak Darto sudah disetujui. Tekan Mulai Jualan untuk mulai.
+                    target: { screen: SELLER_HOME, id: null }
+                    read_at: null
+                    created_at: "2026-11-17T10:02:00+07:00"
+                meta: { page: 1, per_page: 20, total: 3, unread: 1 }
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+        "426":
+          $ref: "#/components/responses/UpgradeRequired"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/ServerError"
+
+  /notifications/{id}/read:
+    post:
+      tags: [Notifikasi]
+      operationId: markNotificationRead
+      summary: E14 Tandai satu notifikasi dibaca
+      description: Idempoten. 404 bila notifikasi bukan milik pengguna atau milik app lain.
+      x-token-scopes: [pembeli, pedagang]
+      x-rate-limit:
+        - { key: token, limit: 60, window: 1m, code: TERLALU_BANYAK_PERMINTAAN }
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - $ref: "#/components/parameters/XAppId"
+        - $ref: "#/components/parameters/XAppVersion"
+        - $ref: "#/components/parameters/XAppPlatform"
+        - $ref: "#/components/parameters/XTimezone"
+      responses:
+        "204":
+          description: Ditandai dibaca.
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "426":
+          $ref: "#/components/responses/UpgradeRequired"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/ServerError"
+
+  /notifications/read-all:
+    post:
+      tags: [Notifikasi]
+      operationId: markAllNotificationsRead
+      summary: E15 Tandai semua notifikasi dibaca
+      description: Hanya notifikasi app sesuai scope token.
+      x-token-scopes: [pembeli, pedagang]
+      x-rate-limit:
+        - { key: token, limit: 60, window: 1m, code: TERLALU_BANYAK_PERMINTAAN }
+      parameters:
+        - $ref: "#/components/parameters/XAppId"
+        - $ref: "#/components/parameters/XAppVersion"
+        - $ref: "#/components/parameters/XAppPlatform"
+        - $ref: "#/components/parameters/XTimezone"
+      responses:
+        "204":
+          description: Semua ditandai dibaca.
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "426":
+          $ref: "#/components/responses/UpgradeRequired"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/ServerError"
+
+  /reason-options:
+    get:
+      tags: [Referensi]
+      operationId: listReasonOptions
+      summary: E16 Daftar alasan
+      description: Alasan aktif satu grup, urut `sort_order`. Disiapkan untuk PLAN-04 dst.; belum dipakai app di PLAN-01.
+      x-token-scopes: [pembeli, pedagang]
+      x-rate-limit:
+        - { key: token, limit: 60, window: 1m, code: TERLALU_BANYAK_PERMINTAAN }
+      parameters:
+        - $ref: "#/components/parameters/XAppId"
+        - $ref: "#/components/parameters/XAppVersion"
+        - $ref: "#/components/parameters/XAppPlatform"
+        - $ref: "#/components/parameters/XTimezone"
+        - name: group
+          in: query
+          required: true
+          schema:
+            $ref: "#/components/schemas/ReasonGroup"
+        - name: applies_to
+          in: query
+          required: false
+          description: Saring per metode (mis. `ANTAR`); tanpa nilai = semua. Alasan dengan `applies_to` kosong selalu ikut.
+          schema:
+            type: string
+            maxLength: 20
+      responses:
+        "200":
+          description: Daftar alasan.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReasonOptionListResponse"
+              example:
+                data:
+                  - { code: FOTO_LAPAK_TIDAK_JELAS, label: Foto lapak kurang jelas }
+                  - { code: LAINNYA, label: Lainnya (lihat catatan) }
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+        "426":
+          $ref: "#/components/responses/UpgradeRequired"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/ServerError"
+
+  /areas:
+    get:
+      tags: [Referensi]
+      operationId: searchAreas
+      summary: E19 Cari wilayah (kelurahan/desa)
+      description: |
+        Publik (tamu). Untuk H15 saat izin lokasi ditolak (AT-28). Data dari kode wilayah resmi
+        Kemendagri (KPT-117); pencarian tidak peka huruf besar/kecil & tanda baca, pada nama kelurahan
+        beserta kecamatan/kota induknya. Daftar kosong → app menampilkan "Daerah tidak ditemukan. Coba
+        nama kelurahan atau kecamatan." dan **isian teks bebas opsional** (KPT-117).
+
+        **Teks bebas (KPT-117).** Nama daerah yang diketik sendiri (2–80 karakter) disimpan di HP
+        sebagai label (`custom_area_name`) bersama satu wilayah resmi yang tetap dipilih dari hasil E19;
+        titik pusat wilayah resmi itu yang dipakai peta. Di PLAN-01 teks bebas tidak dikirim ke server;
+        cara memilih wilayah induk (kecamatan/kota) dirinci di PLAN-03.
+      security: []
+      x-rate-limit:
+        - { key: ip, limit: 60, window: 1m, code: TERLALU_BANYAK_PERMINTAAN }
+        - { key: X-Install-Id, limit: 30, window: 1m, code: TERLALU_BANYAK_PERMINTAAN }
+        - { key: ip, limit: 2000, window: 1d, code: TERLALU_BANYAK_PERMINTAAN }
+      parameters:
+        - $ref: "#/components/parameters/XAppId"
+        - $ref: "#/components/parameters/XAppVersion"
+        - $ref: "#/components/parameters/XAppPlatform"
+        - $ref: "#/components/parameters/XTimezone"
+        - $ref: "#/components/parameters/XInstallId"
+        - name: q
+          in: query
+          required: true
+          description: Nama daerah, minimal 3 huruf/angka.
+          schema:
+            type: string
+            minLength: 3
+            maxLength: 80
+          example: sukajadi
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 20
+            default: 10
+      responses:
+        "200":
+          description: Wilayah yang cocok (bisa kosong).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AreaListResponse"
+              example:
+                data:
+                  - id: 30211
+                    code: "3273011001"
+                    level: KELURAHAN
+                    name: Sukajadi
+                    label: Sukajadi, Kec. Sukajadi, Kota Bandung
+                    lat: -6.8899
+                    lng: 107.5938
+                    timezone: Asia/Jakarta
+        "422":
+          description: Kata kunci terlalu pendek/panjang.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              example:
+                message: Periksa kembali isian Anda.
+                code: DATA_TIDAK_VALID
+                errors:
+                  q: ["Ketik minimal 3 huruf nama daerah."]
+        "426":
+          $ref: "#/components/responses/UpgradeRequired"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/ServerError"
+
 components:
   securitySchemes:
     bearerAuth:
       type: http
       scheme: bearer
       description: |
-        Token akses aplikasi (Bearer). Belum dipakai di versi spec ini; lihat PLAN-01 §7.2.
+        Token akses app (Bearer), diterbitkan E02 / E18, tersimpan ter-hash di server, berlaku 180 hari.
+        Scope token: `pembeli` (app Pembeli, `X-App-Id: CUSTOMER`) atau `pedagang` (app Pedagang,
+        `X-App-Id: MERCHANT`). Scope yang diterima tiap operasi ada di `x-token-scopes`; scope salah
+        → 403 `TIDAK_DIIZINKAN`. Token tidak ada/salah/kedaluwarsa/dicabut → 401 `BELUM_MASUK`.
+        Implementasi menunggu fitur token resmi Laravel Rust (KPT-119).
+
+  parameters:
+    XAppId:
+      name: X-App-Id
+      in: header
+      required: false
+      description: App pengirim. Dikirim semua app; scope token tetap yang menentukan akses.
+      schema:
+        $ref: "#/components/schemas/AppId"
+    XAppVersion:
+      name: X-App-Version
+      in: header
+      required: false
+      description: Versi app `MAJOR.MINOR.PATCH`. Di bawah `min_version` app itu → 426.
+      schema:
+        type: string
+        pattern: '^\d+\.\d+\.\d+(\+[0-9A-Za-z.-]+)?$'
+      example: 1.0.0
+    XAppPlatform:
+      name: X-App-Platform
+      in: header
+      required: false
+      schema:
+        type: string
+        enum: [android, ios]
+    XTimezone:
+      name: X-Timezone
+      in: header
+      required: false
+      description: Zona waktu HP (IANA). Zona tidak dikenal → `Asia/Jakarta`.
+      schema:
+        type: string
+        maxLength: 64
+      example: Asia/Makassar
+    XInstallId:
+      name: X-Install-Id
+      in: header
+      required: false
+      description: UUID acak yang dibuat app saat instal, untuk rate limit & cache endpoint publik (§7.1a). Bukan id perangkat.
+      schema:
+        type: string
+        format: uuid
+
+  headers:
+    RetryAfter:
+      description: Detik tunggu sebelum mencoba lagi.
+      schema:
+        type: integer
+        minimum: 0
 
   schemas:
     HealthResponse:
@@ -90,9 +1340,8 @@ components:
     ErrorCode:
       type: string
       description: |
-        Kode error mesin (PLAN-01 §7.1). Plan berikutnya boleh menambah kode khusus
-        (mis. `NOMOR_TIDAK_VALID`, `OTP_TUNGGU`) — tambahkan di sini lebih dulu.
-        `METODE_TIDAK_DIDUKUNG` (405) dan `PERMINTAAN_TIDAK_VALID` (4xx lain) adalah tambahan
+        Kode error mesin (PLAN-01 §7.1 + kode khusus endpoint). Plan berikutnya menambah kode di sini
+        lebih dulu. `METODE_TIDAK_DIDUKUNG` (405) dan `PERMINTAAN_TIDAK_VALID` (4xx lain) adalah tambahan
         fondasi untuk status yang tidak tercantum di PLAN-01 §7.1.
       enum:
         - BELUM_MASUK
@@ -107,6 +1356,15 @@ components:
         - TERLALU_BANYAK_PERMINTAAN
         - PERMINTAAN_TIDAK_VALID
         - KESALAHAN_SERVER
+        - NOMOR_TIDAK_VALID
+        - OTP_TUNGGU
+        - OTP_BATAS_KIRIM
+        - OTP_TERKUNCI
+        - OTP_GAGAL_KIRIM
+        - OTP_SALAH
+        - OTP_KEDALUWARSA
+        - SUDAH_TERDAFTAR_PEDAGANG
+        - NAMA_BELUM_DIISI
 
     ErrorResponse:
       type: object
@@ -127,10 +1385,685 @@ components:
               type: string
           examples:
             - phone: ["Nomor HP tidak valid."]
+        retry_after:
+          type: integer
+          minimum: 0
+          description: Hanya pada 429 — detik tunggu (sama dengan header `Retry-After`).
+
+    AppId:
+      type: string
+      enum: [CUSTOMER, MERCHANT]
+      description: "`CUSTOMER` = app Pembeli, `MERCHANT` = app Pedagang."
+    TokenScope:
+      type: string
+      enum: [pembeli, pedagang]
+    Role:
+      type: string
+      enum: [PEMBELI, PEDAGANG]
+    OtpChannel:
+      type: string
+      enum: [WHATSAPP, SMS, LOG]
+      description: "`LOG` hanya di lingkungan dev (kode ditulis ke log khusus dev, tidak pernah di produksi)."
+    VerificationStatus:
+      type: string
+      enum: [MENUNGGU_VERIFIKASI, TERVERIFIKASI, DITOLAK, NONAKTIF]
+      description: STATUS_FLOW §4. Label di `verification_label`.
+    SellerType:
+      type: string
+      enum: [KELILING, MANGKAL, KEDUANYA]
+    RegistrationChannel:
+      type: string
+      enum: [ADMIN, MANDIRI]
+    SellingStatus:
+      type: string
+      enum: [OFFLINE, BERJUALAN, ISTIRAHAT]
+    TimezoneId:
+      type: string
+      enum: [Asia/Jakarta, Asia/Makassar, Asia/Jayapura]
+    TimezoneLabel:
+      type: string
+      enum: [WIB, WITA, WIT]
+    DevicePlatform:
+      type: string
+      enum: [ANDROID, IOS]
+      description: "`IOS` untuk rilis 2."
+    ReasonGroup:
+      type: string
+      enum: [VERIFIKASI_TOLAK, PEDAGANG_NONAKTIF, AKUN_NONAKTIF, PESANAN_TOLAK]
+    AreaLevel:
+      type: string
+      enum: [KELURAHAN]
+      description: Rilis 1 hanya kelurahan/desa; kecamatan & kota menjadi teks induk di `label`.
+
+    OtpRequestBody:
+      type: object
+      additionalProperties: false
+      required: [phone, app]
+      properties:
+        phone:
+          type: string
+          minLength: 1
+          maxLength: 30
+          description: Nomor HP seperti diketik (`0812-3456-7890`, `+6281234567890`, …).
+        app:
+          $ref: "#/components/schemas/AppId"
+        channel:
+          type: string
+          enum: [SMS]
+          description: Isi `SMS` untuk tombol "Kirim lewat SMS". Kosong = WhatsApp lalu cadangan SMS.
+    OtpRequestData:
+      type: object
+      required: [phone, channel, expires_in, resend_in, code_length]
+      properties:
+        phone:
+          type: string
+          description: Nomor E.164 hasil normalisasi.
+          examples: ["+6281234567890"]
+        channel:
+          $ref: "#/components/schemas/OtpChannel"
+        expires_in:
+          type: integer
+          description: Detik sampai kode kedaluwarsa (`otp.berlaku_menit` × 60).
+        resend_in:
+          type: integer
+          description: Detik sampai boleh minta kode lagi (`otp.jeda_kirim_ulang_detik`).
+        code_length:
+          type: integer
+          enum: [6]
+    OtpRequestResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: "#/components/schemas/OtpRequestData"
+
+    OtpVerifyBody:
+      type: object
+      additionalProperties: false
+      required: [phone, code, app]
+      properties:
+        phone:
+          type: string
+          minLength: 1
+          maxLength: 30
+          description: Nomor yang sama dengan E01 (boleh format apa pun yang diterima E01).
+        code:
+          type: string
+          maxLength: 6
+          description: 6 digit. Isian yang bukan 6 digit dijawab `OTP_SALAH`.
+        device_name:
+          type: string
+          maxLength: 60
+          description: Nama HP untuk daftar perangkat login (W07). Kosong = "HP tanpa nama".
+        app:
+          $ref: "#/components/schemas/AppId"
+    TokenData:
+      type: object
+      required: [token, token_type, scope, expires_at]
+      properties:
+        token:
+          type: string
+          description: Token polos — hanya muncul sekali. Simpan aman di HP; jangan pernah dicatat ke log.
+        token_type:
+          type: string
+          enum: [Bearer]
+        scope:
+          $ref: "#/components/schemas/TokenScope"
+        expires_at:
+          type: string
+          format: date-time
+    TokenResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: "#/components/schemas/TokenData"
+    AuthTokenData:
+      type: object
+      required: [token, token_type, scope, expires_at, is_new_user, user]
+      properties:
+        token:
+          type: string
+          description: Token polos — hanya muncul sekali.
+        token_type:
+          type: string
+          enum: [Bearer]
+        scope:
+          $ref: "#/components/schemas/TokenScope"
+        expires_at:
+          type: string
+          format: date-time
+        is_new_user:
+          type: boolean
+          description: true bila akun baru dibuat oleh permintaan ini.
+        user:
+          $ref: "#/components/schemas/Me"
+    AuthTokenResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: "#/components/schemas/AuthTokenData"
+    LogoutBody:
+      type: object
+      additionalProperties: false
+      properties:
+        fcm_token:
+          type: string
+          maxLength: 512
+
+    CategoryRef:
+      type: object
+      required: [id, name]
+      properties:
+        id:
+          type: integer
+          format: int64
+        name:
+          type: string
+    StatusReason:
+      type: object
+      required: [code, label, note]
+      description: Alasan tolak / nonaktif terakhir (dari `tbm_reason_options`) + catatan Admin.
+      properties:
+        code:
+          type: string
+          examples: [FOTO_KTP_TIDAK_JELAS]
+        label:
+          type: string
+          examples: [Foto KTP kurang jelas]
+        note:
+          type: [string, "null"]
+          maxLength: 255
+    SellerSummary:
+      type: object
+      required:
+        - id
+        - business_name
+        - category
+        - seller_type
+        - seller_type_label
+        - registration_channel
+        - verification_status
+        - verification_label
+        - status_reason
+        - selling_status
+        - can_start_selling
+        - show_welcome
+        - stall_photo_url
+        - timezone
+        - timezone_label
+        - show_contact
+        - delivery_enabled
+        - delivery_available_now
+      properties:
+        id:
+          type: integer
+          format: int64
+        business_name:
+          type: string
+        category:
+          $ref: "#/components/schemas/CategoryRef"
+        seller_type:
+          $ref: "#/components/schemas/SellerType"
+        seller_type_label:
+          type: string
+          description: Keliling / Mangkal / Keliling & Mangkal.
+        registration_channel:
+          $ref: "#/components/schemas/RegistrationChannel"
+        verification_status:
+          $ref: "#/components/schemas/VerificationStatus"
+        verification_label:
+          type: string
+        status_reason:
+          description: Terisi untuk DITOLAK / NONAKTIF.
+          oneOf:
+            - $ref: "#/components/schemas/StatusReason"
+            - type: "null"
+        selling_status:
+          $ref: "#/components/schemas/SellingStatus"
+        can_start_selling:
+          type: boolean
+        show_welcome:
+          type: boolean
+          description: Tampilkan kartu "Lapak Anda sudah siap" (AT-22).
+        stall_photo_url:
+          type: string
+          format: uri
+        timezone:
+          $ref: "#/components/schemas/TimezoneId"
+        timezone_label:
+          $ref: "#/components/schemas/TimezoneLabel"
+        show_contact:
+          type: boolean
+        delivery_enabled:
+          type: boolean
+        delivery_available_now:
+          type: boolean
+    Me:
+      type: object
+      required: [id, name, phone, roles, token_scope, token_expires_at, seller, unread_notifications]
+      properties:
+        id:
+          type: integer
+          format: int64
+        name:
+          type: [string, "null"]
+          description: "`null` sampai diisi (akun baru → H04)."
+        phone:
+          type: string
+          description: E.164.
+        roles:
+          type: array
+          items:
+            $ref: "#/components/schemas/Role"
+        token_scope:
+          $ref: "#/components/schemas/TokenScope"
+        token_expires_at:
+          type: string
+          format: date-time
+        seller:
+          description: "`null` bila akun belum punya profil pedagang."
+          oneOf:
+            - $ref: "#/components/schemas/SellerSummary"
+            - type: "null"
+        unread_notifications:
+          type: integer
+          minimum: 0
+    MeResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: "#/components/schemas/Me"
+    UpdateMeBody:
+      type: object
+      additionalProperties: false
+      required: [name]
+      properties:
+        name:
+          type: string
+          minLength: 2
+          maxLength: 60
+
+    SellerRegistration:
+      type: object
+      required:
+        - seller_id
+        - business_name
+        - category
+        - seller_type
+        - seller_type_label
+        - stall_photo_url
+        - has_ktp_photo
+        - registration_channel
+        - verification_status
+        - verification_label
+        - status_reason
+        - submitted_at
+        - timezone
+        - timezone_label
+      properties:
+        seller_id:
+          type: integer
+          format: int64
+        business_name:
+          type: string
+        category:
+          $ref: "#/components/schemas/CategoryRef"
+        seller_type:
+          $ref: "#/components/schemas/SellerType"
+        seller_type_label:
+          type: string
+        stall_photo_url:
+          type: string
+          format: uri
+        has_ktp_photo:
+          type: boolean
+          description: Foto KTP sendiri tidak pernah dikirim ke app.
+        registration_channel:
+          $ref: "#/components/schemas/RegistrationChannel"
+        verification_status:
+          $ref: "#/components/schemas/VerificationStatus"
+        verification_label:
+          type: string
+        status_reason:
+          oneOf:
+            - $ref: "#/components/schemas/StatusReason"
+            - type: "null"
+        submitted_at:
+          type: [string, "null"]
+          format: date-time
+          description: Waktu (ulang) diajukan, offset zona lapak; `null` untuk jalur A.
+        timezone:
+          $ref: "#/components/schemas/TimezoneId"
+        timezone_label:
+          $ref: "#/components/schemas/TimezoneLabel"
+    SellerRegistrationResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: "#/components/schemas/SellerRegistration"
+    SellerRegistrationForm:
+      type: object
+      required: [business_name, category_id, seller_type, stall_photo, ktp_photo, consent]
+      properties:
+        business_name:
+          type: string
+          minLength: 2
+          maxLength: 60
+        category_id:
+          type: integer
+          format: int64
+          description: Kategori aktif.
+        seller_type:
+          $ref: "#/components/schemas/SellerType"
+        stall_photo:
+          type: string
+          format: binary
+          description: JPG/PNG/WebP ≤ 5 MB, dari kamera atau galeri.
+        ktp_photo:
+          type: string
+          format: binary
+          description: JPG/PNG/WebP ≤ 5 MB; disimpan privat.
+        consent:
+          type: boolean
+          description: Harus `true` — persetujuan penggunaan data KTP untuk verifikasi.
+    SellerRegistrationUpdateForm:
+      type: object
+      properties:
+        business_name:
+          type: string
+          minLength: 2
+          maxLength: 60
+        category_id:
+          type: integer
+          format: int64
+        seller_type:
+          $ref: "#/components/schemas/SellerType"
+        stall_photo:
+          type: string
+          format: binary
+        ktp_photo:
+          type: string
+          format: binary
+        consent:
+          type: boolean
+          description: Wajib `true` bila `ktp_photo` dikirim.
+    SellerRegistrationResult:
+      type: object
+      required: [seller_id, verification_status, verification_label, message]
+      properties:
+        seller_id:
+          type: integer
+          format: int64
+        verification_status:
+          $ref: "#/components/schemas/VerificationStatus"
+        verification_label:
+          type: string
+        message:
+          type: string
+    SellerRegistrationResultResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: "#/components/schemas/SellerRegistrationResult"
+
+    Category:
+      type: object
+      required: [id, name, slug, icon_url]
+      properties:
+        id:
+          type: integer
+          format: int64
+        name:
+          type: string
+        slug:
+          type: string
+        icon_url:
+          type: string
+          format: uri
+          description: Ikon kategori, atau ikon cadangan bila belum ada.
+    CategoryListResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Category"
+
+    PublicParams:
+      type: object
+      description: |
+        Parameter sistem publik (§6.5). `kontak.wa_admin` dikirim sebagai `app.support_whatsapp`.
+        Plan berikutnya boleh menambah kunci baru; app mengabaikan kunci yang tidak dikenal.
+      required:
+        - lokasi.interval_kirim_detik
+        - lokasi.jarak_kirim_meter
+        - lokasi.mangkal_radius_m
+        - pesanan.radius_antar_default_km
+        - cari.radius_default_km
+      properties:
+        lokasi.interval_kirim_detik:
+          type: integer
+        lokasi.jarak_kirim_meter:
+          type: integer
+        lokasi.mangkal_radius_m:
+          type: integer
+        pesanan.radius_antar_default_km:
+          type: number
+        cari.radius_default_km:
+          type: number
+    AppInfo:
+      type: object
+      required: [min_version, latest_version, play_store_url, other_app_store_url, support_whatsapp]
+      properties:
+        min_version:
+          type: string
+        latest_version:
+          type: string
+        play_store_url:
+          type: string
+          format: uri
+        other_app_store_url:
+          type: string
+          format: uri
+        support_whatsapp:
+          type: [string, "null"]
+          description: Nomor WhatsApp Admin (E.164) dari `kontak.wa_admin`; `null` bila belum diisi.
+    TimezoneInfo:
+      type: object
+      required: [id, label, offset]
+      properties:
+        id:
+          $ref: "#/components/schemas/TimezoneId"
+        label:
+          $ref: "#/components/schemas/TimezoneLabel"
+        offset:
+          type: string
+          examples: ["+07:00"]
+    AppConfig:
+      type: object
+      required: [params, app, server_time, updated_at, timezones]
+      properties:
+        params:
+          $ref: "#/components/schemas/PublicParams"
+        app:
+          $ref: "#/components/schemas/AppInfo"
+        server_time:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+          description: Waktu terakhir parameter publik berubah.
+        timezones:
+          type: array
+          items:
+            $ref: "#/components/schemas/TimezoneInfo"
+    AppConfigResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: "#/components/schemas/AppConfig"
+
+    DeviceRegisterBody:
+      type: object
+      additionalProperties: false
+      required: [fcm_token, platform, app, app_version]
+      properties:
+        fcm_token:
+          type: string
+          minLength: 1
+          maxLength: 512
+        platform:
+          $ref: "#/components/schemas/DevicePlatform"
+        app:
+          $ref: "#/components/schemas/AppId"
+        app_version:
+          type: string
+          maxLength: 20
+        device_name:
+          type: string
+          maxLength: 60
+    DeviceRegistered:
+      type: object
+      required: [registered]
+      properties:
+        registered:
+          type: boolean
+    DeviceRegisteredResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: "#/components/schemas/DeviceRegistered"
+    DeviceDeleteBody:
+      type: object
+      additionalProperties: false
+      required: [fcm_token]
+      properties:
+        fcm_token:
+          type: string
+          minLength: 1
+          maxLength: 512
+
+    NotificationTarget:
+      type: object
+      required: [screen, id]
+      properties:
+        screen:
+          type: string
+          description: Layar tujuan, mis. `SELLER_HOME`, `SELLER_REGISTRATION_STATUS`.
+        id:
+          type: [string, "null"]
+    Notification:
+      type: object
+      required: [id, kind, app, title, body, target, read_at, created_at]
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          type: string
+          description: |
+            Jenis notifikasi. PLAN-01: `VERIFIKASI_DISETUJUI`, `VERIFIKASI_DITOLAK`,
+            `PEDAGANG_DINONAKTIFKAN`, `PEDAGANG_DIAKTIFKAN`. Plan berikutnya menambah jenis baru;
+            app menampilkan jenis tak dikenal sebagai notifikasi biasa.
+        app:
+          $ref: "#/components/schemas/AppId"
+        title:
+          type: string
+        body:
+          type: string
+        target:
+          $ref: "#/components/schemas/NotificationTarget"
+        read_at:
+          type: [string, "null"]
+          format: date-time
+        created_at:
+          type: string
+          format: date-time
+    NotificationListMeta:
+      type: object
+      required: [page, per_page, total, unread]
+      properties:
+        page:
+          type: integer
+        per_page:
+          type: integer
+        total:
+          type: integer
+        unread:
+          type: integer
+    NotificationListResponse:
+      type: object
+      required: [data, meta]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Notification"
+        meta:
+          $ref: "#/components/schemas/NotificationListMeta"
+
+    ReasonOption:
+      type: object
+      required: [code, label]
+      properties:
+        code:
+          type: string
+        label:
+          type: string
+    ReasonOptionListResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/ReasonOption"
+
+    Area:
+      type: object
+      required: [id, code, level, name, label, lat, lng, timezone]
+      properties:
+        id:
+          type: integer
+          format: int64
+        code:
+          type: string
+          description: Kode wilayah resmi Kemendagri.
+        level:
+          $ref: "#/components/schemas/AreaLevel"
+        name:
+          type: string
+        label:
+          type: string
+          description: Nama lengkap untuk tampilan, mis. "Sukajadi, Kec. Sukajadi, Kota Bandung".
+        lat:
+          type: number
+          description: Lintang titik pusat (pusat peta & pencarian).
+        lng:
+          type: number
+        timezone:
+          $ref: "#/components/schemas/TimezoneId"
+    AreaListResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Area"
 
   responses:
     Unauthorized:
-      description: Belum masuk / token tidak sah atau kedaluwarsa.
+      description: Belum masuk / token tidak ada, salah, kedaluwarsa, atau dicabut.
       content:
         application/json:
           schema:
@@ -139,7 +2072,7 @@ components:
             message: Sesi Anda sudah berakhir. Silakan masuk lagi.
             code: BELUM_MASUK
     Forbidden:
-      description: Scope token salah atau tidak punya akses.
+      description: Scope token salah (mis. token app Pembeli memanggil `/seller/*`).
       content:
         application/json:
           schema:
@@ -165,15 +2098,6 @@ components:
           example:
             message: Metode permintaan tidak didukung.
             code: METODE_TIDAK_DIDUKUNG
-    Conflict:
-      description: Konflik status atau stok.
-      content:
-        application/json:
-          schema:
-            $ref: "#/components/schemas/ErrorResponse"
-          example:
-            message: Status tidak bisa diubah dari kondisi sekarang.
-            code: TRANSISI_TIDAK_SAH
     PayloadTooLarge:
       description: File terlalu besar.
       content:
@@ -193,7 +2117,21 @@ components:
             message: Periksa kembali isian Anda.
             code: DATA_TIDAK_VALID
             errors:
-              name: ["Nama wajib diisi."]
+              fcm_token: ["Token perangkat tidak valid."]
+    RegistrationValidationError:
+      description: Isian pendaftaran tidak valid (pesan per isian).
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+          example:
+            message: Periksa kembali isian Anda.
+            code: DATA_TIDAK_VALID
+            errors:
+              stall_photo: ["Foto lapak wajib diisi."]
+              ktp_photo: ["Foto KTP wajib diisi."]
+              category_id: ["Pilih jenis dagangan."]
+              consent: ["Setujui penggunaan data untuk melanjutkan."]
     UpgradeRequired:
       description: Versi aplikasi di bawah versi minimum.
       content:
@@ -207,8 +2145,7 @@ components:
       description: Rate limit terlampaui. Header `Retry-After` berisi detik tunggu.
       headers:
         Retry-After:
-          schema:
-            type: integer
+          $ref: "#/components/headers/RetryAfter"
       content:
         application/json:
           schema:
@@ -216,6 +2153,7 @@ components:
           example:
             message: Terlalu banyak permintaan. Coba lagi sebentar lagi.
             code: TERLALU_BANYAK_PERMINTAAN
+            retry_after: 30
     ServerError:
       description: Gangguan server.
       content:

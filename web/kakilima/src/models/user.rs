@@ -1,21 +1,30 @@
-use laravel::auth::{Authenticatable, RememberToken};
-use laravel::hash::PasswordHash;
-use laravel::model::{Faker, IntoCreate, create, factory, model};
+use laravel::model::{Faker, HasOne, IntoCreate, create, factory, model};
 use laravel::time::Timestamp;
 
-#[model]
-#[derive(Authenticatable)]
+use crate::models::SellerProfile;
+
+/// Akun aplikasi HP (`tbm_users`); satu nomor HP = satu akun (BR-AMN-01).
+#[model(table = "tbm_users")]
 pub struct User {
     pub id: u64,
-    pub name: String,
-    pub email: String,
-    pub email_verified_at: Option<Timestamp>,
-    #[serde(skip)]
-    pub password: PasswordHash,
-    #[serde(skip)]
-    pub remember_token: Option<RememberToken>,
+    pub phone: String,
+    pub pending_phone: Option<String>,
+    pub pending_phone_expires_at: Option<Timestamp>,
+    pub pending_phone_set_by_admin_id: Option<u64>,
+    pub name: Option<String>,
+    pub phone_verified_at: Option<Timestamp>,
+    pub last_login_at: Option<Timestamp>,
+    pub deactivated_at: Option<Timestamp>,
+    pub deactivated_reason_code: Option<String>,
+    pub deactivated_note: Option<String>,
+    pub deactivated_by_admin_id: Option<u64>,
+    pub created_by_admin_id: Option<u64>,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
+    pub deleted_at: Option<Timestamp>,
+
+    #[has_one]
+    pub seller_profile: HasOne<SellerProfile>,
 }
 
 #[factory(User)]
@@ -23,15 +32,12 @@ pub struct UserFactory;
 
 impl UserFactory {
     fn definition(fake: &mut Faker) -> impl IntoCreate<User> {
-        create!(User {
-            name: fake.name(),
-            email: fake.unique().email(),
-            email_verified_at: laravel::now(),
-            password: "password",
-        })
-    }
+        let subscriber = fake.unique().number(100_000_000..=999_999_999);
 
-    pub fn unverified(self) -> Self {
-        self.state(|user, _| user.email_verified_at(None::<Timestamp>))
+        create!(User {
+            phone: format!("+628{subscriber}"),
+            name: fake.name(),
+            phone_verified_at: laravel::now(),
+        })
     }
 }
