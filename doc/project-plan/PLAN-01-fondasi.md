@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | Status | Belum mulai |
-| Versi | **1.4 — keputusan mockup M-01..M-16 (§12.2), pembeli boleh melihat tanpa login (tamu), versi Flutter/Android, server lama hanya uji coba internal** (2026-12-25) · v1.3 (2026-12-25: stack Laravel Rust 0.5.0 + PostgreSQL 16 + Inertia/React + dua app Flutter, prefiks tabel, token bawaan, OpenAPI spec-first, deploy tanpa Docker; K-03..K-10, K-12..K-16 diputuskan; ganti nomor lewat Admin, E17/E18, 39 parameter) · v1.2: OTP WhatsApp + cadangan SMS, tautan aplikasi wa.me manual (tanpa QR/otomatis), zona waktu lapak WIB/WITA/WIT, 3 parameter baru, alasan tolak pesanan, kolom kontak & "Bisa antar sekarang" · v1.1: 3 parameter baru, tempat mangkal, kanal notifikasi prioritas tinggi & izin Android |
-| Tanggal | 2026-12-25 |
+| Versi | **1.5 — keputusan teknis D-01..D-28 atas temuan implementasi kl-db/kl-api (§12.3); rujukan dokumentasi framework dari tag `v0.5.0`** (2026-12-28) · 1.4 — keputusan mockup M-01..M-16 (§12.2), pembeli boleh melihat tanpa login (tamu), versi Flutter/Android, server lama hanya uji coba internal** (2026-12-25) · v1.3 (2026-12-25: stack Laravel Rust 0.5.0 + PostgreSQL 16 + Inertia/React + dua app Flutter, prefiks tabel, token bawaan, OpenAPI spec-first, deploy tanpa Docker; K-03..K-10, K-12..K-16 diputuskan; ganti nomor lewat Admin, E17/E18, 39 parameter) · v1.2: OTP WhatsApp + cadangan SMS, tautan aplikasi wa.me manual (tanpa QR/otomatis), zona waktu lapak WIB/WITA/WIT, 3 parameter baru, alasan tolak pesanan, kolom kontak & "Bisa antar sekarang" · v1.1: 3 parameter baru, tempat mangkal, kanal notifikasi prioritas tinggi & izin Android |
+| Tanggal | 2026-12-28 |
 | Ukuran | L (risiko naik karena framework baru 0.x, lihat RK-16) |
 | Ketergantungan | — (plan pertama) |
 | Acuan | [Arsitektur](../arsitektur/arsitektur-kakilima.html) (disetujui 2026-12-25) · [USER_REQUIREMENTS.md](USER_REQUIREMENTS.md) v1.4 · [DESIGN_SYSTEM.md](../uiux/DESIGN_SYSTEM.md) v2.2 · [STATUS_FLOW.md §4](../bpmn/STATUS_FLOW.md) · [BP-01](../bpmn/BP-01-registrasi-pedagang.md) · [BP-09](../bpmn/BP-09-admin.md) · [ROADMAP.md](ROADMAP.md) |
@@ -14,7 +14,7 @@
 
 ## 0. Stack teknis yang berlaku (v1.3)
 
-Ringkasan dari [doc/arsitektur/arsitektur-kakilima.html](../arsitektur/arsitektur-kakilima.html). Rincian perintah kerja per agent ada di `CLAUDE.md` dan `.claude/agents/` (sudah diperbarui ke stack ini 2026-12-25). Sebelum menulis kode, pelaksana wajib membaca dokumentasi resmi Laravel Rust (repo `laravel/rust-framework`, cabang `0.x`, folder `docs`); informasi dari artikel pihak ketiga harus dicek ulang ke sumber itu.
+Ringkasan dari [doc/arsitektur/arsitektur-kakilima.html](../arsitektur/arsitektur-kakilima.html). Rincian perintah kerja per agent ada di `CLAUDE.md` dan `.claude/agents/` (sudah diperbarui ke stack ini 2026-12-25). Sebelum menulis kode, pelaksana wajib membaca dokumentasi resmi Laravel Rust **dari tag versi yang dipakai** (saat ini tag `v0.5.0` di repo `laravel/rust-framework`, folder `docs`) — **bukan** cabang `0.x`, karena cabang itu bisa sudah berisi perubahan versi berikutnya; bila versi naik, rujukan ikut tag baru (v1.5); informasi dari artikel pihak ketiga harus dicek ulang ke sumber itu.
 
 | Lapisan | Keputusan | Dampak ke plan ini |
 |---|---|---|
@@ -115,7 +115,7 @@ Semua plan berikutnya membutuhkan akun, peran, pedagang yang sudah terverifikasi
 | ID | Aturan |
 |---|---|
 | AT-01 | *(diubah v1.3)* Satu akun (`tbm_users`) dapat menjadi pembeli **dan** pedagang (K-16: satu nomor satu akun). Pedagang = akun yang memiliki baris `tbm_seller_profiles`. Akun yang sama bisa masuk di **app Pembeli** maupun **app Pedagang**; tiap app menerima token dengan scope sendiri (`pembeli` / `pedagang`). Endpoint pembeli hanya menerima scope `pembeli`, endpoint pedagang hanya scope `pedagang` (403 `TIDAK_DIIZINKAN`). Di app Pedagang, akun tanpa profil pedagang langsung diarahkan ke pendaftaran (H08). App Pembeli menyediakan tautan "Jualan di KAKI LIMA" ke Play Store app Pedagang |
-| AT-02 | Nomor HP dinormalisasi ke E.164: `0812…`, `62812…`, `+62812…`, `812…` → `+62812…`. Hanya nomor seluler Indonesia (`+628`, total 10–13 digit setelah `+62`) yang diterima di rilis 1 |
+| AT-02 | Nomor HP dinormalisasi ke E.164: `0812…`, `62812…`, `+62812…`, `812…` → `+62812…`. Hanya nomor seluler Indonesia yang diterima di rilis 1: diawali `+628`, **9–12 digit setelah `+62`** (= 10–13 digit dalam format lokal dengan `0` di depan, mis. `0812-3456-7890` = 12 digit lokal) *(v1.5, D-09: koreksi angka sebelumnya)* |
 | AT-03 | Kode OTP 6 digit, berlaku 5 menit, sekali pakai; kode baru membatalkan kode lama. Disimpan dalam bentuk hash. Batas permintaan & salah di §5.4 |
 | AT-04 | Pengguna baru cukup mengisi **nama** setelah OTP (1 isian). Pedagang jalur A tidak ditanya apa pun karena nama sudah diisi Admin |
 | AT-05 | Admin mendaftarkan nomor yang sudah punya akun pembeli → profil pedagang ditautkan ke akun itu (tidak membuat akun baru). Bila nomor sudah punya profil pedagang → ditolak dengan pesan berisi status profil yang ada dan tautan ke detailnya |
@@ -240,7 +240,8 @@ Bukan migration. Tipe bersifat usulan; kl-db bebas menyesuaikan selama makna kol
 | seller_verification_histories | `tbh_seller_verification_histories` | riwayat |
 | message_logs | `tbh_message_logs` | riwayat |
 | audit_logs | `tbh_audit_logs` | riwayat |
-| Tabel framework: sesi Admin, antrian (jobs, failed_jobs), cache/lock, riwayat migrasi | `tbs_sessions`, `tbs_jobs`, `tbs_failed_jobs`, `tbs_cache`, `tbs_migrations` **bila namanya bisa diatur** | sistem |
+| Tabel framework: sesi Admin, antrian, cache/lock | *(v1.5, D-08, sesuai implementasi)* `tbs_sessions`, `tbs_cache`, `tbs_cache_locks`, `tbs_jobs`, `tbs_failed_jobs` — nama diatur lewat variabel env (lihat `.env.example`; **wajib ada juga di `.env` server**, D03) | sistem |
+| Tabel framework yang namanya **dikunci** (pengecualian prefiks) | `migrations`, `job_batches`, `job_batch_jobs` — nama bawaan Laravel Rust 0.5.0 | sistem |
 
 **Bila framework mengunci nama tabel** (mis. tabel token, antrian, atau migrasi Laravel Rust 0.5.0), kl-db memakai nama bawaan dan mencatat pengecualian itu di header migrasi dan di bagian ini. View (bila dibutuhkan, mis. ringkasan dashboard) berprefiks `v_`. Tabel plan berikutnya mengikuti pola yang sama (mis. `tbr_orders`, `tbh_order_status_histories`, `tbr_selling_sessions`).
 
@@ -320,7 +321,7 @@ Index: `unique(phone)`, `unique(pending_phone) WHERE pending_phone IS NOT NULL`,
 | phone | varchar(16) | |
 | purpose | varchar(20) default `LOGIN` | *(v1.3)* `LOGIN`, `GANTI_NOMOR` (AT-18) |
 | app | varchar(10) | *(v1.3)* `CUSTOMER` / `MERCHANT` — app yang meminta |
-| code_hash | char(64) | HMAC-SHA256 kode + kunci aplikasi (`APP_KEY` di `.env`) |
+| code_hash | char(64) | HMAC-SHA256 dengan kunci aplikasi (`APP_KEY` di `.env`) atas phone + purpose + app + kode *(v1.5, D-14)* |
 | channel | enum `WHATSAPP`, `SMS`, `LOG` | `LOG` hanya dev |
 | expires_at | timestamp | |
 | attempts | tinyint default 0 | salah per kode |
@@ -439,15 +440,18 @@ Index: `unique(group, code)`.
 | Kolom | Tipe | Catatan |
 |---|---|---|
 | id | bigint PK | |
-| code | varchar(13) | kode wilayah resmi (kelurahan/desa), **unique** |
-| level | varchar(12) | `KELURAHAN` (rilis 1 cukup kelurahan/desa; kecamatan & kota sebagai teks induk) |
+| code | varchar(13) | kode wilayah resmi Kemendagri, **unique** |
+| level | varchar(12) | *(v1.5, D-01, sesuai implementasi)* `PROVINSI`, `KABKOTA`, `KECAMATAN`, `KELURAHAN` — **keempat tingkat** disimpan |
+| parent_code | varchar(13) null | kode induk (null untuk provinsi) |
 | name | varchar(80) | mis. "Sukajadi" |
 | district_name, city_name, province_name | varchar(80) | untuk tampilan "Sukajadi, Kec. Sukajadi, Kota Bandung" |
-| lat, lng | numeric(10,7) | titik pusat (centroid) |
+| lat, lng | numeric(10,7) **null** | titik pusat. *(v1.5)* Data impor hanya punya titik pusat kecamatan/kab-kota/provinsi; baris kelurahan **tanpa koordinat** → koordinat yang dipakai = titik pusat induk terdekat yang punya koordinat (kecamatan, lalu kab/kota) |
 | timezone | varchar(32) | dari provinsi (dipakai juga AT-15) |
 | search_text | text | nama + induk, huruf kecil tanpa tanda baca; index trigram (`pg_trgm`) atau `ILIKE` prefiks |
 
-Sumber data: data wilayah administratif resmi yang terbuka (± 83 ribu desa/kelurahan) beserta titik pusat — sumber & lisensi dipastikan pemilik (T-01-g). Tabel ini juga bisa dipakai menggantikan "data batas zona/provinsi" AT-15. Bila `pg_trgm` belum terpasang di server, cukup pencarian prefiks.
+Sumber data *(v1.5, D-04)*: kode wilayah resmi Kemendagri (T-01-g). Nomor Kepmendagri yang dicatat adalah **yang tertera di file data yang benar-benar diimpor** (300.2.2-2138/2025); perbedaan dengan README repo sumber (300.2.2-2430/2025) dicatat di header seeder dan dicek ulang ke publikasi resmi Kemendagri oleh kl-db sebelum rilis — tidak memengaruhi isi kode wilayah yang dipakai. Seeder menyimpan nama & versi sumber. Tabel ini juga bisa dipakai menggantikan "data batas zona/provinsi" AT-15. Bila `pg_trgm` belum terpasang di server, cukup pencarian prefiks.
+
+**Teks bebas daerah (v1.5, D-02, D-23):** pedagang → `tbm_seller_spots.custom_area_name` varchar(80) null + `area_code` null (FK logis ke `tbm_areas.code`), dipakai bila nama tempat tidak ada di daftar resmi. Pembeli → **hanya disimpan di HP** (pembeli bisa tamu, tidak ada akun untuk menyimpan): label teks bebas opsional di samping daerah resmi yang tetap dipilih (pusat peta selalu dari daerah resmi). Server tidak menyimpan daerah pilihan pembeli.
 
 **`tbs_settings`** (`system_parameters`)
 
@@ -513,7 +517,7 @@ Index: `unique(token)`, `index(user_id, app)`.
 | provider_message_id | varchar(100) null | |
 | status | enum `DIKIRIM`, `GAGAL`, `TERKIRIM` | |
 | error | varchar(255) null | **tidak** menyimpan isi kode OTP |
-| created_at | timestamp | |
+| created_at, updated_at | timestamptz | *(v1.5, D-06)* `updated_at` berubah saat status diperbarui callback penyedia |
 
 **`tbh_audit_logs`** (`audit_logs`) — siapa mengubah apa (UR-ADM-03 "oleh Admin", NFR-08)
 
@@ -556,10 +560,11 @@ erDiagram
 | Maks kirim per hari | 10 | nomor | 429 `OTP_BATAS_KIRIM` |
 | Maks kirim per jam | 20 | IP | 429 `TERLALU_BANYAK_PERMINTAAN` |
 | Maks salah per kode | 5 → kode hangus | kode | 422 `OTP_SALAH` lalu 410 `OTP_KEDALUWARSA` |
-| Maks salah per jam | 10 → nomor dikunci 30 menit | nomor | 429 `OTP_TERKUNCI` |
+| Maks salah per jam | 10 → nomor dikunci `otp.kunci_menit` (30 menit) | nomor | 429 `OTP_TERKUNCI` — *(v1.5, D-05)* angka 10 adalah **konfigurasi teknis** `maks_salah_per_jam` (env), bukan parameter W09 |
+| *(v1.5)* E01/E02 per IP | 30 permintaan/menit (batas publik umum) + batas nomor di atas | IP | 429 `TERLALU_BANYAK_PERMINTAAN` |
 | API umum (dengan token) | 60 permintaan/menit | token | 429 `TERLALU_BANYAK_PERMINTAAN` |
 | API publik (tanpa token) | 30 permintaan/menit | IP | 429 `TERLALU_BANYAK_PERMINTAAN` |
-| *(v1.4)* API publik jelajah tamu (pencarian/peta PLAN-03, E19) | 60 permintaan/menit per IP **dan** 30/menit per `X-Install-Id`; 2.000/hari per IP | IP + id instalasi | 429 `TERLALU_BANYAK_PERMINTAAN` (app menampilkan "Coba lagi sebentar") |
+| *(v1.4; v1.5 D-26)* API publik jelajah tamu (E09, E10, E19, pencarian/peta PLAN-03) | 60 permintaan/menit per IP **dan** 30/menit per `X-Install-Id`; 2.000/hari per IP | IP + id instalasi | 429 `TERLALU_BANYAK_PERMINTAAN` (app menampilkan "Coba lagi sebentar") |
 | Login portal Admin | 5 gagal / 15 menit | email + IP | Pesan di form |
 
 *(v1.3, K-03 diputuskan)* Nilai berbasis nomor (6 baris pertama + kunci) adalah parameter sistem grup `otp` (§6.5), dapat diubah Admin di W09; batas IP, API umum, dan login Admin tetap konfigurasi teknis (`.env`). Pembatas laju memakai middleware throttle bawaan framework bila ada; bila tidak, dihitung dari `tbs_otp_codes` / tabel cache (tanpa Redis).
@@ -663,11 +668,11 @@ Nilai awal = tabel 5.1 USER_REQUIREMENTS. Rentang = rekomendasi analis, **diputu
 | `pesanan.tunggu_ambil_menit` | INT menit | 30 | 10 | 120 | 5 | Tidak |
 | `pesanan.maks_menunggu_per_pembeli` | INT kali | 3 | 1 | 10 | 1 | Tidak |
 | `pesanan.tawaran_ambil_menit` *(v1.2; disetujui T12, v1.3)* | INT menit | 15 | 5 | 60 | 5 | Tidak |
-| `po.batas_pesan_default` | DAY_TIME (jam lapak) | H-1 20:00 | H-1 06:00 | H-3 23:30 | 30 menit | Tidak |
+| `po.batas_pesan_default` *(rentang terbalik — KP-1, §12.3 D-16)* | DAY_TIME (jam lapak) | H-1 20:00 | H-1 06:00 | H-3 23:30 | 30 menit | Tidak |
 | `po.maks_hari_kedepan` | INT hari | 7 | 1 | 30 | 1 | Tidak |
 | `po.batas_respons_jam` | INT jam | 12 | 1 | 24 | 1 | Tidak |
 | `po.batas_respons_sebelum_jam` | INT jam | 3 | 1 | 12 | 1 | Tidak |
-| `po.pengingat_pembeli` | DAY_TIME (jam lapak) | H-1 17:00 | H-1 06:00 | H-3 23:00 | 30 menit | Tidak |
+| `po.pengingat_pembeli` *(rentang terbalik — KP-1, §12.3 D-16)* | DAY_TIME (jam lapak) | H-1 17:00 | H-1 06:00 | H-3 23:00 | 30 menit | Tidak |
 | `po.pengingat_pedagang` *(v1.2; disetujui T12, v1.3)* | TIME (jam lapak, hari H) | 06:00 | 04:00 | 10:00 | 30 menit | Tidak |
 | `po.tanya_selesai_jam` | INT jam | 2 | 1 | 12 | 1 | Tidak |
 | `request.batas_respons_jam` | INT jam | 24 | 1 | 72 | 1 | Tidak |
@@ -773,7 +778,8 @@ Layar W09 menampilkan parameter berbentuk jam dengan keterangan "jam setempat ma
 | Sukses | `{"data": …}`; daftar: `{"data": [...], "meta": {"page":1,"per_page":20,"total":53}}` |
 | Error | `{"message": "<pesan Bahasa Indonesia untuk ditampilkan>", "code": "<KODE>", "errors": {"field": ["pesan"]}}` (`errors` hanya untuk 422) |
 | Label status | Respons menyertakan kode dan label STATUS_FLOW §6 (`verification_status` + `verification_label`) agar web & app sama |
-| Versi minimum | Bila `X-App-Version` < versi minimum → 426 `PERLU_PEMBARUAN` |
+| Versi minimum | Bila `X-App-Version` < versi minimum → 426 `PERLU_PEMBARUAN`. *(v1.5, D-21)* E10 dikecualikan (app lama harus bisa membaca `min_version`). Untuk endpoint lain, header **tidak ada atau tidak bisa dibaca** (bukan format `angka.angka.angka`) diperlakukan sebagai di bawah minimum → 426. Portal Admin (sesi cookie) tidak memakai header ini |
+| Konflik `app` *(v1.5, D-22)* | Pada permintaan bertoken, **scope token yang menentukan app**; `X-App-Id` diabaikan. Field `app` di body yang bertentangan dengan scope → 422 (E11). Tanpa token (E01, E02, E10) app diambil dari body/`X-App-Id` |
 
 **Kode error umum**
 
@@ -817,7 +823,7 @@ Layar W09 menampilkan parameter berbentuk jam dengan keterangan "jam setempat ma
 | E09 | GET | `/api/v1/categories` | Publik |
 | E10 | GET | `/api/v1/app-config` | Publik |
 | E11 | POST | `/api/v1/devices` | Login |
-| E12 | DELETE | `/api/v1/devices` | Login |
+| E12 | POST | `/api/v1/devices/remove` *(v1.5, D-24: menggantikan `DELETE /devices` dengan body)* | Login |
 | E13 | GET | `/api/v1/notifications` | Login |
 | E14 | POST | `/api/v1/notifications/{id}/read` | Login |
 | E15 | POST | `/api/v1/notifications/read-all` | Login |
@@ -1064,7 +1070,7 @@ Respons 200 `{ "data": { "registered": true } }`. Upsert berdasar `token`; bila 
 
 ### E12 Hapus token FCM
 
-Request `{ "fcm_token": "dXk…" }` → 204 (idempoten, 204 juga bila tidak ada).
+`POST /api/v1/devices/remove` *(v1.5, D-24)* — request `{ "fcm_token": "dXk…" }` → 204 (idempoten, 204 juga bila tidak ada). Alasan ganti dari `DELETE` + body: body pada DELETE tidak punya arti baku dan bisa dibuang proxy/klien.
 
 ### E13 Daftar notifikasi
 
@@ -1095,13 +1101,13 @@ E14 → 204; 404 `TIDAK_DITEMUKAN` bila bukan milik pengguna. E15 → 204.
 
 ### E19 Cari wilayah *(v1.4)*
 
-`GET /api/v1/areas?q=sukajadi&limit=10` — minimal 3 huruf; tanpa token; rate limit jelajah tamu.
+`GET /api/v1/areas?q=sukajadi&limit=10` — minimal 3 huruf; `limit` default 10, **maks. 20**; tanpa token; rate limit jelajah tamu. *(v1.5, D-23)* Mencari tingkat **KELURAHAN dan KECAMATAN** (field `level` di respons; kelurahan diurutkan lebih dulu); `lat`/`lng` = titik pusat sendiri atau induk terdekat (D-01). Setiap item membawa `code`. Teks bebas pembeli tidak dikirim ke server (D-02).
 
 Respons 200
 ```json
 {
   "data": [
-    { "id": 30211, "name": "Sukajadi", "label": "Sukajadi, Kec. Sukajadi, Kota Bandung", "lat": -6.8899, "lng": 107.5938, "timezone": "Asia/Jakarta" }
+    { "id": 30211, "code": "32.73.10.1001", "level": "KELURAHAN", "name": "Sukajadi", "label": "Sukajadi, Kec. Sukajadi, Kota Bandung", "lat": -6.8899, "lng": 107.5938, "timezone": "Asia/Jakarta" }
   ]
 }
 ```
@@ -1223,7 +1229,7 @@ Mengikuti PR-01..05: satu pertanyaan per layar untuk pedagang, tombol besar, iko
 | H06·L *(v1.4, M-06)* | Izin lokasi (app Pembeli) | P | Penjelasan 1 kalimat ("Untuk menampilkan pedagang di sekitar Anda") + gambar, tombol "Izinkan lokasi", tautan "Pilih daerah sendiri" | Diminta saat pertama membuka Beranda (lokasi saat dipakai saja, bukan latar). Ditolak → H15 |
 | H15 *(v1.4, M-08)* | Pilih daerah | P | **1 isian**: ketik nama kelurahan/daerah (≥ 3 huruf) → daftar hasil E19 → ketuk satu | Pilihan disimpan lokal; bisa diganti dari H06; tombol "Pakai lokasi saya" bila izin kemudian diberikan |
 | H07 | Beranda pedagang (kerangka) | D | Nama lapak, badge status verifikasi, tempat tombol besar Mulai Jualan (PLAN-02; aktif hanya TERVERIFIKASI). *(v1.4)* Kartu sambutan **"Lapak Anda sudah siap"** sekali untuk jalur A (AT-22, E20); pengingat tetap bila izin notifikasi mati (AT-21). Menu bawah PLAN-01: **Beranda, Notifikasi, Akun** (tab Pesanan & Dagangan disembunyikan, M-03) | Untuk NONAKTIF: alasan + tombol WhatsApp Admin |
-| H08 | Daftar jadi pedagang — langkah 1..5 | D | Satu layar per isian: (1) nama usaha, (2) jenis dagangan = grid ikon kategori, (3) Keliling / Mangkal / Keduanya = 3 kartu besar bergambar, (4) foto lapak, (5) foto KTP (bingkai panduan saat kamera) — *(v1.4, M-04)* keduanya bisa **"Ambil foto" atau "Pilih dari galeri"** + centang persetujuan. Ringkasan → "Kirim" | *(v1.3)* Muncul otomatis setelah login di app Pedagang bila belum punya profil. Di app Pembeli, menu Akun "Jualan di KAKI LIMA" membuka Play Store app Pedagang (`other_app_store_url`). Draf disimpan lokal bila keluar di tengah |
+| H08 | Daftar jadi pedagang — langkah 1..5 | D | Satu layar per isian: (1) nama usaha, (2) jenis dagangan = grid ikon kategori, (3) Keliling / Mangkal / Keliling & Mangkal = 3 kartu besar bergambar (label baku D-20), (4) foto lapak, (5) foto KTP (bingkai panduan saat kamera) — *(v1.4, M-04)* keduanya bisa **"Ambil foto" atau "Pilih dari galeri"** + centang persetujuan. Ringkasan → "Kirim" | *(v1.3)* Muncul otomatis setelah login di app Pedagang bila belum punya profil. Di app Pembeli, menu Akun "Jualan di KAKI LIMA" membuka Play Store app Pedagang (`other_app_store_url`). Draf disimpan lokal bila keluar di tengah |
 | H09 | Status pendaftaran | D | Menunggu: ilustrasi + "Admin sedang memeriksa" + tombol WhatsApp Admin + "Ubah data". Ditolak: alasan + catatan + tombol "Perbaiki" (membuka H08 dengan data terisi, langsung ke langkah yang bermasalah bila alasannya foto) | |
 | H10 | Notifikasi | P+D | Daftar, belum dibaca tebal, ketuk → tujuan; "Tandai semua dibaca" | Tiap app hanya menampilkan notifikasinya sendiri (E13) |
 | H11 | Akun saya | P+D | Nama (ubah), nomor HP (hanya tampil; teks "Ganti nomor? Hubungi Admin" + tombol WhatsApp Admin, AT-18), tautan ke app satunya ("Jualan di KAKI LIMA" di app Pembeli / "Belanja di KAKI LIMA" di app Pedagang; buka app bila terpasang, selain itu Play Store), Bantuan (WhatsApp Admin), versi, Keluar, "Keluar dari semua HP" (E17) | *(v1.3)* tidak ada "Pindah mode" |
@@ -1325,7 +1331,7 @@ Isi §6.4 (idempoten berdasar `group` + `code`), termasuk grup `PESANAN_TOLAK` d
 | RK-14 | *(v1.2; v1.3 stack baru)* Kesalahan konversi waktu (server/DB memakai zona default, app memakai jam HP) | Tinggi | Kolom `timestamptz`, sesi PostgreSQL `TimeZone=UTC`, proses Rust `APP_TIMEZONE=UTC`; satu modul konversi zona di backend (basis data IANA); API selalu dengan offset; uji lintas zona di setiap plan (terutama PLAN-05 Open PO) |
 | RK-15 | *(v1.2)* wa.me manual bergantung pada Admin; pedagang bisa tidak menerima tautan bila Admin lupa menekan kirim | Rendah | Tombol utama di halaman sukses W04, bisa diulang dari W05; pedagang yang didatangi langsung bisa dibantu memasang di tempat |
 | RK-12 | Izin lokasi latar (geofence Mangkal, PLAN-02) memerlukan deklarasi Play Console + video + penjelasan menonjol; peninjauan bisa ditolak/tertunda | Tinggi — menunda rilis | Siapkan deklarasi sejak PLAN-02; BR-LOK-10 memastikan aplikasi tetap berfungsi tanpa izin latar. *(v1.3)* Izin latar hanya di app Pedagang, sehingga peninjauan app Pembeli tidak ikut tertahan |
-| RK-16 | *(v1.3)* Framework Laravel Rust masih beta 0.x: API bisa berubah, dokumentasi terbatas, bug belum ketahuan, sumber informasi pihak ketiga bisa keliru | Tinggi — bisa memperlambat semua plan | Kunci versi **0.5.0** (`Cargo.lock` di-commit); baca dokumentasi resmi (repo `laravel/rust-framework`, cabang `0.x`, folder `docs`) sebelum menulis kode; logika bisnis di modul service yang **tidak bergantung framework** sehingga bisa dipindah; **cadangan: Axum murni** dengan struktur lapisan yang sama; naik ke 1.0 hanya lewat panduan upgrade resmi dan uji regresi penuh (U01–U90); ukuran PLAN-01 dinaikkan ke L |
+| RK-16 | *(v1.3)* Framework Laravel Rust masih beta 0.x: API bisa berubah, dokumentasi terbatas, bug belum ketahuan, sumber informasi pihak ketiga bisa keliru | Tinggi — bisa memperlambat semua plan | Kunci versi **0.5.0** (`Cargo.lock` di-commit); baca dokumentasi resmi dari **tag versi yang dipakai** (tag `v0.5.0`, repo `laravel/rust-framework`, folder `docs`; bukan cabang `0.x`) sebelum menulis kode; logika bisnis di modul service yang **tidak bergantung framework** sehingga bisa dipindah; **cadangan: Axum murni** dengan struktur lapisan yang sama; naik ke 1.0 hanya lewat panduan upgrade resmi dan uji regresi penuh (U01–U90); ukuran PLAN-01 dinaikkan ke L |
 | RK-17 | *(v1.3)* WebSocket Reverb bawaan: operasi produksi terdokumentasi untuk Laravel Cloud; self-host di server sendiri belum terbukti (proxy Nginx `Upgrade`, batas koneksi, RAM) | Sedang — fitur live (lokasi pedagang, status pesanan) PLAN-02/03/04 | Uji coba self-host di server dev sebelum PLAN-02 dikerjakan (U89); cadangan **polling 10–15 detik** dengan endpoint REST yang sama; app tidak bergantung WebSocket untuk kebenaran data (WebSocket hanya mempercepat tampilan) |
 | RK-18 | *(v1.3)* OpenAPI ditulis tangan → bisa berbeda dari implementasi; klien Dart/TS hasil generate menjadi salah | Sedang | Spec-first: ubah spec dulu, baru kode; kl-qa menjalankan uji kontrak API terhadap spec di setiap plan (U81–U83); klien di-generate ulang dari spec, tidak diedit manual; versi spec ditandai di `info.version` |
 | RK-19 | *(v1.3)* Nama perintah `laravel` bentrok dengan Laravel Installer PHP (Herd) di laptop pengembang → perintah migrasi salah jalan | Rendah | Cek `laravel --version` harus menampilkan "Laravel CLI" sebelum migrate/seed; atur urutan PATH; dicatat di panduan agent |
@@ -1383,11 +1389,53 @@ Sumber: review mockup `20-plan01-app-pedagang.html`, `21-plan01-app-pembeli.html
 | M-17 | Flutter **3.50.4 / Dart 3.14.4**, `compileSdk 36`, flavor `dev`/`prod` (`.dev`), font dibundel, klien `dart-dio` dari openapi-generator; label "KAKI LIMA Pedagang" | Versi stabil terbaru; dev & prod bisa terpasang bersamaan di satu HP; tampilan sama tanpa internet | §0, D09, D14, D29, U108 |
 | M-18 | Server lama hanya untuk **uji coba internal** (data dummy, rahasia uji); production/pilot hanya di server bersih | Server belum dibangun ulang setelah insiden | §0.1, D00, RK-21, T-01-f |
 
+### 12.3 Keputusan teknis atas temuan implementasi (v1.5, 2026-12-28)
+
+Sumber: temuan kl-db (skema), kl-api (OpenAPI 0.2.0 `web/kakilima/openapi/openapi.yaml`, `web/kakilima/src/domain/`). Kolom **Kontrak?** = Ya bila kl-api harus mengubah spec. "Sesuai implementasi" = dokumen mengikuti yang sudah dibuat.
+
+| # | Temuan | Keputusan | Kontrak? |
+|---|---|---|---|
+| D-01 | `tbm_areas` 4 tingkat + `parent_code`; kelurahan tanpa koordinat | Sesuai implementasi. Koordinat kelurahan = titik pusat induk terdekat yang punya koordinat (§5.2) | Tidak |
+| D-02 | Letak teks bebas daerah | Pedagang: `tbm_seller_spots.custom_area_name` + `area_code` opsional (sesuai implementasi). Pembeli: **hanya di HP**, sebagai label di samping daerah resmi yang tetap dipilih; server tidak menyimpannya | Tidak |
+| D-03 | `unique(phone)` parsial `WHERE deleted_at IS NULL` (juga `user_id` profil, nama/slug kategori) | Sesuai implementasi. Akibat: nomor milik akun yang dihapus permanen-lunak bisa mendaftar lagi sebagai akun baru. Rilis 1 tidak punya hapus akun mandiri, jadi hanya terjadi lewat tindakan teknis; `pending_phone` (AT-18) wajib dicek terhadap akun aktif saja | Tidak |
+| D-04 | Nomor Kepmendagri berbeda (data vs README) | Catat nomor yang tertera di file data yang diimpor (300.2.2-2138/2025) + catatan perbedaan; kl-db cek ke publikasi resmi sebelum rilis. Bukan penghambat | Tidak |
+| D-05 / D-10 | "10 salah per jam → kunci" tanpa kode parameter | **Konfigurasi teknis** `maks_salah_per_jam` (env, default 10), bukan parameter W09: pengaman brute force tidak boleh bisa dilonggarkan dari layar. Lama kunci tetap memakai parameter `otp.kunci_menit`. Jumlah parameter tetap **39**. K-03 diperjelas: "batas per nomor yang bisa diubah Admin = 6 parameter `otp.*`" | Tidak |
+| D-06 | Detail parameter | `otp.*` step = 1. `DAY_TIME`/`TIME`: `unit` null, `step` dalam **menit** (30). `description` boleh null. `tbh_message_logs` mendapat `updated_at` (status diperbarui callback penyedia) | Tidak |
+| D-07 | AT-26: framework sudah mengeluarkan sesi lain saat hash sandi berubah | Pakai perilaku bawaan; `password_changed_at` tetap disimpan untuk audit & cadangan bila perilaku bawaan berubah di versi framework berikutnya | Tidak |
+| D-08 | Tabel framework diberi prefiks lewat env; pengecualian `migrations`, `job_batches`, `job_batch_jobs` | Sesuai implementasi; §5.0 dan D03 diperbarui | Tidak |
+| D-09 | AT-02 angka digit | Koreksi: **9–12 digit setelah `+62`** (10–13 digit lokal dengan `0`), sesuai implementasi | Tidak |
+| D-11 | Batas harian OTP: hari kalender atau bergulir? | **Bergulir 24 jam** (sesuai implementasi; tidak bergantung zona) | Tidak |
+| D-12 | Pengiriman gagal ikut dihitung batas jam/hari? | **Tidak**, hanya pengiriman yang diterima penyedia (sesuai implementasi; konsisten dengan U71c). Pengaman biaya: batas per IP + jeda kirim ulang tetap berlaku untuk setiap percobaan | Tidak |
+| D-13 | Kode diminta di satu app, dimasukkan di app lain | Diperlakukan sebagai **kode salah** (menambah hitungan salah), sesuai implementasi | Tidak |
+| D-14 | HMAC kode juga mengikat nomor + tujuan | Disetujui (lebih aman); §5.2 `code_hash` = HMAC(kunci app, phone + purpose + app + kode) | Tidak |
+| D-15 | Teks `OTP_BATAS_KIRIM` dan percobaan terakhir | Baku: `OTP_BATAS_KIRIM` → "Terlalu sering minta kode. Coba lagi pukul {HH.mm} {WIB/WITA/WIT}." (jam = saat kuota bergulir terbuka lagi, zona dari `X-Timezone`) + `retry_after` detik. Percobaan terakhir (`OTP_SALAH`, sisa 1) → "Kode salah. Tinggal 1 kali percobaan lagi." | Ya (teks contoh) |
+| D-16 | Cara cek rentang `DAY_TIME` | Ubah nilai menjadi satu angka **"menit sebelum pukul 00.00 hari H"** = `hari_sebelum × 1440 − menit_jam`, lalu bandingkan min–maks pada angka itu (bukan hari & jam terpisah; cek terpisah bisa meloloskan/menolak nilai yang salah). Temuan: rentang di §6.5 untuk `po.batas_pesan_default` dan `po.pengingat_pembeli` **terbalik** (nilai awal H-1 20.00 berada di luar "H-1 06.00 – H-3 23.30") → **PERLU KEPUTUSAN PEMILIK** (KP-1). Usulan: batas pesan **H-1 23.30 s.d. H-3 06.00**, pengingat pembeli **H-1 23.00 s.d. H-3 06.00** (X3 tetap) | Tidak (hanya nilai seed) |
+| D-17 | Step dihitung dari nilai minimum | Disetujui: nilai sah = min + k × step (≤ maks) | Tidak |
+| D-18 | `kontak.wa_admin` hanya nomor seluler Indonesia | Disetujui untuk rilis 1 (sama dengan AT-02; wa.me & tombol WhatsApp di app mengandaikan nomor seluler). Bila nanti memakai WhatsApp Business nomor kantor, aturan dilonggarkan lewat perubahan validasi | Tidak |
+| D-19 | `kontak.wa_admin` dikirim sebagai `app.support_whatsapp` di E10, bukan di `params` | Sesuai implementasi & contoh E10; `params` tidak memuat `kontak.*` | Tidak |
+| D-20 | Label `KEDUANYA` | **"Keliling & Mangkal"** di semua tempat (portal, app, API `seller_type_label`); H08 & mockup disesuaikan kl-uiux-expert | Tidak |
+| D-21 | `X-App-Version` tidak ada / rusak | 426 untuk semua endpoint kecuali E10 (§7.1) | Ya (catat di spec) |
+| D-22 | Konflik `X-App-Id` vs body `app` vs scope token | Scope token menentukan (sesuai implementasi); detail §7.1 | Ya (catat di spec) |
+| D-23 | E19 teks bebas & tingkat | E19 mencari **KELURAHAN + KECAMATAN** (spec 0.2.0 hanya KELURAHAN → diubah), `level` & `code` di respons, `limit` maks. 20; teks bebas pembeli hanya di HP (D-02) | **Ya** |
+| D-24 | Tambahan kontrak di luar §7 | **Dikonfirmasi:** E19 `code` + `limit` maks 20; E06 `seller_id`, `registration_channel`, `timezone`, `timezone_label`; E16 filter `applies_to`; E09 `ETag` / 304; `retry_after` di ErrorResponse (untuk 429); E08 `consent` wajib bila `ktp_photo` dikirim ulang; E14 404 untuk notifikasi milik app lain; E13 tetap 20 per halaman. **Diubah:** E12 `DELETE /devices` + body → **`POST /api/v1/devices/remove`** | **Ya** (E12) |
+| D-25 | Batas IP E02 | Batas publik umum 30/menit per IP (sesuai implementasi), dicatat di §5.4 | Tidak |
+| D-26 | Batas E09/E10/E19 | Ketiganya memakai **batas jelajah tamu** (IP 60/menit + `X-Install-Id` 30/menit), bukan 30/menit per IP, karena E10 dipanggil setiap app dibuka dan banyak pengguna seluler berbagi satu IP operator (CGNAT). Nilai IP dapat dinaikkan lewat config bila 429 sering muncul di uji coba | Tidak (perilaku) |
+| D-27 | Masa token: K-12 vs config | Config `TokenPolicy` (default 180 hari / perpanjang bila sisa < 30 hari) sesuai implementasi; nilai default = keputusan K-12, mengubahnya butuh keputusan pemilik | Tidak |
+| D-28 | Bentuk `params` E10 (kunci bertitik → nama Dart jelek) | `params` = **map `string → nilai`** dengan kunci kode bertitik (`additionalProperties`, nilai number / string / object untuk DAY_TIME), **tanpa** properti per kunci di spec. `kakilima_core` menyediakan konstanta kode & pembaca bertipe (mis. `config.intParam(ParamCode.lokasiIntervalKirimDetik)`). Tidak ada objek bertipe tambahan agar satu sumber nilai saja; parameter baru tidak memerlukan perubahan spec | **Ya** |
+
+**Ringkasan perubahan kontrak untuk kl-api (spec 0.2.0 → 0.3.0):** E12 path/method (D-24), E19 tingkat KECAMATAN + `level` (D-23), skema `params` E10 sebagai map (D-28), aturan header versi & app (D-21, D-22), teks contoh pesan OTP (D-15). Tambahan D-24 lain dikonfirmasi apa adanya.
+
+**Perlu keputusan pemilik (v1.5):**
+
+| # | Pertanyaan | Rekomendasi analis |
+|---|---|---|
+| KP-1 | Rentang `po.batas_pesan_default` dan `po.pengingat_pembeli` di §6.5 tertulis terbalik (nilai awal berada di luar rentang). Setujui koreksi? | Batas pesan: H-1 23.30 (paling dekat hari H) s.d. H-3 06.00 (paling jauh); pengingat pembeli: H-1 23.00 s.d. H-3 06.00; nilai awal tetap H-1 20.00 dan H-1 17.00. Tidak memengaruhi PLAN-01 selain seed; wajib sebelum PLAN-05 |
+
 ### 12.1 Masih terbuka (v1.3)
 
 | # | Pertanyaan | Asumsi sementara analis |
 |---|---|---|
-| T-01-a | Nama tabel yang dikunci framework Laravel Rust 0.5.0 (token, antrian, migrasi, sesi) — bisa diberi prefiks atau tidak? | kl-db memeriksa dokumentasi resmi; bila terkunci, pakai nama bawaan dan dicatat di §5.0 |
+| T-01-a | **Selesai (v1.5, D-08):** dikunci = `migrations`, `job_batches`, `job_batch_jobs`; lainnya berprefiks lewat env. Pertanyaan asal: Nama tabel yang dikunci framework Laravel Rust 0.5.0 (token, antrian, migrasi, sesi) — bisa diberi prefiks atau tidak? | kl-db memeriksa dokumentasi resmi; bila terkunci, pakai nama bawaan dan dicatat di §5.0 |
 | T-01-b | Reverb bisa di-self-host di server dev? (RK-17) | Belum dipakai di PLAN-01; diuji (U89) setelah deploy dibuka, sebelum PLAN-02 memakai fitur live; bila belum bisa diuji, PLAN-02 mulai dengan polling |
 | T-01-c | Wilayah pilot (RM-4) | Default zona `Asia/Jakarta` tetap; tidak memengaruhi PLAN-01 |
 | T-01-d | Port PostgreSQL server dev terbuka ke publik (S5) | **Selesai** — ditutup pemilik 21 Des 2026 |
@@ -1613,7 +1661,7 @@ Sumber: review mockup `20-plan01-app-pedagang.html`, `21-plan01-app-pembeli.html
 |---|---|
 | D01 | Migration Laravel Rust (perintah migrate CLI `laravel`, cek `laravel --version` = "Laravel CLI"): `tbm_users`, `tbm_admins`, `tbs_otp_codes`, `tbs_personal_access_tokens`, `tbm_categories`, `tbm_seller_profiles`, `tbm_seller_spots`, `tbh_seller_verification_histories`, `tbm_reason_options`, `tbs_settings`, `tbh_setting_histories`, `tbs_device_tokens`, `tbr_notifications`, `tbh_message_logs`, `tbh_audit_logs` + tabel framework (sesi, antrian, migrasi; prefiks bila bisa, §5.0) |
 | D02 | Seeder produksi (idempoten): kategori, alasan, 39 parameter, admin awal. **Data uji hanya dev/staging** |
-| D03 | `.env` / `.env.example` (contoh **tanpa nilai rahasia**): `APP_ENV`, `APP_KEY`, `APP_URL`, `APP_TIMEZONE=UTC`, DSN PostgreSQL (host lokal, port, database `kakilima`, user `kakilima_app`, sandi — **hanya di `.env` server**; di laptop menunjuk ke container Docker lokal), `APP_DEFAULT_SELLER_TIMEZONE=Asia/Jakarta`, data batas zona/provinsi (K-11), masa token 180 hari (K-12), `OTP_DRIVER` (`log`/`whatsapp`/`sms`), kredensial penyedia OTP & SMS (`OTP_WA_*`, `OTP_SMS_*`), `OTP_TEST_NUMBERS` (kosong di produksi), `FCM_PROJECT_ID` + path file service account (di luar repo), `APP_PLAY_STORE_URL_CUSTOMER`, `APP_PLAY_STORE_URL_MERCHANT`, `APP_MIN_VERSION_CUSTOMER/MERCHANT`, `SMS_APP_HASH_CUSTOMER/MERCHANT`, `ADMIN_SEED_NAME/EMAIL/PASSWORD`, `KONTAK_WA_ADMIN` (nilai awal seed), `QUEUE_CONNECTION=database`, konfigurasi Reverb (app id/key/secret), disk file publik & privat, `RATE_LIMIT_*` |
+| D03 | *(v1.5, D-08, D-27, D-05)* Variabel yang **wajib ikut ke `.env` server**: nama tabel framework (sesi, cache, cache lock, jobs, failed jobs → `tbs_*`; nama variabel persis mengikuti `.env.example` yang dibuat kl-db), kebijakan token (masa berlaku default 180 hari, ambang perpanjang 30 hari — mengubahnya = keputusan pemilik, K-12), `maks_salah_per_jam` OTP (default 10). Selain itu: `.env` / `.env.example` (contoh **tanpa nilai rahasia**): `APP_ENV`, `APP_KEY`, `APP_URL`, `APP_TIMEZONE=UTC`, DSN PostgreSQL (host lokal, port, database `kakilima`, user `kakilima_app`, sandi — **hanya di `.env` server**; di laptop menunjuk ke container Docker lokal), `APP_DEFAULT_SELLER_TIMEZONE=Asia/Jakarta`, data batas zona/provinsi (K-11), masa token 180 hari (K-12), `OTP_DRIVER` (`log`/`whatsapp`/`sms`), kredensial penyedia OTP & SMS (`OTP_WA_*`, `OTP_SMS_*`), `OTP_TEST_NUMBERS` (kosong di produksi), `FCM_PROJECT_ID` + path file service account (di luar repo), `APP_PLAY_STORE_URL_CUSTOMER`, `APP_PLAY_STORE_URL_MERCHANT`, `APP_MIN_VERSION_CUSTOMER/MERCHANT`, `SMS_APP_HASH_CUSTOMER/MERCHANT`, `ADMIN_SEED_NAME/EMAIL/PASSWORD`, `KONTAK_WA_ADMIN` (nilai awal seed), `QUEUE_CONNECTION=database`, konfigurasi Reverb (app id/key/secret), disk file publik & privat, `RATE_LIMIT_*` |
 | D04 | Database (S3, diperbarui pasca-insiden): database `kakilima` + role **`kakilima_app`** (konvensi `<app>_app`; **bukan** `kakilima`): `NOSUPERUSER NOCREATEDB NOCREATEROLE`, bukan anggota `pg_execute_server_program` / `pg_read_server_files` / `pg_write_server_files`; hanya pemilik schema aplikasinya; `REVOKE CONNECT ON DATABASE kakilima FROM PUBLIC`, lalu `GRANT CONNECT` hanya ke `kakilima_app`. Password acak ≥ 24 karakter dibuat saat deploy, disimpan **hanya** di `.env` server & catatan pribadi pemilik. `pg_hba`: `kakilima_app` → database `kakilima` hanya dari koneksi lokal dan jaringan VPN, metode `scram-sha-256`. Aplikasi tidak pernah memakai superuser. **Tanpa PostGIS** (S2). Dijalankan sekali pada deploy pertama oleh pemilik / dengan konfirmasi |
 | D05 | Struktur `/var/www/kakilima/`: biner hasil build, `public/` (aset Vite portal + file publik), `resources/views/` (kerangka HTML Inertia), `storage/` (privat KTP terpisah dari publik, tidak bisa diakses lewat URL langsung), `.env` (izin baca hanya user layanan) |
 | D06 | systemd: `kakilima-web.service` (HTTP + API + WebSocket, dengarkan `127.0.0.1:8000`) dan `kakilima-worker.service` (antrian database: OTP, push FCM, kompres foto), `Restart=on-failure`, batas memori; cron tiap menit `schedule:run` (bersih-bersih `tbs_otp_codes` > 30 hari, token FCM basi > 60 hari, token kedaluwarsa, `pending_phone` lewat, retensi KTP K-08) |
