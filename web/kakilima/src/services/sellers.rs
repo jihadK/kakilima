@@ -343,7 +343,7 @@ pub async fn register_by_admin(
         PhoneOwner::New => None,
     };
 
-    let profile = db::transaction(async |_| {
+    let created = db::transaction(async |_| {
         let user_id = match existing_user {
             Some(user_id) => {
                 update!(User::query().filter(User::id.eq(user_id)).filter(User::name.is_null()) {
@@ -422,9 +422,17 @@ pub async fn register_by_admin(
 
         Ok(profile)
     })
-    .await?;
+    .await;
 
-    Ok(Ok(profile))
+    match created {
+        Ok(profile) => Ok(Ok(profile)),
+        // Another Admin registered the same number between the check above and this insert.
+        Err(error) if db::is_unique_violation(&error) => match phone_owner(&input.phone).await? {
+            owner @ PhoneOwner::Seller { .. } => Ok(Err(owner)),
+            _ => Err(error),
+        },
+        Err(error) => Err(error),
+    }
 }
 
 /// §8.1 message the Admin sends from their own WhatsApp (no OTP, no password, ≤ 1000 chars).

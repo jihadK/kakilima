@@ -1,7 +1,10 @@
 mod support;
 
-use app::models::{Category, SellerProfile, User};
+use app::domain::phone::Phone;
+use app::models::{Category, SellerProfile, SellerTimezone, SellerType, TimezoneSource, User};
+use app::services::sellers::{self, NewSeller, PhoneOwner};
 use laravel::http::client::Attachment;
+use laravel::numeric::Decimal;
 use laravel::storage;
 use laravel::testing::prelude::*;
 
@@ -265,5 +268,46 @@ async fn opening_the_whatsapp_link_is_audited(app: Application) -> laravel::Resu
         json!({ "action": "seller.whatsapp_link_opened", "subject_id": seller.id }),
     )
     .await;
+    Ok(())
+}
+
+fn new_seller(phone: &str, category_id: u64) -> NewSeller {
+    NewSeller {
+        phone: Phone::parse(phone).expect("valid phone"),
+        owner_name: "Darto".to_owned(),
+        business_name: "Bakso Pak Darto".to_owned(),
+        category_id,
+        seller_type: SellerType::Keliling,
+        stall_photo_path: "sellers/stall/uji.jpg".to_owned(),
+        ktp_photo_path: None,
+        spot: None,
+        delivery_enabled: false,
+        delivery_fee: Decimal::from(0),
+        delivery_radius_km: None,
+        timezone: SellerTimezone::Wib,
+        timezone_source: TimezoneSource::Otomatis,
+        show_contact: true,
+    }
+}
+
+#[laravel::test]
+async fn two_admins_registering_one_number_at_once_get_a_clear_refusal(app: Application) -> laravel::Result<()> {
+    let first = support::regular_admin().await?;
+    let second = support::regular_admin().await?;
+    let category = Category::factory().create().await?;
+
+    let (a, b) = tokio::join!(
+        sellers::register_by_admin(new_seller("081299990000", category.id), first.id, None),
+        sellers::register_by_admin(new_seller("081299990000", category.id), second.id, None),
+    );
+    let results = [a?, b?];
+
+    assert_eq!(results.iter().filter(|result| result.is_ok()).count(), 1);
+    assert!(
+        results
+            .iter()
+            .any(|result| matches!(result, Err(PhoneOwner::Seller { .. })))
+    );
+    app.assert_database_count("tbm_seller_profiles", 1).await;
     Ok(())
 }

@@ -34,6 +34,17 @@ pub fn group_label(group: &str) -> &str {
     }
 }
 
+/// Compares two stored values by their parsed meaning, so a saved `2.0` equals a seeded `2`.
+pub fn same_value(code: &str, left: &Json, right: &Json) -> bool {
+    match params::spec(code) {
+        Some(spec) => match (spec.parse(left), spec.parse(right)) {
+            (Ok(left), Ok(right)) => left == right,
+            _ => left == right,
+        },
+        None => left == right,
+    }
+}
+
 /// `•••• 1111` for the contact number; other values as stored.
 pub fn shown_value(code: &str, value: &Json) -> Json {
     if code != CONTACT_CODE {
@@ -85,7 +96,7 @@ pub async fn index(Authenticated(admin): Authenticated<Admin>) -> laravel::Resul
             "unit": setting.unit,
             "range_message": spec.map(params::ParamSpec::range_message),
             "is_contact": setting.code == CONTACT_CODE,
-            "changed": setting.value != setting.default_value,
+            "changed": !same_value(&setting.code, &setting.value, &setting.default_value),
             "last_change": last.map(|change| json!({ "admin_name": change.admin_name, "at": change.created_at })),
         });
         let group = setting.setting_group.as_str();
@@ -123,6 +134,13 @@ pub struct SettingChange {
     reason: String,
     #[serde(default)]
     acknowledged: bool,
+}
+
+/// `invalid!` takes a literal field name; the value field here depends on the parameter type.
+fn field_error(field: &str, message: &str) -> laravel::Error {
+    let mut errors = InvalidInput::new();
+    errors.add(field, message);
+    errors.into()
 }
 
 fn number(text: &str) -> Option<f64> {
@@ -180,7 +198,7 @@ pub async fn update(
     };
     let value = match value_json(spec.value_type, &form) {
         Ok(value) => value,
-        Err(message) => invalid!(field => message),
+        Err(message) => return Err(field_error(field, message)),
     };
     let value = match setting_service::check(&settings, &setting.code, &value) {
         Ok(value) => value,
@@ -192,8 +210,8 @@ pub async fn update(
             return Err(errors.into());
         }
     };
-    if value == setting.value {
-        invalid!(field => "Nilai baru sama dengan nilai sekarang.");
+    if same_value(&setting.code, &value, &setting.value) {
+        return Err(field_error(field, "Nilai baru sama dengan nilai sekarang."));
     }
 
     let setting: &Setting = setting;

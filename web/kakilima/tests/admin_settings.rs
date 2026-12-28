@@ -178,3 +178,37 @@ async fn kp1_order_deadline_can_still_be_changed(app: Application) -> laravel::R
         .assert_invalid_messages(&[("time", "Pilih H-1 sampai H-3")]);
     Ok(())
 }
+
+#[laravel::test]
+async fn an_equal_decimal_is_not_shown_as_changed_nor_saved_again(app: Application) -> laravel::Result<()> {
+    support::masters().await?;
+    let admin = support::super_admin().await?;
+    db::query!(
+        "UPDATE tbs_settings SET value = '2.0', default_value = '2' WHERE code = 'pesanan.radius_antar_default_km'"
+    )
+    .update()
+    .await?;
+
+    app.get("/admin/settings")
+        .acting_as(&admin)
+        .await
+        .assert_inertia()
+        .satisfies("groups", |groups: serde_json::Value| {
+            groups
+                .as_array()
+                .into_iter()
+                .flatten()
+                .flat_map(|group| group["items"].as_array().cloned().unwrap_or_default())
+                .find(|item| item["code"] == "pesanan.radius_antar_default_km")
+                .is_some_and(|item| item["changed"] == false)
+        });
+
+    app.put(&setting_url("pesanan.radius_antar_default_km").await?)
+        .acting_as(&admin)
+        .from("/admin/settings")
+        .form([("value", "2"), ("reason", "Uji sama"), ("acknowledged", "on")])
+        .await
+        .assert_invalid_messages(&[("value", "sama dengan nilai sekarang")]);
+    app.assert_database_count("tbh_setting_histories", 0).await;
+    Ok(())
+}
