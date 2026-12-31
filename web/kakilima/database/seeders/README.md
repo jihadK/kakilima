@@ -8,9 +8,17 @@ produksi, kecuali `demo_cari*` (data uji dev/staging, lihat bawah). Data uji tid
 | `laravel db:seed` | `database` = `categories` → `reason_options` → `settings` → `admins` | PLAN-01 §10.1–§10.4, §6.5, §6.5.1 |
 | `laravel db:seed areas` | Kode wilayah Kemendagri ke `tbm_areas` (± 91.600 baris, ± 10 detik) | Lihat di bawah |
 | `laravel db:seed demo_cari` | **Data uji dev/staging** PLAN-03: 11 lapak skenario (Bandung, Jakarta, Makassar WITA, Jayapura WIT; terverifikasi, 2 tempat, tanpa tempat, NONAKTIF, menunggu, akun nonaktif, kontak disembunyikan, antar 1 km) | PLAN-03 §10 |
-| `laravel db:seed demo_cari_volume` | **Data uji dev/staging** PLAN-03: 10.000 lapak terverifikasi + 13.000 tempat di ± 13 × 16 km Bandung (± 3 detik) | PLAN-03 DB3-3, U3-30 |
+| `laravel db:seed demo_cari_volume` | **Data uji dev/staging** PLAN-03: 10.000 lapak terverifikasi + 13.000 tempat di ± 13 × 16 km Bandung + **2.000 sesi live** (1.000 Keliling, 1.000 Mangkal di tempat utama; posisi 0–9 menit lalu) (± 3 detik) | PLAN-03 DB3-3, U3-30; PLAN-02 DU2-5 |
 
-Seeder `demo_cari*` **tidak** dipanggil `db:seed` default dan menolak berjalan bila `APP_ENV` bukan
+Sejak PLAN-02, `demo_cari` juga mengisi **katalog** (DU2-1: 3 lapak × 4 produk — 2 Habis, 1 tanpa foto, 1 disembunyikan Admin, 1 hitung stok = 0 — plus lapak Surabaya dengan 200 produk), **jadwal tempat** (DU2-2: Sayur Bu Tini Sen–Jum 06.00–10.00 dan Sab 18.00–02.00 lintas tengah malam; jadwal WITA), lapak Surabaya dengan **10 tempat**, dan lapak WITA bersumber zona `OTOMATIS` (DU2-3). Produk "disembunyikan Admin" memakai akun `admin.data-uji@kakilima.invalid` yang **nonaktif dan tanpa hash sandi sah** (tidak bisa masuk portal). Foto produk menunjuk path `seed/demo/products/...` tanpa berkas.
+
+| `laravel db:seed demo_sesi` | Isi |
+|---|---|
+| | `demo_cari` + 5 lapak **sesi live** di Sukajadi (PLAN-03 §10): Keliling segar (bisa antar sekarang), Keliling posisi 11 menit lalu, Mangkal, Mangkal keluar radius 6 menit tanpa jawaban, Istirahat Keliling. Waktu relatif terhadap saat dijalankan — **jalankan ulang untuk menyegarkan**. Terpisah dari `demo_cari` karena uji PLAN-03 Tahap A menghitung lapak sekitar Sukajadi |
+
+Perintah `sesi:simulasi` (DU2-4, sesi bergerak) bukan seeder dan dibuat bersama modul domain sesi.
+
+Seeder `demo_*` **tidak** dipanggil `db:seed` default dan menolak berjalan bila `APP_ENV` bukan
 `local`/`testing`/`staging`. Nomor HP dummy memakai awalan `+62800` (bukan awalan seluler yang terpakai);
 menjalankan ulang tidak menggandakan data. Uji kinerja: `cargo test --test perf_browse -- --ignored --nocapture`
 (memakai DB test, tidak menyentuh DB dev).

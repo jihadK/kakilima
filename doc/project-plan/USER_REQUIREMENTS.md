@@ -94,7 +94,7 @@ Format ID: `UR-<modul>-<nomor>`. Prioritas: **M** = Must (rilis 1), **S** = Shou
 
 | ID | Kebutuhan | Aktor | Prio | Ref |
 |---|---|---|---|---|
-| UR-KAT-01 | Pedagang dapat menambah, mengubah, dan menghapus produk. Wajib: **nama, harga, 1 foto**. Opsional: satuan, deskripsi, foto tambahan, kategori produk | Pedagang | M | D2 |
+| UR-KAT-01 | Pedagang dapat menambah, mengubah, dan menghapus produk. Wajib: **nama, harga**. **Foto disarankan, boleh menyusul** *(KPT-136, 2027-01-01; sebelumnya "1 foto wajib")*: produk tanpa foto tetap tampil dengan ilustrasi pengganti + pengingat "Tambah foto". Opsional: satuan, deskripsi, foto tambahan. Kategori per produk ditunda ke rilis 2 (KPT-137) | Pedagang | M | D2 |
 | UR-KAT-02 | **Ketersediaan cukup dengan geser tombol Tersedia / Habis** langsung dari daftar produk, tanpa input jumlah stok *(Dikonfirmasi)*. Daftar produk ada di menu bawah **Dagangan**; Beranda pedagang hanya menampilkan satu baris ringkas ("4 tersedia · 1 habis — Ubah") *(v1.2, R8)* | Pedagang | M | D2, D5 |
 | UR-KAT-03 | *Pengaturan lanjutan (default mati):* pedagang dapat menyalakan **hitung stok** per produk. Bila menyala, stok berkurang otomatis saat pesanan diterima dan produk otomatis *Habis* saat stok 0 | Pedagang | C | D5 |
 | UR-KAT-04 | Produk *Habis* tetap tampil di katalog (abu-abu) tetapi tidak dapat dipesan langsung | Sistem | M | P4 |

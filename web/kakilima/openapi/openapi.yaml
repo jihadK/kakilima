@@ -5,17 +5,35 @@ openapi: 3.1.0
 # Klien Dart (kakilima_core, openapi-generator dart-dio) & TypeScript di-generate dari file ini;
 # jangan menulis kontrak di tempat lain dan jangan mengedit kode hasil generate.
 # Pemilik: kl-api. Masukan: PLAN-01 v1.5 §7 + §12.3 (D-15, D-21..D-28), PLAN-03 §7 (E30–E33, KP3-01..14 /
-# KPT-121..134). Rute portal Admin (Inertia, sesi cookie) BUKAN bagian spec ini.
+# KPT-121..134), PLAN-02 Lapak §7 (E21–E29, E40–E51b; KPT-135..150, KPT-158). Rute portal Admin (Inertia, sesi cookie) BUKAN bagian spec ini.
 
 info:
   title: KAKI LIMA API
-  version: 0.4.0
+  version: 0.5.0
   summary: REST API /api/v1 untuk app Pembeli ("KAKI LIMA") dan app Pedagang ("KAKI LIMA Pedagang").
   license:
     name: Proprietary
     identifier: LicenseRef-KakiLima-Proprietary
   description: |
-    Kontrak lengkap PLAN-01 (E01–E20), PLAN-03 Cari (E30–E33, tag `Jelajah`) + pemeriksaan kesehatan.
+    Kontrak lengkap PLAN-01 (E01–E20), PLAN-03 Cari (E30–E33, tag `Jelajah`), PLAN-02 Lapak (E21–E29
+    tag `Sesi Jualan`, E40–E51b tag `Lapak`) + pemeriksaan kesehatan.
+
+    **Perubahan 0.5.0 (PLAN-02).** Operasi baru untuk app Pedagang, semuanya bertoken scope `pedagang`
+    dan **belum diimplementasikan** (menunggu token, KPT-119/KPT-150 — tidak ada jalan pintas login):
+    E21 `GET /seller/home`; sesi E22–E29 `POST /seller/session/{start,mode,location,move-answer,break,
+    resume,stop,delivery}`; katalog E40–E45 `/seller/products…`; tempat & jadwal E46–E50 `/seller/spots…`;
+    pengaturan E51 `GET`/`PATCH /seller/settings` + E51b `POST /seller/settings/stall-photo`. Kode error baru:
+    403 `BELUM_BISA_JUALAN`, 409 `SESI_TIDAK_AKTIF`, 409 `TEMPAT_SEDANG_DIPAKAI`, 409 `DATA_BERUBAH` (kunci
+    optimistik `updated_at` di E42/E48/E50; sakelar Tersedia/Habis E43 tanpa kunci), 422 `BATAS_TERCAPAI`.
+    E50 mengembalikan `warnings[]` untuk jadwal tempat lain yang bertumpuk; E46 `meta.replace_candidate`.
+    Grup alasan baru `PRODUK_SEMBUNYI` (E16). Perubahan operasi lama (tanpa mengubah bentuk respons):
+    E30/E31 `stall_photo_url` kini URL **salinan publik JPEG** foto lapak di disk/prefiks publik `media/`
+    (KPT-158, AT2-25..28): E30 160 px (`media/stall/{acak}_160.jpg`), E31 640 px (`…_640.jpg`), E31
+    `spots[].photo_url` 640 px (`media/spots/`); tetap `null` bila salinan belum ada. Unggahan foto yang
+    tidak bisa dibaca → 422 "Foto tidak bisa dibaca. Coba foto lain."; E32 `photo_urls` boleh `[]` (foto produk boleh menyusul, KPT-136);
+    `seller.selling_status` di E04 kini bisa `BERJUALAN`/`ISTIRAHAT`. Semua perintah sesi idempoten:
+    kondisi tujuan sudah tercapai → 200 dengan keadaan sekarang (NFR-04). Waktu objek lapak/sesi memakai
+    offset zona lapak. Kotak koordinat Indonesia (`lat` −11..6, `lng` 95..141) → 422 di luar.
 
     **Perubahan 0.4.0 (PLAN-03).** Operasi baru E30 `GET /sellers/nearby`, E31 `GET /sellers/{id}`,
     E32 `GET /sellers/{id}/products`, E33 `POST /sellers/{id}/contact`; kode error baru 403
@@ -110,6 +128,10 @@ tags:
     description: Kotak notifikasi per app
   - name: Jelajah
     description: Cari pedagang, Detail Lapak, katalog (boleh tamu) — PLAN-03
+  - name: Sesi Jualan
+    description: Mulai/Istirahat/Lanjut/Berhenti Jualan, mode Keliling | Mangkal, lokasi — app Pedagang (PLAN-02b)
+  - name: Lapak
+    description: Dagangan, tempat mangkal & jadwal, Pengaturan Lapak — app Pedagang (PLAN-02a)
 
 paths:
   /health:
@@ -679,7 +701,9 @@ paths:
         Akun belum punya profil pedagang dan nama sudah diisi. Hasil: `MENUNGGU_VERIFIKASI`.
         `timezone` lapak diisi dari header `X-Timezone` bila salah satu dari `Asia/Jakarta`,
         `Asia/Makassar`, `Asia/Jayapura`; selain itu `Asia/Jakarta` (AT-15). Foto JPG/PNG/WebP ≤ 5 MB,
-        dikompres & metadata EXIF dibuang di server (AT-23); KTP disimpan privat (AT-11).
+        dikompres & metadata EXIF dibuang di server (AT-23); KTP disimpan privat (AT-11). Sejak 0.5.0 foto lapak
+        (juga di E08) dibuatkan salinan publik 640/160 px di `media/stall/` (AT2-25, KPT-158), asli tetap privat;
+        foto yang tidak bisa dibaca → 422 `errors.stall_photo` "Foto tidak bisa dibaca. Coba foto lain." (AT2-27).
       x-token-scopes: [pedagang]
       x-rate-limit:
         - { key: token, limit: 60, window: 1m, code: TERLALU_BANYAK_PERMINTAAN }
@@ -1718,7 +1742,8 @@ paths:
 
         Publik; respons tamu = respons pembeli masuk. Tanpa paginasi, maks. 200 produk; urut: Tersedia
         dulu, lalu urutan pedagang, lalu nama. Tidak memuat angka stok (AT3-21, KP3-07), produk terhapus,
-        atau yang disembunyikan Admin. Lapak AT3-01 → 404 seperti E31.
+        atau yang disembunyikan Admin. Lapak AT3-01 → 404 seperti E31. Produk tanpa foto tetap tampil dengan
+        `photo_urls: []` (KPT-136).
       security: []
       x-rate-limit:
         - { key: ip, limit: 60, window: 1m, code: TERLALU_BANYAK_PERMINTAAN }
@@ -1834,6 +1859,1407 @@ paths:
         "500":
           $ref: "#/components/responses/ServerError"
 
+
+  /seller/home:
+    get:
+      tags: [Sesi Jualan]
+      operationId: getSellerHome
+      summary: E21 Ringkasan Beranda pedagang
+      description: |
+        **Belum diimplementasikan — butuh token scope `pedagang` (KPT-119).**
+
+        Satu panggilan untuk Beranda app Pedagang (H07): status & sesi berjalan, visibilitas ke pembeli
+        beserta alasan & cara memperbaikinya (AT2-51, KPT-144), ringkasan dagangan, pengaturan antar,
+        jumlah tempat, dan info sesi terakhir yang diakhiri sistem/Admin (H28). `session = null` saat OFFLINE.
+        `pending_question = PINDAH_TEMPAT` dipakai app untuk membuka dialog "Anda pindah tempat?" saat
+        dibuka (BR-LOK-10). Waktu memakai offset zona lapak. `last_session_end` hanya saat OFFLINE, bila sesi
+        terakhir diakhiri sistem/Admin (bukan pedagang) dalam 12 jam terakhir; selain itu `null`.
+
+        Semua endpoint `/seller/*` PLAN-02: akun tanpa profil pedagang → 404 `TIDAK_DITEMUKAN`; data
+        lapak lain tidak pernah terlihat (`{id}` milik lapak lain → 404).
+      x-token-scopes: [pedagang]
+      x-rate-limit:
+        - { key: token, limit: 60, window: 1m, code: TERLALU_BANYAK_PERMINTAAN }
+      parameters:
+        - $ref: "#/components/parameters/XAppId"
+        - $ref: "#/components/parameters/XAppVersion"
+        - $ref: "#/components/parameters/XAppPlatform"
+        - $ref: "#/components/parameters/XTimezone"
+      responses:
+        "200":
+          description: Ringkasan Beranda.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SellerHomeResponse"
+              example:
+                data:
+                  selling_status: BERJUALAN
+                  selling_status_label: Sedang Berjualan
+                  session:
+                    id: 3012
+                    started_at: "2026-12-31T16:02:00+07:00"
+                    selling_status: BERJUALAN
+                    selling_status_label: Sedang Berjualan
+                    selling_mode: MANGKAL
+                    selling_mode_label: Mangkal
+                    status_text: Sedang mangkal di Depan SDN 3
+                    position: { lat: -6.8902, lng: 107.593 }
+                    location_at: "2026-12-31T16:02:00+07:00"
+                    spot: { id: 210, name: Depan SDN 3, landmark: Sebelah warung Bu Ani, lat: -6.8902, lng: 107.593 }
+                    geofence_radius_m: 150
+                    delivery_available_now: true
+                    delivery_toggle_visible: true
+                    auto_end_at: "2026-12-31T22:00:00+07:00"
+                    visible_to_buyers: false
+                    hidden_reason: BELUM_JAWAB_PINDAH
+                    hidden_text: "Pembeli belum bisa melihat Anda — jawab dulu: Anda pindah tempat?"
+                    pending_question: PINDAH_TEMPAT
+                    other_device_active: false
+                    timezone: Asia/Jakarta
+                    timezone_label: WIB
+                  last_session_end: null
+                  delivery: { enabled: true, fee: 5000, radius_km: 2.0, radius_is_default: true }
+                  show_contact: true
+                  products_summary:
+                    available: 4
+                    unavailable: 1
+                    hidden_by_admin: 0
+                    without_photo: 1
+                    label: "4 tersedia · 1 habis"
+                  spots_count: 2
+                  last_selling_mode: MANGKAL
+                  timezone: Asia/Jakarta
+                  timezone_label: WIB
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/SellerForbidden"
+        "404":
+          $ref: "#/components/responses/NoSellerProfile"
+        "426":
+          $ref: "#/components/responses/UpgradeRequired"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/ServerError"
+
+  /seller/session/start:
+    post:
+      tags: [Sesi Jualan]
+      operationId: startSellingSession
+      summary: E22 Mulai Jualan (S1 + M0)
+      description: |
+        **Belum diimplementasikan — butuh token scope `pedagang` (KPT-119).**
+
+        Hanya lapak `TERVERIFIKASI` dengan akun aktif (AT2-31); selain itu 403 `BELUM_BISA_JUALAN`
+        (pesan sesuai status) atau `AKUN_DINONAKTIFKAN`. Posisi HP wajib.
+
+        - **Idempoten (AT2-35, NFR-04):** sesi sudah berjalan (ketukan ganda, HP kedua, kirim ulang) →
+          200 dengan sesi itu dan `already_running = true`; tidak ada sesi kedua.
+        - **Mode awal (AT2-32, M0):** mode sesi terakhir; sesi pertama dari tipe lapak (`KELILING` →
+          Keliling, `MANGKAL`/`KEDUANYA` → Mangkal). Mangkal memilih tempat tersimpan dalam
+          `lokasi.mangkal_radius_m`: jadwalnya mencakup sekarang → terdekat → tempat utama.
+        - **Keliling sementara (AT2-34, KPT-140):** mode awal Mangkal tetapi tidak ada tempat dalam radius →
+          sesi tetap dimulai sebagai Keliling (pin langsung tampil) dengan `needs_confirmation =
+          JUALAN_DI_SINI` + `suggestion`; app membuka lembar H16. "Ya, mangkal di sini" → E23 `MANGKAL` +
+          `new_spot`; ditutup → tetap Keliling.
+        - **Zona waktu (AT2-33):** bila `timezone_source = OTOMATIS`, zona lapak diambil dari kecamatan
+          terdekat dalam 50 km; koreksi Admin tidak pernah ditimpa.
+        - `delivery_available_now` direset ke `delivery_enabled` (AT2-22, AT-17).
+        - `auto_end_at` disimpan saat ini (AT-10): Keliling = posisi terakhir + `sesi.auto_selesai_menit`;
+          Mangkal berjadwal = akhir jadwal + `sesi.auto_selesai_menit` (KPT-141); Mangkal tanpa jadwal =
+          sekarang + `sesi.mangkal_maks_jam`.
+        `suggestion.name` hanya cadangan: app mengutamakan nama dari geocoder HP (AT2-14, KPT-148).
+      x-token-scopes: [pedagang]
+      x-rate-limit:
+        - { key: token, limit: 60, window: 1m, code: TERLALU_BANYAK_PERMINTAAN }
+      parameters:
+        - $ref: "#/components/parameters/XAppId"
+        - $ref: "#/components/parameters/XAppVersion"
+        - $ref: "#/components/parameters/XAppPlatform"
+        - $ref: "#/components/parameters/XTimezone"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SessionStartBody"
+            example: { lat: -6.8901, lng: 107.5932, accuracy_m: 12, device_name: Redmi 9A }
+      responses:
+        "200":
+          description: Sesi baru atau sesi yang sudah berjalan.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SessionStartResponse"
+              example:
+                data:
+                  session:
+                    id: 3013
+                    started_at: "2027-01-02T06:01:00+07:00"
+                    selling_status: BERJUALAN
+                    selling_status_label: Sedang Berjualan
+                    selling_mode: KELILING
+                    selling_mode_label: Keliling
+                    status_text: Sedang keliling
+                    position: { lat: -6.8901, lng: 107.5932 }
+                    location_at: "2027-01-02T06:01:00+07:00"
+                    spot: null
+                    geofence_radius_m: 150
+                    delivery_available_now: false
+                    delivery_toggle_visible: false
+                    auto_end_at: "2027-01-02T07:01:00+07:00"
+                    visible_to_buyers: true
+                    hidden_reason: null
+                    hidden_text: null
+                    pending_question: null
+                    other_device_active: false
+                    timezone: Asia/Jakarta
+                    timezone_label: WIB
+                  needs_confirmation: JUALAN_DI_SINI
+                  suggestion: { name: Dekat Sukajadi, area_code: "32.73.10.1001", area_label: Sukajadi, lat: -6.8901, lng: 107.5932 }
+                  already_running: false
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/CannotSell"
+        "404":
+          $ref: "#/components/responses/NoSellerProfile"
+        "422":
+          $ref: "#/components/responses/PositionValidationError"
+        "426":
+          $ref: "#/components/responses/UpgradeRequired"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/ServerError"
+
+  /seller/session/mode:
+    post:
+      tags: [Sesi Jualan]
+      operationId: changeSellingMode
+      summary: E23 Ganti mode / pilih tempat (M1, M2, M3)
+      description: |
+        **Belum diimplementasikan — butuh token scope `pedagang` (KPT-119).** Hanya saat `BERJUALAN`
+        (saat `ISTIRAHAT` → 409 `TRANSISI_TIDAK_SAH`; saat OFFLINE → 409 `SESI_TIDAK_AKTIF`).
+
+        - `mode = KELILING` → M2: tempat dilepas, posisi = GPS saat itu, `auto_end_at` dihitung ulang (AT2-39).
+        - `mode = MANGKAL` dengan `spot_id` → tempat itu (harus milik lapak, boleh di luar radius karena
+          dipilih sengaja); dengan `new_spot` → tempat baru dibuat (AT2-11..14: tempat tersimpan dalam
+          radius dipakai ulang → `spot_reused`; penuh 10 → tempat lama otomatis dihapus →
+          `spot_auto_removed`, KPT-139) lalu M1; tanpa keduanya → tempat tersimpan dalam radius; tidak
+          ada → **200 tanpa perubahan mode** dengan `needs_confirmation = MANGKAL_DI_SINI` + `suggestion`
+          (app membuka H17; Batal = tetap Keliling).
+        - Posisi live Mangkal = koordinat tempat, bukan GPS mentah (BR-LOK-06). `last_used_at` tempat
+          diperbarui; `auto_end_at` dihitung ulang (AT2-53/54). Memilih mode/tempat yang sudah dipakai → 200
+          tanpa perubahan (idempoten).
+      x-token-scopes: [pedagang]
+      x-rate-limit:
+        - { key: token, limit: 60, window: 1m, code: TERLALU_BANYAK_PERMINTAAN }
+      parameters:
+        - $ref: "#/components/parameters/XAppId"
+        - $ref: "#/components/parameters/XAppVersion"
+        - $ref: "#/components/parameters/XAppPlatform"
+        - $ref: "#/components/parameters/XTimezone"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SessionModeBody"
+            example:
+              mode: MANGKAL
+              lat: -6.8901
+              lng: 107.5932
+              accuracy_m: 10
+              spot_id: null
+              new_spot: { name: Depan SDN 3, landmark: Sebelah warung Bu Ani }
+      responses:
+        "200":
+          description: Keadaan sesi terbaru (atau permintaan konfirmasi tanpa perubahan).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SessionModeResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/CannotSell"
+        "404":
+          description: Akun tanpa profil pedagang, atau `spot_id` bukan tempat milik lapak ini.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              example:
+                message: Data tidak ditemukan.
+                code: TIDAK_DITEMUKAN
+        "409":
+          $ref: "#/components/responses/SessionConflict"
+        "422":
+          $ref: "#/components/responses/SpotLimitOrValidationError"
+        "426":
+          $ref: "#/components/responses/UpgradeRequired"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/ServerError"
+
+  /seller/session/location:
+    post:
+      tags: [Sesi Jualan]
+      operationId: reportSellerLocation
+      summary: E24 Kirim lokasi / laporan geofence
+      description: |
+        **Belum diimplementasikan — butuh token scope `pedagang` (KPT-119).**
+
+        `trigger`: `GPS_BERKALA` (Keliling, tiap `lokasi.interval_kirim_detik` / `lokasi.jarak_kirim_meter`),
+        `MANUAL` ("Saya di sini sekarang", AT2-41), `GEOFENCE_KELUAR`, `GEOFENCE_MASUK`, `APP_DIBUKA` (BR-LOK-10).
+
+        - **Keliling (AT2-40):** hanya titik terakhir yang disimpan (tanpa riwayat jejak, NFR-06, KPT-146).
+          Diterima paling sering 1 kali / 10 detik per lapak; titik yang lebih lama dari yang tersimpan
+          diabaikan; keduanya `accepted = false` (bukan error). `recorded_at` lebih dari 2 menit di depan jam
+          server → 422. `auto_end_at` = `recorded_at` + `sesi.auto_selesai_menit`. Laporan geofence saat
+          Keliling diabaikan.
+        - **Mangkal (AT2-42/43):** posisi live tidak berpindah. Jarak ke tempat > radius + `accuracy_m` →
+          `left_spot_at` diisi (bila belum) dan `pending_question = PINDAH_TEMPAT`; jarak ≤ radius (atau
+          `GEOFENCE_MASUK` dalam radius + akurasi) → `left_spot_at` dikosongkan; di antaranya diabaikan
+          (GPS melompat).
+        - Tetap berlaku saat `ISTIRAHAT` (KPT-149: Keliling tetap mengirim lokasi).
+        - OFFLINE → 409 `SESI_TIDAK_AKTIF`: app menghentikan layanan lokasi. Body permintaan tidak dicatat ke log.
+      x-token-scopes: [pedagang]
+      x-rate-limit:
+        - { key: token, limit: 12, window: 1m, code: TERLALU_BANYAK_PERMINTAAN }
+      parameters:
+        - $ref: "#/components/parameters/XAppId"
+        - $ref: "#/components/parameters/XAppVersion"
+        - $ref: "#/components/parameters/XAppPlatform"
+        - $ref: "#/components/parameters/XTimezone"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SessionLocationBody"
+            example:
+              lat: -6.8899
+              lng: 107.5938
+              accuracy_m: 15
+              recorded_at: "2026-12-31T16:30:05+07:00"
+              trigger: GPS_BERKALA
+      responses:
+        "200":
+          description: Hasil penerimaan lokasi.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SessionLocationResponse"
+              example:
+                data:
+                  accepted: true
+                  visible_to_buyers: true
+                  hidden_reason: null
+                  pending_question: null
+                  auto_end_at: "2026-12-31T17:30:05+07:00"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/CannotSell"
+        "404":
+          $ref: "#/components/responses/NoSellerProfile"
+        "409":
+          $ref: "#/components/responses/SessionNotActive"
+        "422":
+          $ref: "#/components/responses/PositionValidationError"
+        "426":
+          $ref: "#/components/responses/UpgradeRequired"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/ServerError"
+
+  /seller/session/move-answer:
+    post:
+      tags: [Sesi Jualan]
+      operationId: answerMovedQuestion
+      summary: E25 Jawab "Anda pindah tempat?"
+      description: |
+        **Belum diimplementasikan — butuh token scope `pedagang` (KPT-119).** Dipanggil dari tombol
+        notifikasi di latar tanpa membuka app (AT2-44).
+
+        - `MANGKAL_DI_SINI` → tempat tersimpan terdekat dalam radius posisi baru, atau tempat baru dengan
+          nama otomatis tanpa lembar (M3; dari Keliling = M1). Penuh 10 → tempat lama otomatis dihapus
+          (KPT-139); semua berjadwal/utama → 422 `BATAS_TERCAPAI`.
+        - `KELILING` → M2.
+        - `BERHENTI` → S4 (`end_reason = PINDAH_TEMPAT_BERHENTI`), `session = null`.
+        Ketiganya mengosongkan `left_spot_at`. Jawaban saat `left_spot_at` sudah kosong tetap diterapkan.
+        Berlaku juga saat `ISTIRAHAT` (status tetap). Saat OFFLINE → 200 `session = null` (notifikasi lama,
+        idempoten).
+      x-token-scopes: [pedagang]
+      x-rate-limit:
+        - { key: token, limit: 60, window: 1m, code: TERLALU_BANYAK_PERMINTAAN }
+      parameters:
+        - $ref: "#/components/parameters/XAppId"
+        - $ref: "#/components/parameters/XAppVersion"
+        - $ref: "#/components/parameters/XAppPlatform"
+        - $ref: "#/components/parameters/XTimezone"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MoveAnswerBody"
+            example: { answer: MANGKAL_DI_SINI, lat: -6.895, lng: 107.6001, accuracy_m: 20 }
+      responses:
+        "200":
+          description: Keadaan sesi setelah jawaban.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MoveAnswerResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/CannotSell"
+        "404":
+          $ref: "#/components/responses/NoSellerProfile"
+        "422":
+          $ref: "#/components/responses/SpotLimitOrValidationError"
+        "426":
+          $ref: "#/components/responses/UpgradeRequired"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/ServerError"
+
+  /seller/session/break:
+    post:
+      tags: [Sesi Jualan]
+      operationId: breakSellingSession
+      summary: E26 Istirahat (S2)
+      description: |
+        **Belum diimplementasikan — butuh token scope `pedagang` (KPT-119).** Body kosong. Mode & tempat
+        tetap; pin tetap tampil berlabel Istirahat (KPT-149). Sudah `ISTIRAHAT` → 200 (idempoten).
+        OFFLINE → 409 `SESI_TIDAK_AKTIF`.
+      x-token-scopes: [pedagang]
+      x-rate-limit:
+        - { key: token, limit: 60, window: 1m, code: TERLALU_BANYAK_PERMINTAAN }
+      parameters:
+        - $ref: "#/components/parameters/XAppId"
+        - $ref: "#/components/parameters/XAppVersion"
+        - $ref: "#/components/parameters/XAppPlatform"
+        - $ref: "#/components/parameters/XTimezone"
+      responses:
+        "200":
+          description: Sesi berstatus `ISTIRAHAT`.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SessionResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/CannotSell"
+        "404":
+          $ref: "#/components/responses/NoSellerProfile"
+        "409":
+          $ref: "#/components/responses/SessionNotActive"
+        "426":
+          $ref: "#/components/responses/UpgradeRequired"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/ServerError"
+
+  /seller/session/resume:
+    post:
+      tags: [Sesi Jualan]
+      operationId: resumeSellingSession
+      summary: E27 Lanjut (S3) / "Masih jualan"
+      description: |
+        **Belum diimplementasikan — butuh token scope `pedagang` (KPT-119).** Kembali ke `BERJUALAN`
+        dengan mode sebelum istirahat. Juga dipakai aksi **Masih jualan** dari pengingat
+        `SESI_AKAN_BERAKHIR` (AT2-55, KPT-143), maka boleh dipanggil saat sudah `BERJUALAN`:
+        Mangkal → `auto_end_at` dihitung ulang dari sekarang (AT2-53/54); Keliling dengan `lat`/`lng` →
+        diperlakukan sebagai lokasi baru (AT2-40). OFFLINE → 409 `SESI_TIDAK_AKTIF`.
+      x-token-scopes: [pedagang]
+      x-rate-limit:
+        - { key: token, limit: 60, window: 1m, code: TERLALU_BANYAK_PERMINTAAN }
+      parameters:
+        - $ref: "#/components/parameters/XAppId"
+        - $ref: "#/components/parameters/XAppVersion"
+        - $ref: "#/components/parameters/XAppPlatform"
+        - $ref: "#/components/parameters/XTimezone"
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OptionalPositionBody"
+      responses:
+        "200":
+          description: Sesi berstatus `BERJUALAN`.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SessionResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/CannotSell"
+        "404":
+          $ref: "#/components/responses/NoSellerProfile"
+        "409":
+          $ref: "#/components/responses/SessionNotActive"
+        "422":
+          $ref: "#/components/responses/PositionValidationError"
+        "426":
+          $ref: "#/components/responses/UpgradeRequired"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/ServerError"
+
+  /seller/session/stop:
+    post:
+      tags: [Sesi Jualan]
+      operationId: stopSellingSession
+      summary: E28 Berhenti Jualan (S4 + M4)
+      description: |
+        **Belum diimplementasikan — butuh token scope `pedagang` (KPT-119).** Menutup sesi
+        (`end_reason = PEDAGANG`), menghapus posisi live, menyimpan mode terakhir untuk M0 berikutnya
+        (AT2-35). `lat`/`lng` opsional dicatat sebagai posisi event `BERHENTI`. Sudah OFFLINE → 200
+        (idempoten). Pesanan aktif (PLAN-04) tidak dibatalkan.
+      x-token-scopes: [pedagang]
+      x-rate-limit:
+        - { key: token, limit: 60, window: 1m, code: TERLALU_BANYAK_PERMINTAAN }
+      parameters:
+        - $ref: "#/components/parameters/XAppId"
+        - $ref: "#/components/parameters/XAppVersion"
+        - $ref: "#/components/parameters/XAppPlatform"
+        - $ref: "#/components/parameters/XTimezone"
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OptionalPositionBody"
+      responses:
+        "200":
+          description: Lapak OFFLINE.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SessionStopResponse"
+              example:
+                data: { selling_status: OFFLINE, selling_status_label: Tidak Berjualan }
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/SellerForbidden"
+        "404":
+          $ref: "#/components/responses/NoSellerProfile"
+        "422":
+          $ref: "#/components/responses/PositionValidationError"
+        "426":
+          $ref: "#/components/responses/UpgradeRequired"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/ServerError"
+
+  /seller/session/delivery:
+    post:
+      tags: [Sesi Jualan]
+      operationId: setDeliveryAvailableNow
+      summary: E29 Sakelar "Bisa antar sekarang"
+      description: |
+        **Belum diimplementasikan — butuh token scope `pedagang` (KPT-119).** Hanya saat `BERJUALAN` dan
+        `delivery_enabled` (AT2-30, UR-PSN-15). Berlaku seketika, dicatat event `BISA_ANTAR`. Nilai sama
+        → 200 tanpa perubahan. OFFLINE → 409 `SESI_TIDAK_AKTIF`; `ISTIRAHAT` → 409 `TRANSISI_TIDAK_SAH`;
+        `delivery_enabled = false` → 422.
+      x-token-scopes: [pedagang]
+      x-rate-limit:
+        - { key: token, limit: 60, window: 1m, code: TERLALU_BANYAK_PERMINTAAN }
+      parameters:
+        - $ref: "#/components/parameters/XAppId"
+        - $ref: "#/components/parameters/XAppVersion"
+        - $ref: "#/components/parameters/XAppPlatform"
+        - $ref: "#/components/parameters/XTimezone"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DeliveryNowBody"
+            example: { available: true }
+      responses:
+        "200":
+          description: Sesi terbaru.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SessionResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/CannotSell"
+        "404":
+          $ref: "#/components/responses/NoSellerProfile"
+        "409":
+          $ref: "#/components/responses/SessionConflict"
+        "422":
+          description: Pedagang belum menyalakan "Saya bisa mengantar".
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              example:
+                message: Periksa kembali isian Anda.
+                code: DATA_TIDAK_VALID
+                errors:
+                  available: ["Nyalakan dulu 'Saya bisa mengantar' di Pengaturan Lapak."]
+        "426":
+          $ref: "#/components/responses/UpgradeRequired"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/ServerError"
+
+  /seller/products:
+    get:
+      tags: [Lapak]
+      operationId: listOwnProducts
+      summary: E40 Dagangan milik sendiri
+      description: |
+        **Belum diimplementasikan — butuh token scope `pedagang` (KPT-119).** Semua produk aktif lapak
+        (maks. 200, tanpa paginasi) termasuk yang disembunyikan Admin (berlabel, AT2-08), urut
+        `sort_order` (kecil = atas). Angka stok hanya di sini, tidak pernah ke pembeli (KPT-127).
+        Boleh dipakai sebelum lapak terverifikasi.
+      x-token-scopes: [pedagang]
+      x-rate-limit:
+        - { key: token, limit: 60, window: 1m, code: TERLALU_BANYAK_PERMINTAAN }
+      parameters:
+        - $ref: "#/components/parameters/XAppId"
+        - $ref: "#/components/parameters/XAppVersion"
+        - $ref: "#/components/parameters/XAppPlatform"
+        - $ref: "#/components/parameters/XTimezone"
+      responses:
+        "200":
+          description: Katalog milik sendiri.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OwnProductListResponse"
+              example:
+                data:
+                  - id: 901
+                    name: Bakso urat
+                    price: 15000
+                    price_label: Rp15.000
+                    unit: mangkuk
+                    description: Isi 5 butir
+                    photos:
+                      - { id: 77, url: "https://kakilima.example/media/products/9f2c4a7e1b0d4c8e93a65f0b2d7e1c44_640.jpg", thumb_url: "https://kakilima.example/media/products/9f2c4a7e1b0d4c8e93a65f0b2d7e1c44_160.jpg" }
+                    is_available: true
+                    availability_label: Tersedia
+                    track_stock: false
+                    stock_qty: null
+                    sort_order: 1
+                    hidden_by_admin: null
+                    updated_by_admin: false
+                    updated_at: "2026-12-31T15:40:00.000001+07:00"
+                meta: { count: 1, available: 1, unavailable: 0, hidden_by_admin: 0, without_photo: 0, max: 200, timezone: Asia/Jakarta, timezone_label: WIB }
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/SellerForbidden"
+        "404":
+          $ref: "#/components/responses/NoSellerProfile"
+        "426":
+          $ref: "#/components/responses/UpgradeRequired"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/ServerError"
+    post:
+      tags: [Lapak]
+      operationId: createOwnProduct
+      summary: E41 Tambah dagangan
+      description: |
+        **Belum diimplementasikan — butuh token scope `pedagang` (KPT-119).** Wajib `name` (2–60 huruf)
+        dan `price` (bilangan bulat Rp100–Rp10.000.000). **Foto boleh menyusul (KPT-136):** `photos[]`
+        0–5 berkas JPG/PNG/WebP ≤ 5 MB, disimpan **hanya** sebagai salinan publik JPEG 640 px + 160 px (AT2-26)
+        dengan EXIF dibuang (AT2-09); foto yang tidak bisa dibaca → 422 `errors.photos` "Foto tidak bisa dibaca.
+        Coba foto lain." (AT2-27). Produk baru Tersedia dan masuk paling atas (AT2-04/05). Nama boleh kembar (AT2-02).
+        Produk aktif ke-201 → 422 `BATAS_TERCAPAI` (AT2-03).
+      x-token-scopes: [pedagang]
+      x-rate-limit:
+        - { key: token, limit: 60, window: 1m, code: TERLALU_BANYAK_PERMINTAAN }
+      parameters:
+        - $ref: "#/components/parameters/XAppId"
+        - $ref: "#/components/parameters/XAppVersion"
+        - $ref: "#/components/parameters/XAppPlatform"
+        - $ref: "#/components/parameters/XTimezone"
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/ProductCreateForm"
+            encoding:
+              photos[]:
+                contentType: image/jpeg, image/png, image/webp
+      responses:
+        "201":
+          description: Produk tersimpan.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OwnProductResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/SellerForbidden"
+        "404":
+          $ref: "#/components/responses/NoSellerProfile"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
+        "422":
+          $ref: "#/components/responses/ProductValidationError"
+        "426":
+          $ref: "#/components/responses/UpgradeRequired"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/ServerError"
+
+  /seller/products/order:
+    post:
+      tags: [Lapak]
+      operationId: reorderOwnProducts
+      summary: E45 Simpan urutan dagangan
+      description: |
+        **Belum diimplementasikan — butuh token scope `pedagang` (KPT-119).** `ids` harus memuat **semua**
+        produk aktif lapak, masing-masing sekali (termasuk yang disembunyikan Admin); selain itu 422.
+        Urutan di daftar = urutan tampil (AT2-05). Respons = daftar E40 terbaru.
+      x-token-scopes: [pedagang]
+      x-rate-limit:
+        - { key: token, limit: 60, window: 1m, code: TERLALU_BANYAK_PERMINTAAN }
+      parameters:
+        - $ref: "#/components/parameters/XAppId"
+        - $ref: "#/components/parameters/XAppVersion"
+        - $ref: "#/components/parameters/XAppPlatform"
+        - $ref: "#/components/parameters/XTimezone"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProductOrderBody"
+            example: { ids: [903, 901, 902] }
+      responses:
+        "200":
+          description: Katalog dengan urutan baru.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OwnProductListResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/SellerForbidden"
+        "404":
+          $ref: "#/components/responses/NoSellerProfile"
+        "422":
+          description: Daftar tidak memuat semua produk aktif tepat sekali.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              example:
+                message: Periksa kembali isian Anda.
+                code: DATA_TIDAK_VALID
+                errors:
+                  ids: ["Urutan harus memuat semua dagangan, masing-masing sekali."]
+        "426":
+          $ref: "#/components/responses/UpgradeRequired"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/ServerError"
+
+  /seller/products/{product_id}:
+    post:
+      tags: [Lapak]
+      operationId: updateOwnProduct
+      summary: E42 Ubah dagangan
+      description: |
+        **Belum diimplementasikan — butuh token scope `pedagang` (KPT-119).** `POST` multipart (pola E08).
+        Semua field opsional; yang tidak dikirim tetap; `unit`/`description` dikirim kosong = dihapus.
+        Foto: `remove_photo_ids[]` dihapus, `photo_order[]` = urutan foto lama yang tersisa (bila dikirim
+        harus memuat semuanya), `photos[]` baru ditambahkan di belakang; total maks. 5 → selain itu 422
+        `BATAS_TERCAPAI`. Harga baru hanya untuk pesanan baru (AT2-07). Hitung stok (AT2-06): jumlah 0 →
+        Habis otomatis; dari 0 ke > 0 → Tersedia otomatis. Produk yang disembunyikan Admin boleh diubah
+        isinya tetapi tetap tersembunyi (AT2-08). Produk lapak lain / terhapus → 404. `updated_at` (opsional) =
+        kunci optimistik (`VersionStamp`); berbeda → 409 `DATA_BERUBAH`.
+      x-token-scopes: [pedagang]
+      x-rate-limit:
+        - { key: token, limit: 60, window: 1m, code: TERLALU_BANYAK_PERMINTAAN }
+      parameters:
+        - $ref: "#/components/parameters/ProductId"
+        - $ref: "#/components/parameters/XAppId"
+        - $ref: "#/components/parameters/XAppVersion"
+        - $ref: "#/components/parameters/XAppPlatform"
+        - $ref: "#/components/parameters/XTimezone"
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/ProductUpdateForm"
+            encoding:
+              photos[]:
+                contentType: image/jpeg, image/png, image/webp
+      responses:
+        "200":
+          description: Produk tersimpan.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OwnProductResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/SellerForbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/DataChanged"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
+        "422":
+          $ref: "#/components/responses/ProductValidationError"
+        "426":
+          $ref: "#/components/responses/UpgradeRequired"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/ServerError"
+    delete:
+      tags: [Lapak]
+      operationId: deleteOwnProduct
+      summary: E44 Hapus dagangan
+      description: |
+        **Belum diimplementasikan — butuh token scope `pedagang` (KPT-119).** Hapus lunak (AT2-07);
+        riwayat pesanan memakai salinan nama & harga. Sudah terhapus / lapak lain → 404.
+      x-token-scopes: [pedagang]
+      x-rate-limit:
+        - { key: token, limit: 60, window: 1m, code: TERLALU_BANYAK_PERMINTAAN }
+      parameters:
+        - $ref: "#/components/parameters/ProductId"
+        - $ref: "#/components/parameters/XAppId"
+        - $ref: "#/components/parameters/XAppVersion"
+        - $ref: "#/components/parameters/XAppPlatform"
+        - $ref: "#/components/parameters/XTimezone"
+      responses:
+        "204":
+          description: Terhapus.
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/SellerForbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "426":
+          $ref: "#/components/responses/UpgradeRequired"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/ServerError"
+
+  /seller/products/{product_id}/availability:
+    post:
+      tags: [Lapak]
+      operationId: setOwnProductAvailability
+      summary: E43 Tersedia / Habis
+      description: |
+        **Belum diimplementasikan — butuh token scope `pedagang` (KPT-119).** Satu geser (AT2-04,
+        BR-STK-01), berlaku seketika (pembeli melihat ≤ 15 detik), bertahan melewati sesi. Habis manual
+        boleh walau stok > 0; Tersedia saat hitung stok menyala dengan stok 0 → 422 (isi stok dulu).
+        Nilai sama → 200 tanpa perubahan. **Tanpa kunci optimistik** — nilai terakhir menang, agar tetap
+        satu ketukan (juga untuk produk yang disembunyikan Admin: nilainya berlaku saat ditampilkan lagi).
+      x-token-scopes: [pedagang]
+      x-rate-limit:
+        - { key: token, limit: 60, window: 1m, code: TERLALU_BANYAK_PERMINTAAN }
+      parameters:
+        - $ref: "#/components/parameters/ProductId"
+        - $ref: "#/components/parameters/XAppId"
+        - $ref: "#/components/parameters/XAppVersion"
+        - $ref: "#/components/parameters/XAppPlatform"
+        - $ref: "#/components/parameters/XTimezone"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProductAvailabilityBody"
+            example: { is_available: false }
+      responses:
+        "200":
+          description: Produk terbaru.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OwnProductResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/SellerForbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          description: Stok 0 saat hitung stok menyala.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              example:
+                message: Periksa kembali isian Anda.
+                code: DATA_TIDAK_VALID
+                errors:
+                  is_available: ["Stok masih 0. Isi jumlah stok dulu."]
+        "426":
+          $ref: "#/components/responses/UpgradeRequired"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/ServerError"
+
+  /seller/spots:
+    get:
+      tags: [Lapak]
+      operationId: listOwnSpots
+      summary: E46 Tempat mangkal milik sendiri + jadwal
+      description: |
+        **Belum diimplementasikan — butuh token scope `pedagang` (KPT-119).** Tempat aktif (maks. 10),
+        urut: utama → terakhir dipakai → terbaru. Jadwal dalam jam setempat lapak; baris dengan jam sama
+        digabung per hari (`days`). Boleh dipakai sebelum lapak terverifikasi. `meta.replace_candidate` =
+        tempat yang akan diganti otomatis bila sudah penuh (KPT-139). `updated_at` tiap tempat dipakai sebagai
+        kunci optimistik E48/E50.
+      x-token-scopes: [pedagang]
+      x-rate-limit:
+        - { key: token, limit: 60, window: 1m, code: TERLALU_BANYAK_PERMINTAAN }
+      parameters:
+        - $ref: "#/components/parameters/XAppId"
+        - $ref: "#/components/parameters/XAppVersion"
+        - $ref: "#/components/parameters/XAppPlatform"
+        - $ref: "#/components/parameters/XTimezone"
+      responses:
+        "200":
+          description: Daftar tempat.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OwnSpotListResponse"
+              example:
+                data:
+                  - id: 210
+                    name: Depan SDN 3
+                    address: Jl. Sukajadi No. 12
+                    landmark: Sebelah warung Bu Ani
+                    photo_url: null
+                    lat: -6.8902
+                    lng: 107.593
+                    area_label: Sukajadi
+                    is_primary: true
+                    is_current: true
+                    last_used_at: "2026-12-31T16:02:00+07:00"
+                    schedules:
+                      - { days: [1, 2, 3, 4, 5], days_label: "Sen–Jum", start: "16:00", end: "21:00", crosses_midnight: false }
+                      - { days: [6], days_label: Sab, start: "18:00", end: "02:00", crosses_midnight: true }
+                    schedule_label: "Sen–Jum 16.00–21.00 · Sab 18.00–02.00"
+                    updated_by_admin: false
+                    updated_at: "2026-12-31T16:02:00.123456+07:00"
+                meta: { count: 1, max: 10, replace_candidate: null, timezone: Asia/Jakarta, timezone_label: WIB }
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/SellerForbidden"
+        "404":
+          $ref: "#/components/responses/NoSellerProfile"
+        "426":
+          $ref: "#/components/responses/UpgradeRequired"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/ServerError"
+    post:
+      tags: [Lapak]
+      operationId: createOwnSpot
+      summary: E47 Tambah tempat dari lokasi sekarang
+      description: |
+        **Belum diimplementasikan — butuh token scope `pedagang` (KPT-119).** Dari H25 "Tambah dari lokasi
+        saya sekarang" (AT2-10c).
+        - **Tanpa kembar (AT2-11):** tempat tersimpan dalam `lokasi.mangkal_radius_m` → tempat itu dipakai,
+          200 `reused_existing = true` (tidak ada baris baru).
+        - **Nama otomatis (AT2-14, KPT-148):** `name` kosong → "Dekat {kelurahan terdekat}", selain itu
+          "Tempat jualan {n}". `area_code` diisi server dari wilayah terdekat.
+        - **Batas 10 (AT2-12, KPT-139):** penuh → tempat bukan utama, tanpa jadwal, tidak sedang dipakai,
+          paling lama tidak dipakai dihapus lunak otomatis (`spot_auto_removed`, app menampilkan
+          "Tempat lama {nama} dihapus"); tidak ada yang bisa dihapus → 422 `BATAS_TERCAPAI`.
+        - Tempat pertama lapak otomatis menjadi tempat utama. `address` opsional (≤ 160, dari geocoder HP),
+          `landmark` ≤ 120.
+        - `photo` opsional: disimpan hanya sebagai salinan publik 640/160 px (`media/spots/`, AT2-26); tidak bisa
+          dibaca → 422 `errors.photo` "Foto tidak bisa dibaca. Coba foto lain." (AT2-27).
+      x-token-scopes: [pedagang]
+      x-rate-limit:
+        - { key: token, limit: 60, window: 1m, code: TERLALU_BANYAK_PERMINTAAN }
+      parameters:
+        - $ref: "#/components/parameters/XAppId"
+        - $ref: "#/components/parameters/XAppVersion"
+        - $ref: "#/components/parameters/XAppPlatform"
+        - $ref: "#/components/parameters/XTimezone"
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/SpotCreateForm"
+            encoding:
+              photo:
+                contentType: image/jpeg, image/png, image/webp
+      responses:
+        "200":
+          description: Tempat tersimpan yang sudah ada dipakai (`reused_existing = true`).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SpotSaveResponse"
+        "201":
+          description: Tempat baru tersimpan.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SpotSaveResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/SellerForbidden"
+        "404":
+          $ref: "#/components/responses/NoSellerProfile"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
+        "422":
+          $ref: "#/components/responses/SpotLimitOrValidationError"
+        "426":
+          $ref: "#/components/responses/UpgradeRequired"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/ServerError"
+
+  /seller/spots/{spot_id}:
+    post:
+      tags: [Lapak]
+      operationId: updateOwnSpot
+      summary: E48 Ubah tempat
+      description: |
+        **Belum diimplementasikan — butuh token scope `pedagang` (KPT-119).** `POST` multipart. Semua
+        field opsional: `name` (2–60), `address` (≤ 160) & `landmark` (≤ 120; kosong = dihapus), `photo` (ganti),
+        `remove_photo`, `updated_at` (kunci optimistik, berbeda → 409 `DATA_BERUBAH`),
+        `is_primary = true` (tempat utama lama otomatis bukan utama; `false` diabaikan — utama dipindah
+        dengan memilih tempat lain). Koordinat tidak diubah (buat tempat baru). Lapak lain / terhapus → 404.
+        Foto baru → salinan publik 640/160 px (AT2-26), salinan lama dihapus job ± 5 menit kemudian (AT2-28);
+        tidak bisa dibaca → 422 `errors.photo` "Foto tidak bisa dibaca. Coba foto lain."
+      x-token-scopes: [pedagang]
+      x-rate-limit:
+        - { key: token, limit: 60, window: 1m, code: TERLALU_BANYAK_PERMINTAAN }
+      parameters:
+        - $ref: "#/components/parameters/SpotId"
+        - $ref: "#/components/parameters/XAppId"
+        - $ref: "#/components/parameters/XAppVersion"
+        - $ref: "#/components/parameters/XAppPlatform"
+        - $ref: "#/components/parameters/XTimezone"
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/SpotUpdateForm"
+            encoding:
+              photo:
+                contentType: image/jpeg, image/png, image/webp
+      responses:
+        "200":
+          description: Tempat tersimpan.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OwnSpotResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/SellerForbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/DataChanged"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
+        "422":
+          $ref: "#/components/responses/PhotoValidationError"
+        "426":
+          $ref: "#/components/responses/UpgradeRequired"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/ServerError"
+    delete:
+      tags: [Lapak]
+      operationId: deleteOwnSpot
+      summary: E49 Hapus tempat
+      description: |
+        **Belum diimplementasikan — butuh token scope `pedagang` (KPT-119).** Hapus lunak; jadwalnya ikut
+        tidak berlaku (AT2-16). Tempat yang sedang dipakai sesi Mangkal → 409 `TEMPAT_SEDANG_DIPAKAI`.
+        Menghapus tempat utama → tempat dengan `last_used_at` terbaru menjadi utama (AT2-15).
+      x-token-scopes: [pedagang]
+      x-rate-limit:
+        - { key: token, limit: 60, window: 1m, code: TERLALU_BANYAK_PERMINTAAN }
+      parameters:
+        - $ref: "#/components/parameters/SpotId"
+        - $ref: "#/components/parameters/XAppId"
+        - $ref: "#/components/parameters/XAppVersion"
+        - $ref: "#/components/parameters/XAppPlatform"
+        - $ref: "#/components/parameters/XTimezone"
+      responses:
+        "204":
+          description: Terhapus.
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/SellerForbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: Tempat sedang dipakai sesi Mangkal.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              example:
+                message: Tempat ini sedang Anda pakai. Ganti tempat dulu.
+                code: TEMPAT_SEDANG_DIPAKAI
+        "426":
+          $ref: "#/components/responses/UpgradeRequired"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/ServerError"
+
+  /seller/spots/{spot_id}/schedules:
+    put:
+      tags: [Lapak]
+      operationId: replaceOwnSpotSchedules
+      summary: E50 Ganti semua jadwal tempat
+      description: |
+        **Belum diimplementasikan — butuh token scope `pedagang` (KPT-119).** Mengganti seluruh jadwal
+        tempat dalam satu transaksi; daftar kosong = hapus jadwal. Jam setempat lapak (BR-WKT-02), hari
+        ISO (1 = Senin … 7 = Minggu). `end` ≤ `start` = **melewati tengah malam** (KPT-142, mis. 18:00–02:00
+        selesai keesokan hari, lama < 24 jam); `start = end` ditolak. Maks. 14 baris. Server menerima menit
+        apa pun (app memakai langkah 15 menit).
+
+        **Aturan tumpuk (AT2-13).** Setiap baris dihitung sebagai rentang waktu dalam satu minggu jam lapak;
+        baris lewat tengah malam berlanjut ke hari berikutnya, dan Minggu malam berlanjut ke Senin pagi.
+        Dua rentang bertumpuk bila berbagi waktu; bersentuhan (selesai 10:00, mulai 10:00) tidak bertumpuk.
+        Contoh: Sab 18:00–02:00 dan Min 01:00–05:00 bertumpuk pada **Minggu 01:00–02:00**.
+        - Bertumpuk dengan baris lain **di tempat yang sama** → 422 `errors.schedules` "Jam bertumpuk pada
+          hari {hari}." (hari = hari mulainya jam yang bertumpuk).
+        - Bertumpuk dengan jadwal **tempat lain** milik lapak → tetap disimpan, 200 dengan `warnings[]`
+          (kotak kuning di app; bukan penolakan).
+
+        `updated_at` (opsional) = kunci optimistik tempat (`VersionStamp`); berbeda → 409 `DATA_BERUBAH`.
+        Menyimpan jadwal memperbarui `updated_at` tempat. Tidak menghitung ulang `auto_end_at` sesi yang
+        sedang berjalan (AT-10).
+      x-token-scopes: [pedagang]
+      x-rate-limit:
+        - { key: token, limit: 60, window: 1m, code: TERLALU_BANYAK_PERMINTAAN }
+      parameters:
+        - $ref: "#/components/parameters/SpotId"
+        - $ref: "#/components/parameters/XAppId"
+        - $ref: "#/components/parameters/XAppVersion"
+        - $ref: "#/components/parameters/XAppPlatform"
+        - $ref: "#/components/parameters/XTimezone"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SpotSchedulesBody"
+            example:
+              schedules:
+                - { days: [1, 2, 3, 4, 5], start: "16:00", end: "21:00" }
+                - { days: [6], start: "18:00", end: "02:00" }
+              updated_at: "2026-12-31T16:02:00.123456+07:00"
+      responses:
+        "200":
+          description: Tempat dengan jadwal baru, plus peringatan tumpuk dengan tempat lain.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SpotSchedulesResponse"
+              example:
+                data:
+                  spot:
+                    id: 211
+                    name: Pasar Simpang
+                    address: null
+                    landmark: null
+                    updated_at: "2027-01-01T09:15:00.654321+07:00"
+                    photo_url: null
+                    lat: -6.8811
+                    lng: 107.6012
+                    area_label: Sukajadi
+                    is_primary: false
+                    is_current: false
+                    last_used_at: null
+                    schedules:
+                      - { days: [7], days_label: Min, start: "01:00", end: "05:00", crosses_midnight: false }
+                    schedule_label: Min 01.00–05.00
+                    updated_by_admin: false
+                  warnings:
+                    - day: 7
+                      day_label: Minggu
+                      other_spot_id: 210
+                      other_spot_name: Depan SDN 3
+                      start: "18:00"
+                      end: "02:00"
+                      message: Minggu bertumpuk dengan jadwal di Depan SDN 3 (18.00–02.00).
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/SellerForbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/DataChanged"
+        "422":
+          description: Baris jadwal tidak valid atau bertumpuk di tempat yang sama.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              example:
+                message: Periksa kembali isian Anda.
+                code: DATA_TIDAK_VALID
+                errors:
+                  schedules: ["Jam bertumpuk pada hari Sabtu."]
+        "426":
+          $ref: "#/components/responses/UpgradeRequired"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/ServerError"
+
+  /seller/settings:
+    get:
+      tags: [Lapak]
+      operationId: getSellerSettings
+      summary: E51 Lihat Pengaturan Lapak
+      description: |
+        **Belum diimplementasikan — butuh token scope `pedagang` (KPT-119).** Sumber baca H24: foto lapak
+        (salinan publik 640 px, KPT-158), nama usaha, kategori, tipe lapak (hanya dibaca, diubah lewat Admin,
+        KPT-138), antar/ongkir/radius, `show_contact`, dan zona lapak. Bentuk sama dengan respons PATCH & E51b.
+      x-token-scopes: [pedagang]
+      x-rate-limit:
+        - { key: token, limit: 60, window: 1m, code: TERLALU_BANYAK_PERMINTAAN }
+      parameters:
+        - $ref: "#/components/parameters/XAppId"
+        - $ref: "#/components/parameters/XAppVersion"
+        - $ref: "#/components/parameters/XAppPlatform"
+        - $ref: "#/components/parameters/XTimezone"
+      responses:
+        "200":
+          description: Pengaturan lapak.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SellerSettingsResponse"
+              example:
+                data:
+                  business_name: Es Teh Bu Sri
+                  category: { id: 14, name: "Es & Minuman" }
+                  seller_type: MANGKAL
+                  seller_type_label: Mangkal
+                  delivery_enabled: true
+                  delivery_fee: 5000
+                  delivery_radius_km: null
+                  delivery_radius_default_km: 2.0
+                  show_contact: true
+                  stall_photo_url: https://kakilima.example/media/stall/3e8b1f0c6a2d4e7f9b5c0d1a2e3f4b5c_640.jpg
+                  updated_by_admin: false
+                  timezone: Asia/Jakarta
+                  timezone_label: WIB
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/SellerForbidden"
+        "404":
+          $ref: "#/components/responses/NoSellerProfile"
+        "426":
+          $ref: "#/components/responses/UpgradeRequired"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/ServerError"
+    patch:
+      tags: [Lapak]
+      operationId: updateSellerSettings
+      summary: E51 Pengaturan Lapak (antar & tombol kontak)
+      description: |
+        **Belum diimplementasikan — butuh token scope `pedagang` (KPT-119).** Semua field opsional.
+        - `delivery_enabled` (AT2-20): mengubahnya saat sesi berjalan langsung menyalin nilainya ke
+          "Bisa antar sekarang".
+        - `delivery_fee` Rp0–Rp50.000 (tarif tetap per pesanan, BR-PSN-04).
+        - `delivery_radius_km` 0,5–10 km kelipatan 0,5; `null` = pakai `pesanan.radius_antar_default_km`.
+        - `show_contact` (AT2-21): tombol telepon & WhatsApp di halaman lapak, berlaku seketika.
+        Nama usaha, kategori, dan tipe lapak **tidak** bisa diubah di sini — lewat Admin (KPT-138);
+        field lain di body → 422.
+      x-token-scopes: [pedagang]
+      x-rate-limit:
+        - { key: token, limit: 60, window: 1m, code: TERLALU_BANYAK_PERMINTAAN }
+      parameters:
+        - $ref: "#/components/parameters/XAppId"
+        - $ref: "#/components/parameters/XAppVersion"
+        - $ref: "#/components/parameters/XAppPlatform"
+        - $ref: "#/components/parameters/XTimezone"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SellerSettingsPatch"
+            example: { delivery_enabled: true, delivery_fee: 5000, delivery_radius_km: 2.0, show_contact: false }
+      responses:
+        "200":
+          description: Pengaturan terbaru.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SellerSettingsResponse"
+              example:
+                data:
+                  business_name: Es Teh Bu Sri
+                  category: { id: 14, name: "Es & Minuman" }
+                  seller_type: MANGKAL
+                  seller_type_label: Mangkal
+                  delivery_enabled: true
+                  delivery_fee: 5000
+                  delivery_radius_km: 2.0
+                  delivery_radius_default_km: 2.0
+                  show_contact: false
+                  stall_photo_url: https://kakilima.example/media/stall/3e8b1f0c6a2d4e7f9b5c0d1a2e3f4b5c_640.jpg
+                  updated_by_admin: false
+                  timezone: Asia/Jakarta
+                  timezone_label: WIB
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/SellerForbidden"
+        "404":
+          $ref: "#/components/responses/NoSellerProfile"
+        "422":
+          description: Isian tidak valid.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              example:
+                message: Periksa kembali isian Anda.
+                code: DATA_TIDAK_VALID
+                errors:
+                  delivery_fee: ["Ongkir Rp0–Rp50.000."]
+                  delivery_radius_km: ["Radius 0,5–10 km, kelipatan 0,5."]
+        "426":
+          $ref: "#/components/responses/UpgradeRequired"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/ServerError"
+
+  /seller/settings/stall-photo:
+    post:
+      tags: [Lapak]
+      operationId: replaceStallPhoto
+      summary: E51b Ganti foto lapak
+      description: |
+        **Belum diimplementasikan — butuh token scope `pedagang` (KPT-119).** Multipart `photo` wajib
+        (lapak selalu punya foto; tidak ada hapus). JPG/PNG/WebP ≤ 5 MB. Server menyimpan foto asli di
+        folder privat `sellers/stall` dan membuat **dua salinan publik** JPEG yang di-*encode* ulang tanpa
+        metadata (AT2-25, KPT-158): 640 px `media/stall/{acak}_640.jpg` dan 160 px `…_160.jpg`, di disk/prefiks
+        publik `media/` yang terpisah dari folder privat (foto KTP tidak pernah mendapat salinan publik,
+        AT2-27). Respons = `SellerSettingsResponse` dengan `stall_photo_url` = salinan **640 px**; E30 memakai
+        160 px, E31 640 px. Salinan lama dihapus job antrian ± 5 menit kemudian (AT2-28). Gagal membuat
+        salinan → 422 `errors.photo` "Foto tidak bisa dibaca. Coba foto lain." (tidak ada foto setengah jadi).
+      x-token-scopes: [pedagang]
+      x-rate-limit:
+        - { key: token, limit: 60, window: 1m, code: TERLALU_BANYAK_PERMINTAAN }
+      parameters:
+        - $ref: "#/components/parameters/XAppId"
+        - $ref: "#/components/parameters/XAppVersion"
+        - $ref: "#/components/parameters/XAppPlatform"
+        - $ref: "#/components/parameters/XTimezone"
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/StallPhotoForm"
+            encoding:
+              photo:
+                contentType: image/jpeg, image/png, image/webp
+      responses:
+        "200":
+          description: Pengaturan terbaru dengan foto baru.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SellerSettingsResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/SellerForbidden"
+        "404":
+          $ref: "#/components/responses/NoSellerProfile"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
+        "422":
+          description: Foto tidak ada, bukan JPG/PNG/WebP, atau tidak bisa dibaca / dibuatkan salinan publik (AT2-27).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              examples:
+                kosong:
+                  value:
+                    message: Periksa kembali isian Anda.
+                    code: DATA_TIDAK_VALID
+                    errors:
+                      photo: ["Foto lapak wajib diisi."]
+                rusak:
+                  value:
+                    message: Periksa kembali isian Anda.
+                    code: DATA_TIDAK_VALID
+                    errors:
+                      photo: ["Foto tidak bisa dibaca. Coba foto lain."]
+        "426":
+          $ref: "#/components/responses/UpgradeRequired"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/ServerError"
+
 components:
   securitySchemes:
     bearerAuth:
@@ -1889,6 +3315,24 @@ components:
       in: path
       required: true
       description: Id lapak (`id` dari E30).
+      schema:
+        type: integer
+        format: int64
+        minimum: 1
+    ProductId:
+      name: product_id
+      in: path
+      required: true
+      description: Id produk milik lapak sendiri (E40). Milik lapak lain / terhapus → 404.
+      schema:
+        type: integer
+        format: int64
+        minimum: 1
+    SpotId:
+      name: spot_id
+      in: path
+      required: true
+      description: Id tempat milik lapak sendiri (E46). Milik lapak lain / terhapus → 404.
       schema:
         type: integer
         format: int64
@@ -1953,6 +3397,11 @@ components:
         - SUDAH_TERDAFTAR_PEDAGANG
         - NAMA_BELUM_DIISI
         - KONTAK_TIDAK_TERSEDIA
+        - BELUM_BISA_JUALAN
+        - SESI_TIDAK_AKTIF
+        - TEMPAT_SEDANG_DIPAKAI
+        - BATAS_TERCAPAI
+        - DATA_BERUBAH
 
     ErrorResponse:
       type: object
@@ -2017,7 +3466,8 @@ components:
       description: "`IOS` untuk rilis 2."
     ReasonGroup:
       type: string
-      enum: [VERIFIKASI_TOLAK, PEDAGANG_NONAKTIF, AKUN_NONAKTIF, PESANAN_TOLAK]
+      enum: [VERIFIKASI_TOLAK, PEDAGANG_NONAKTIF, AKUN_NONAKTIF, PESANAN_TOLAK, PRODUK_SEMBUNYI]
+      description: "`PRODUK_SEMBUNYI` (0.5.0) dipakai portal Admin untuk menyembunyikan produk (AT2-08); app tidak memanggilnya."
     AreaLevel:
       type: string
       enum: [KELURAHAN, KECAMATAN]
@@ -2780,7 +4230,9 @@ components:
         stall_photo_url:
           type: [string, "null"]
           format: uri
-          description: Foto lapak (thumbnail). `null` → app memakai ilustrasi gerobak umum (AT3-20).
+          description: |
+            URL salinan publik foto lapak **160 px** (`media/stall/{acak}_160.jpg`, AT2-25/27), terpisah dari folder privat
+            (foto KTP & asli foto lapak, KPT-158). `null` bila salinan belum ada → ilustrasi gerobak umum (AT3-20).
         presence:
           $ref: "#/components/schemas/Presence"
         selling_status:
@@ -2957,6 +4409,7 @@ components:
         photo_url:
           type: [string, "null"]
           format: uri
+          description: Salinan publik foto tempat 640 px (`media/spots/{acak}_640.jpg`, AT2-26, KPT-158); `null` bila belum ada salinan.
         lat:
           type: number
         lng:
@@ -3013,7 +4466,9 @@ components:
         stall_photo_url:
           type: [string, "null"]
           format: uri
-          description: Foto lapak; `null` → ilustrasi gerobak umum (AT3-20).
+          description: |
+            URL salinan publik foto lapak **640 px** (`media/stall/{acak}_640.jpg`, AT2-25, KPT-158). `null` bila salinan
+            belum ada → ilustrasi gerobak umum (AT3-20).
         presence:
           description: "`null` bila tidak `LIVE` dan tidak punya tempat tersimpan."
           oneOf:
@@ -3090,7 +4545,7 @@ components:
           type: [string, "null"]
         photo_urls:
           type: array
-          description: Kosong → app memakai ilustrasi makanan pengganti (AT3-20).
+          description: Boleh `[]` — foto produk boleh menyusul (KPT-136); app memakai ilustrasi makanan pengganti (AT3-20).
           items:
             type: string
             format: uri
@@ -3140,6 +4595,1128 @@ components:
       properties:
         data:
           $ref: "#/components/schemas/SellerContact"
+
+
+    # ---- PLAN-02 Lapak & Sesi Jualan (0.5.0) ----
+    HiddenReason:
+      type: string
+      enum: [LOKASI_LAMA, BELUM_JAWAB_PINDAH]
+      description: |
+        Kenapa pin sedang tidak terlihat pembeli (AT2-50/51, KPT-144). `LOKASI_LAMA` = Keliling tanpa posisi
+        > `lokasi.sembunyi_menit`; `BELUM_JAWAB_PINDAH` = Mangkal keluar radius dan belum dijawab >
+        `lokasi.pindah_sembunyi_menit`. Bukan status.
+    PendingQuestion:
+      type: string
+      enum: [PINDAH_TEMPAT]
+      description: Pertanyaan yang menunggu jawaban pedagang ("Anda pindah tempat?").
+    NeedsConfirmation:
+      type: string
+      enum: [JUALAN_DI_SINI, MANGKAL_DI_SINI]
+      description: |
+        `JUALAN_DI_SINI` (E22): sesi sudah berjalan sebagai Keliling sementara, app membuka lembar H16.
+        `MANGKAL_DI_SINI` (E23): mode belum berubah, app membuka lembar H17.
+    LocationTrigger:
+      type: string
+      enum: [GPS_BERKALA, MANUAL, GEOFENCE_KELUAR, GEOFENCE_MASUK, APP_DIBUKA]
+    MoveAnswer:
+      type: string
+      enum: [MANGKAL_DI_SINI, KELILING, BERHENTI]
+    SessionEndReason:
+      type: string
+      enum:
+        - PEDAGANG
+        - PINDAH_TEMPAT_BERHENTI
+        - AUTO_TANPA_LOKASI
+        - AUTO_JADWAL_SELESAI
+        - AUTO_MANGKAL_MAKS
+        - ADMIN_NONAKTIF
+        - AKUN_NONAKTIF
+        - ADMIN_HENTIKAN
+      description: Alasan sesi berakhir (PLAN-02 §4.1); atribut sesi, bukan status.
+    SessionSpot:
+      type: object
+      required: [id, name, landmark, lat, lng]
+      properties:
+        id:
+          type: integer
+          format: int64
+        name:
+          type: string
+        landmark:
+          type: [string, "null"]
+        lat:
+          type: number
+        lng:
+          type: number
+    SellingSession:
+      type: object
+      required:
+        - id
+        - started_at
+        - selling_status
+        - selling_status_label
+        - selling_mode
+        - selling_mode_label
+        - status_text
+        - position
+        - location_at
+        - spot
+        - geofence_radius_m
+        - delivery_available_now
+        - delivery_toggle_visible
+        - auto_end_at
+        - visible_to_buyers
+        - hidden_reason
+        - hidden_text
+        - pending_question
+        - other_device_active
+        - timezone
+        - timezone_label
+      description: Sesi jualan yang sedang berjalan (STATUS_FLOW §3, §3.1). Waktu memakai offset zona lapak.
+      properties:
+        id:
+          type: integer
+          format: int64
+        started_at:
+          type: string
+          format: date-time
+        selling_status:
+          type: string
+          enum: [BERJUALAN, ISTIRAHAT]
+        selling_status_label:
+          type: string
+        selling_mode:
+          $ref: "#/components/schemas/SellingMode"
+        selling_mode_label:
+          type: string
+        status_text:
+          type: string
+          examples: ["Sedang mangkal di Depan SDN 3", "Sedang keliling", "Sedang istirahat"]
+        position:
+          $ref: "#/components/schemas/LatLng"
+        location_at:
+          type: string
+          format: date-time
+          description: Posisi terakhir diterima (Keliling) / tempat dipilih (Mangkal).
+        spot:
+          description: Tempat yang dipakai (hanya Mangkal).
+          oneOf:
+            - $ref: "#/components/schemas/SessionSpot"
+            - type: "null"
+        geofence_radius_m:
+          type: integer
+          description: "`lokasi.mangkal_radius_m` saat ini — radius geofence yang dipasang app."
+        delivery_available_now:
+          type: boolean
+          description: Sakelar "Bisa antar sekarang" (direset ke `delivery_enabled` tiap Mulai Jualan).
+        delivery_toggle_visible:
+          type: boolean
+          description: Sakelar ditampilkan di kartu sesi (`delivery_enabled` dan `BERJUALAN`, AT2-30).
+        auto_end_at:
+          type: string
+          format: date-time
+          description: Sesi berakhir otomatis pada waktu ini bila tidak ada kabar (AT2-52..54).
+        visible_to_buyers:
+          type: boolean
+          description: Pin sedang terlihat pembeli (dihitung saat permintaan, AT2-50).
+        hidden_reason:
+          oneOf:
+            - $ref: "#/components/schemas/HiddenReason"
+            - type: "null"
+        hidden_text:
+          type: [string, "null"]
+          description: Baris kuning di kartu sesi (AT2-51) beserta cara memperbaikinya; `null` bila terlihat.
+        pending_question:
+          oneOf:
+            - $ref: "#/components/schemas/PendingQuestion"
+            - type: "null"
+        other_device_active:
+          type: boolean
+          description: Posisi dari HP lain (token lain) diterima dalam 2 menit terakhir (AT2-62). Informasi saja.
+        timezone:
+          $ref: "#/components/schemas/TimezoneId"
+        timezone_label:
+          $ref: "#/components/schemas/TimezoneLabel"
+    SessionEnded:
+      type: object
+      required: [ended_at, end_reason, text, spot_name, last_location_at]
+      description: |
+        Info H28 saat OFFLINE: sesi terakhir diakhiri sistem/Admin (bukan oleh pedagang) dalam 12 jam terakhir
+        dan belum ada sesi baru; selain itu E21 `last_session_end = null`.
+      properties:
+        ended_at:
+          type: string
+          format: date-time
+        end_reason:
+          $ref: "#/components/schemas/SessionEndReason"
+        text:
+          type: string
+          examples: ["Sesi diakhiri otomatis karena lokasi Anda lama tidak terkirim."]
+        spot_name:
+          type: [string, "null"]
+          description: Tempat yang dipakai saat sesi berakhir (Mangkal).
+        last_location_at:
+          type: [string, "null"]
+          format: date-time
+          description: Posisi terakhir diterima sebelum berakhir.
+    SpotSuggestion:
+      type: object
+      required: [name, area_code, area_label, lat, lng]
+      description: Usulan tempat dari posisi sekarang. `name` cadangan server (KPT-148); app mengutamakan geocoder HP.
+      properties:
+        name:
+          type: string
+        area_code:
+          type: [string, "null"]
+        area_label:
+          type: [string, "null"]
+        lat:
+          type: number
+        lng:
+          type: number
+    SpotAutoRemoved:
+      type: object
+      required: [id, name]
+      description: Tempat lama yang dihapus otomatis karena batas 10 (KPT-139) — toast "Tempat lama {nama} dihapus".
+      properties:
+        id:
+          type: integer
+          format: int64
+        name:
+          type: string
+    HomeDelivery:
+      type: object
+      required: [enabled, fee, radius_km, radius_is_default]
+      properties:
+        enabled:
+          type: boolean
+        fee:
+          type: integer
+          minimum: 0
+        radius_km:
+          type: number
+          description: Radius yang berlaku (isian lapak, atau parameter bila kosong).
+        radius_is_default:
+          type: boolean
+    ProductsSummary:
+      type: object
+      required: [available, unavailable, hidden_by_admin, without_photo, label]
+      properties:
+        available:
+          type: integer
+        unavailable:
+          type: integer
+        hidden_by_admin:
+          type: integer
+        without_photo:
+          type: integer
+        label:
+          type: string
+          examples: ["4 tersedia · 1 habis", "Belum ada dagangan"]
+    SellerHome:
+      type: object
+      required:
+        - selling_status
+        - selling_status_label
+        - session
+        - last_session_end
+        - delivery
+        - show_contact
+        - products_summary
+        - spots_count
+        - last_selling_mode
+        - timezone
+        - timezone_label
+      properties:
+        selling_status:
+          $ref: "#/components/schemas/SellingStatus"
+        selling_status_label:
+          type: string
+        session:
+          oneOf:
+            - $ref: "#/components/schemas/SellingSession"
+            - type: "null"
+        last_session_end:
+          description: Sesi terakhir diakhiri sistem/Admin dan belum ada sesi baru; selain itu `null`.
+          oneOf:
+            - $ref: "#/components/schemas/SessionEnded"
+            - type: "null"
+        delivery:
+          $ref: "#/components/schemas/HomeDelivery"
+        show_contact:
+          type: boolean
+        products_summary:
+          $ref: "#/components/schemas/ProductsSummary"
+        spots_count:
+          type: integer
+        last_selling_mode:
+          oneOf:
+            - $ref: "#/components/schemas/SellingMode"
+            - type: "null"
+        timezone:
+          $ref: "#/components/schemas/TimezoneId"
+        timezone_label:
+          $ref: "#/components/schemas/TimezoneLabel"
+    SellerHomeResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: "#/components/schemas/SellerHome"
+    SessionStartBody:
+      type: object
+      additionalProperties: false
+      required: [lat, lng]
+      properties:
+        lat:
+          type: number
+          minimum: -11
+          maximum: 6
+        lng:
+          type: number
+          minimum: 95
+          maximum: 141
+        accuracy_m:
+          type: [integer, "null"]
+          minimum: 0
+          maximum: 10000
+        device_name:
+          type: [string, "null"]
+          maxLength: 60
+          description: Nama HP untuk riwayat sesi (opsional).
+    SessionStartResult:
+      type: object
+      required: [session, needs_confirmation, suggestion, already_running]
+      properties:
+        session:
+          $ref: "#/components/schemas/SellingSession"
+        needs_confirmation:
+          description: "`JUALAN_DI_SINI` atau `null`."
+          oneOf:
+            - $ref: "#/components/schemas/NeedsConfirmation"
+            - type: "null"
+        suggestion:
+          oneOf:
+            - $ref: "#/components/schemas/SpotSuggestion"
+            - type: "null"
+        already_running:
+          type: boolean
+    SessionStartResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: "#/components/schemas/SessionStartResult"
+    NewSpotInput:
+      type: object
+      additionalProperties: false
+      properties:
+        name:
+          type: [string, "null"]
+          maxLength: 60
+          description: Kosong → nama otomatis (AT2-14).
+        landmark:
+          type: [string, "null"]
+          maxLength: 120
+    SessionModeBody:
+      type: object
+      additionalProperties: false
+      required: [mode, lat, lng]
+      properties:
+        mode:
+          $ref: "#/components/schemas/SellingMode"
+        lat:
+          type: number
+          minimum: -11
+          maximum: 6
+        lng:
+          type: number
+          minimum: 95
+          maximum: 141
+        accuracy_m:
+          type: [integer, "null"]
+          minimum: 0
+          maximum: 10000
+        spot_id:
+          type: [integer, "null"]
+          format: int64
+          description: Hanya `MANGKAL`; tidak boleh bersama `new_spot`.
+        new_spot:
+          description: Hanya `MANGKAL` — "Ya, mangkal di sini" dari lembar H16/H17.
+          oneOf:
+            - $ref: "#/components/schemas/NewSpotInput"
+            - type: "null"
+    SessionModeResult:
+      type: object
+      required: [session, needs_confirmation, suggestion, spot_created, spot_reused, spot_auto_removed]
+      properties:
+        session:
+          $ref: "#/components/schemas/SellingSession"
+        needs_confirmation:
+          description: "`MANGKAL_DI_SINI` (mode belum berubah) atau `null`."
+          oneOf:
+            - $ref: "#/components/schemas/NeedsConfirmation"
+            - type: "null"
+        suggestion:
+          oneOf:
+            - $ref: "#/components/schemas/SpotSuggestion"
+            - type: "null"
+        spot_created:
+          type: boolean
+        spot_reused:
+          type: boolean
+          description: "`new_spot` dikirim tetapi tempat tersimpan dalam radius dipakai (AT2-11): \"Memakai tempat: {nama}\"."
+        spot_auto_removed:
+          oneOf:
+            - $ref: "#/components/schemas/SpotAutoRemoved"
+            - type: "null"
+    SessionModeResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: "#/components/schemas/SessionModeResult"
+    SessionLocationBody:
+      type: object
+      additionalProperties: false
+      required: [lat, lng, trigger]
+      properties:
+        lat:
+          type: number
+          minimum: -11
+          maximum: 6
+        lng:
+          type: number
+          minimum: 95
+          maximum: 141
+        accuracy_m:
+          type: [integer, "null"]
+          minimum: 0
+          maximum: 10000
+        recorded_at:
+          type: [string, "null"]
+          format: date-time
+          description: Waktu posisi diambil HP (offset apa pun). Kosong = waktu server. > 2 menit di depan → 422.
+        trigger:
+          $ref: "#/components/schemas/LocationTrigger"
+    SessionLocationResult:
+      type: object
+      required: [accepted, visible_to_buyers, hidden_reason, pending_question, auto_end_at]
+      properties:
+        accepted:
+          type: boolean
+          description: "`false` bila diabaikan (terlalu sering, lebih lama dari titik tersimpan, GPS melompat) — bukan error."
+        visible_to_buyers:
+          type: boolean
+        hidden_reason:
+          oneOf:
+            - $ref: "#/components/schemas/HiddenReason"
+            - type: "null"
+        pending_question:
+          oneOf:
+            - $ref: "#/components/schemas/PendingQuestion"
+            - type: "null"
+        auto_end_at:
+          type: string
+          format: date-time
+    SessionLocationResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: "#/components/schemas/SessionLocationResult"
+    MoveAnswerBody:
+      type: object
+      additionalProperties: false
+      required: [answer]
+      properties:
+        answer:
+          $ref: "#/components/schemas/MoveAnswer"
+        lat:
+          type: [number, "null"]
+          minimum: -11
+          maximum: 6
+          description: Wajib untuk `MANGKAL_DI_SINI` dan `KELILING`; opsional untuk `BERHENTI`.
+        lng:
+          type: [number, "null"]
+          minimum: 95
+          maximum: 141
+        accuracy_m:
+          type: [integer, "null"]
+          minimum: 0
+          maximum: 10000
+    MoveAnswerResult:
+      type: object
+      required: [session, spot_created, spot_auto_removed]
+      properties:
+        session:
+          description: "`null` setelah `BERHENTI` atau bila sudah OFFLINE."
+          oneOf:
+            - $ref: "#/components/schemas/SellingSession"
+            - type: "null"
+        spot_created:
+          type: boolean
+        spot_auto_removed:
+          oneOf:
+            - $ref: "#/components/schemas/SpotAutoRemoved"
+            - type: "null"
+    MoveAnswerResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: "#/components/schemas/MoveAnswerResult"
+    OptionalPositionBody:
+      type: object
+      additionalProperties: false
+      description: "`lat` dan `lng` dikirim bersama atau tidak sama sekali."
+      properties:
+        lat:
+          type: [number, "null"]
+          minimum: -11
+          maximum: 6
+        lng:
+          type: [number, "null"]
+          minimum: 95
+          maximum: 141
+        accuracy_m:
+          type: [integer, "null"]
+          minimum: 0
+          maximum: 10000
+    SessionData:
+      type: object
+      required: [session]
+      properties:
+        session:
+          $ref: "#/components/schemas/SellingSession"
+    SessionResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: "#/components/schemas/SessionData"
+    SessionStopResult:
+      type: object
+      required: [selling_status, selling_status_label]
+      properties:
+        selling_status:
+          type: string
+          enum: [OFFLINE]
+        selling_status_label:
+          type: string
+    SessionStopResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: "#/components/schemas/SessionStopResult"
+    DeliveryNowBody:
+      type: object
+      additionalProperties: false
+      required: [available]
+      properties:
+        available:
+          type: boolean
+    ProductPhoto:
+      type: object
+      required: [id, url, thumb_url]
+      properties:
+        id:
+          type: integer
+          format: int64
+        url:
+          type: string
+          format: uri
+          description: Salinan publik JPEG sisi terpanjang 640 px (`media/products/…_640.jpg`, AT2-26).
+        thumb_url:
+          type: string
+          format: uri
+          description: Salinan publik JPEG sisi terpanjang 160 px (daftar H22/W13).
+    ProductHiddenByAdmin:
+      type: object
+      required: [reason_code, reason, note, at]
+      description: Produk disembunyikan Admin (AT2-08) — pedagang tidak bisa menampilkannya kembali.
+      properties:
+        reason_code:
+          type: string
+          description: Kode dari grup `PRODUK_SEMBUNYI`.
+        reason:
+          type: string
+          examples: [Foto tidak pantas]
+        note:
+          type: [string, "null"]
+        at:
+          type: string
+          format: date-time
+    OwnProduct:
+      type: object
+      required:
+        - id
+        - name
+        - price
+        - price_label
+        - unit
+        - description
+        - photos
+        - is_available
+        - availability_label
+        - track_stock
+        - stock_qty
+        - sort_order
+        - hidden_by_admin
+        - updated_by_admin
+        - updated_at
+      properties:
+        id:
+          type: integer
+          format: int64
+        updated_at:
+          type: string
+          format: date-time
+          description: Dikirim kembali sebagai kunci optimistik di E42 (`VersionStamp`). E43 Tersedia/Habis tidak memakainya.
+        name:
+          type: string
+        price:
+          type: integer
+          minimum: 100
+          maximum: 10000000
+        price_label:
+          type: string
+          examples: [Rp15.000]
+        unit:
+          type: [string, "null"]
+        description:
+          type: [string, "null"]
+        photos:
+          type: array
+          maxItems: 5
+          description: Boleh kosong (KPT-136) — app menampilkan "Belum ada foto" + ilustrasi.
+          items:
+            $ref: "#/components/schemas/ProductPhoto"
+        is_available:
+          type: boolean
+        availability_label:
+          type: string
+          enum: [Tersedia, Habis]
+        track_stock:
+          type: boolean
+        stock_qty:
+          type: [integer, "null"]
+          minimum: 0
+          maximum: 9999
+          description: Hanya bila `track_stock`; tidak pernah dikirim ke pembeli (KPT-127).
+        sort_order:
+          type: integer
+        hidden_by_admin:
+          oneOf:
+            - $ref: "#/components/schemas/ProductHiddenByAdmin"
+            - type: "null"
+        updated_by_admin:
+          type: boolean
+          description: Terakhir diubah Admin — label "Diubah Admin" (AT2-24).
+    OwnProductResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: "#/components/schemas/OwnProduct"
+    OwnProductListMeta:
+      type: object
+      required: [count, available, unavailable, hidden_by_admin, without_photo, max, timezone, timezone_label]
+      properties:
+        count:
+          type: integer
+        available:
+          type: integer
+        unavailable:
+          type: integer
+        hidden_by_admin:
+          type: integer
+        without_photo:
+          type: integer
+        max:
+          type: integer
+          description: Batas produk aktif per lapak (konfigurasi, awal 200).
+        timezone:
+          $ref: "#/components/schemas/TimezoneId"
+        timezone_label:
+          $ref: "#/components/schemas/TimezoneLabel"
+    OwnProductListResponse:
+      type: object
+      required: [data, meta]
+      properties:
+        data:
+          type: array
+          maxItems: 200
+          items:
+            $ref: "#/components/schemas/OwnProduct"
+        meta:
+          $ref: "#/components/schemas/OwnProductListMeta"
+    ProductCreateForm:
+      type: object
+      required: [name, price]
+      properties:
+        name:
+          type: string
+          minLength: 2
+          maxLength: 60
+        price:
+          type: integer
+          minimum: 100
+          maximum: 10000000
+          description: Rupiah, bilangan bulat tanpa titik.
+        unit:
+          type: string
+          maxLength: 20
+          examples: [porsi]
+        description:
+          type: string
+          maxLength: 300
+        photos[]:
+          type: array
+          maxItems: 5
+          items:
+            type: string
+            format: binary
+          description: 0–5 foto JPG/PNG/WebP ≤ 5 MB masing-masing.
+        track_stock:
+          type: boolean
+          default: false
+        stock_qty:
+          type: integer
+          minimum: 0
+          maximum: 9999
+          description: Wajib bila `track_stock = true`.
+    ProductUpdateForm:
+      type: object
+      properties:
+        updated_at:
+          type: string
+          format: date-time
+          description: Kunci optimistik (lihat `VersionStamp`). Berbeda dengan yang tersimpan → 409 `DATA_BERUBAH`.
+        name:
+          type: string
+          minLength: 2
+          maxLength: 60
+        price:
+          type: integer
+          minimum: 100
+          maximum: 10000000
+        unit:
+          type: string
+          maxLength: 20
+          description: Kosong = dihapus.
+        description:
+          type: string
+          maxLength: 300
+          description: Kosong = dihapus.
+        photos[]:
+          type: array
+          maxItems: 5
+          items:
+            type: string
+            format: binary
+        remove_photo_ids[]:
+          type: array
+          items:
+            type: integer
+            format: int64
+        photo_order[]:
+          type: array
+          items:
+            type: integer
+            format: int64
+          description: Urutan foto lama yang tersisa; bila dikirim harus memuat semuanya.
+        track_stock:
+          type: boolean
+        stock_qty:
+          type: integer
+          minimum: 0
+          maximum: 9999
+    ProductAvailabilityBody:
+      type: object
+      additionalProperties: false
+      required: [is_available]
+      properties:
+        is_available:
+          type: boolean
+    ProductOrderBody:
+      type: object
+      additionalProperties: false
+      required: [ids]
+      properties:
+        ids:
+          type: array
+          maxItems: 200
+          items:
+            type: integer
+            format: int64
+    OwnSpotSchedule:
+      type: object
+      required: [days, days_label, start, end, crosses_midnight]
+      description: Baris jadwal (jam setempat lapak); baris dengan jam sama digabung per hari.
+      properties:
+        days:
+          type: array
+          minItems: 1
+          items:
+            type: integer
+            minimum: 1
+            maximum: 7
+          description: Hari mulai, 1 = Senin … 7 = Minggu.
+        days_label:
+          type: string
+          examples: ["Sen–Jum", "Sab, Min", "Setiap hari"]
+        start:
+          type: string
+          pattern: '^\d{2}:\d{2}$'
+        end:
+          type: string
+          pattern: '^\d{2}:\d{2}$'
+        crosses_midnight:
+          type: boolean
+          description: "`end` ≤ `start` — selesai keesokan hari (label \"selesai besok pagi\")."
+    OwnSpot:
+      type: object
+      required:
+        - id
+        - name
+        - address
+        - landmark
+        - photo_url
+        - lat
+        - lng
+        - area_label
+        - is_primary
+        - is_current
+        - last_used_at
+        - schedules
+        - schedule_label
+        - updated_by_admin
+        - updated_at
+      properties:
+        id:
+          type: integer
+          format: int64
+        name:
+          type: string
+          maxLength: 60
+        address:
+          type: [string, "null"]
+          maxLength: 160
+        landmark:
+          type: [string, "null"]
+          maxLength: 120
+        updated_at:
+          type: string
+          format: date-time
+          description: Dikirim kembali sebagai kunci optimistik di E48/E50 (`VersionStamp`); jadwal baru juga memperbaruinya.
+        photo_url:
+          type: [string, "null"]
+          format: uri
+          description: Salinan publik foto tempat 640 px (`media/spots/{acak}_640.jpg`, AT2-26); `null` bila belum ada.
+        lat:
+          type: number
+        lng:
+          type: number
+        area_label:
+          type: [string, "null"]
+        is_primary:
+          type: boolean
+        is_current:
+          type: boolean
+          description: Sedang dipakai sesi Mangkal (tidak bisa dihapus).
+        last_used_at:
+          type: [string, "null"]
+          format: date-time
+        schedules:
+          type: array
+          items:
+            $ref: "#/components/schemas/OwnSpotSchedule"
+        schedule_label:
+          type: string
+          description: Ringkasan ("Sen–Jum 16.00–21.00"), atau "Jadwal tidak tetap" bila kosong.
+        updated_by_admin:
+          type: boolean
+    OwnSpotResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: "#/components/schemas/OwnSpot"
+    OwnSpotListMeta:
+      type: object
+      required: [count, max, replace_candidate, timezone, timezone_label]
+      properties:
+        count:
+          type: integer
+        max:
+          type: integer
+          description: Batas tempat aktif per lapak (konfigurasi, awal 10).
+        replace_candidate:
+          description: |
+            Saat tempat sudah penuh (`count ≥ max`): tempat yang akan dihapus otomatis bila pedagang menyimpan
+            tempat baru dari lokasi (KPT-139 — bukan utama, tanpa jadwal, tidak sedang dipakai, paling lama
+            tidak dipakai), agar H25 bisa menulis "Tempat baru akan menggantikan {nama}". `null` bila belum
+            penuh, atau penuh tetapi tidak ada yang bisa diganti (tempat baru akan ditolak 422).
+          oneOf:
+            - $ref: "#/components/schemas/SpotAutoRemoved"
+            - type: "null"
+        timezone:
+          $ref: "#/components/schemas/TimezoneId"
+        timezone_label:
+          $ref: "#/components/schemas/TimezoneLabel"
+    OwnSpotListResponse:
+      type: object
+      required: [data, meta]
+      properties:
+        data:
+          type: array
+          maxItems: 10
+          items:
+            $ref: "#/components/schemas/OwnSpot"
+        meta:
+          $ref: "#/components/schemas/OwnSpotListMeta"
+    SpotCreateForm:
+      type: object
+      required: [lat, lng]
+      properties:
+        name:
+          type: string
+          maxLength: 60
+          description: Dari geocoder HP; kosong → nama otomatis.
+        address:
+          type: string
+          maxLength: 160
+          description: Alamat dari geocoder HP (opsional).
+        landmark:
+          type: string
+          maxLength: 120
+        lat:
+          type: number
+          minimum: -11
+          maximum: 6
+        lng:
+          type: number
+          minimum: 95
+          maximum: 141
+        photo:
+          type: string
+          format: binary
+    SpotSaveResult:
+      type: object
+      required: [spot, reused_existing, spot_auto_removed]
+      properties:
+        spot:
+          $ref: "#/components/schemas/OwnSpot"
+        reused_existing:
+          type: boolean
+          description: "Tempat tersimpan dalam radius dipakai (AT2-11) — \"Memakai tempat: {nama}\"."
+        spot_auto_removed:
+          oneOf:
+            - $ref: "#/components/schemas/SpotAutoRemoved"
+            - type: "null"
+    SpotSaveResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: "#/components/schemas/SpotSaveResult"
+    SpotUpdateForm:
+      type: object
+      properties:
+        updated_at:
+          type: string
+          format: date-time
+          description: Kunci optimistik (lihat `VersionStamp`).
+        name:
+          type: string
+          minLength: 2
+          maxLength: 60
+        address:
+          type: string
+          maxLength: 160
+          description: Kosong = dihapus.
+        landmark:
+          type: string
+          maxLength: 120
+          description: Kosong = dihapus.
+        photo:
+          type: string
+          format: binary
+        remove_photo:
+          type: boolean
+        is_primary:
+          type: boolean
+    SpotScheduleInput:
+      type: object
+      additionalProperties: false
+      required: [days, start, end]
+      properties:
+        days:
+          type: array
+          minItems: 1
+          maxItems: 7
+          items:
+            type: integer
+            minimum: 1
+            maximum: 7
+        start:
+          type: string
+          pattern: '^\d{2}:\d{2}$'
+          examples: ["18:00"]
+        end:
+          type: string
+          pattern: '^\d{2}:\d{2}$'
+          examples: ["02:00"]
+    SpotSchedulesBody:
+      type: object
+      additionalProperties: false
+      required: [schedules]
+      properties:
+        schedules:
+          type: array
+          maxItems: 14
+          items:
+            $ref: "#/components/schemas/SpotScheduleInput"
+        updated_at:
+          $ref: "#/components/schemas/VersionStamp"
+    ScheduleWarning:
+      type: object
+      required: [day, day_label, other_spot_id, other_spot_name, start, end, message]
+      description: |
+        Jadwal tempat **lain** yang jamnya bertumpuk dengan jadwal yang baru disimpan (AT2-13: peringatan,
+        bukan penolakan). `day` = hari mulainya jam yang bertumpuk; `start`/`end` = jadwal tempat lain itu.
+      properties:
+        day:
+          type: integer
+          minimum: 1
+          maximum: 7
+        day_label:
+          type: string
+          examples: [Minggu]
+        other_spot_id:
+          type: integer
+          format: int64
+        other_spot_name:
+          type: string
+        start:
+          type: string
+          pattern: '^\d{2}:\d{2}$'
+        end:
+          type: string
+          pattern: '^\d{2}:\d{2}$'
+        message:
+          type: string
+          examples: ["Minggu bertumpuk dengan jadwal di Depan SDN 3 (18.00–02.00)."]
+    SpotSchedulesResult:
+      type: object
+      required: [spot, warnings]
+      properties:
+        spot:
+          $ref: "#/components/schemas/OwnSpot"
+        warnings:
+          type: array
+          items:
+            $ref: "#/components/schemas/ScheduleWarning"
+    SpotSchedulesResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: "#/components/schemas/SpotSchedulesResult"
+    VersionStamp:
+      type: [string, "null"]
+      format: date-time
+      description: |
+        Kunci optimistik: `updated_at` item seperti yang dimuat klien (E40/E46). Bila dikirim dan berbeda
+        dengan yang tersimpan (diubah orang lain — pedagang di HP lain atau Admin saat pendampingan) → 409
+        `DATA_BERUBAH`; klien memuat ulang. Tidak dikirim = tanpa pemeriksaan. Dibandingkan sampai mikrodetik.
+    SellerSettings:
+      type: object
+      required:
+        - business_name
+        - category
+        - seller_type
+        - seller_type_label
+        - delivery_enabled
+        - delivery_fee
+        - delivery_radius_km
+        - delivery_radius_default_km
+        - show_contact
+        - stall_photo_url
+        - updated_by_admin
+        - timezone
+        - timezone_label
+      description: |
+        Isi H24 Pengaturan Lapak. Nama usaha, kategori, dan tipe lapak hanya untuk dibaca — diubah lewat
+        Admin (KPT-138).
+      properties:
+        business_name:
+          type: string
+        category:
+          $ref: "#/components/schemas/CategoryRef"
+        seller_type:
+          $ref: "#/components/schemas/SellerType"
+        seller_type_label:
+          type: string
+        updated_by_admin:
+          type: boolean
+          description: Pengaturan terakhir diubah Admin — label "Diubah Admin" (AT2-24).
+        timezone:
+          $ref: "#/components/schemas/TimezoneId"
+        timezone_label:
+          $ref: "#/components/schemas/TimezoneLabel"
+        delivery_enabled:
+          type: boolean
+        delivery_fee:
+          type: integer
+          minimum: 0
+          maximum: 50000
+        delivery_radius_km:
+          type: [number, "null"]
+          description: "`null` = pakai parameter `pesanan.radius_antar_default_km`."
+        delivery_radius_default_km:
+          type: number
+          description: Nilai parameter saat ini.
+        show_contact:
+          type: boolean
+        stall_photo_url:
+          type: [string, "null"]
+          format: uri
+          description: Salinan publik foto lapak 640 px (`media/stall/{acak}_640.jpg`, AT2-25, KPT-158) untuk pratinjau H24; `null` bila belum ada salinan.
+    SellerSettingsResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: "#/components/schemas/SellerSettings"
+    SellerSettingsPatch:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        delivery_enabled:
+          type: boolean
+        delivery_fee:
+          type: integer
+          minimum: 0
+          maximum: 50000
+        delivery_radius_km:
+          type: [number, "null"]
+          minimum: 0.5
+          maximum: 10
+          multipleOf: 0.5
+        show_contact:
+          type: boolean
+    StallPhotoForm:
+      type: object
+      required: [photo]
+      properties:
+        photo:
+          type: string
+          format: binary
+          description: JPG/PNG/WebP ≤ 5 MB.
 
   responses:
     Unauthorized:
@@ -3266,3 +5843,168 @@ components:
           example:
             message: Maaf, terjadi gangguan. Coba lagi.
             code: KESALAHAN_SERVER
+    SellerForbidden:
+      description: Scope token bukan `pedagang`, atau akun dinonaktifkan.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+          examples:
+            scope:
+              value:
+                message: Anda tidak punya akses untuk aksi ini.
+                code: TIDAK_DIIZINKAN
+            akun:
+              value:
+                message: Akun Anda dinonaktifkan. Hubungi Admin.
+                code: AKUN_DINONAKTIFKAN
+    CannotSell:
+      description: |
+        Scope salah, akun dinonaktifkan, atau lapak belum boleh berjualan (AT2-31, AT2-63) —
+        app menghentikan layanan lokasi saat menerima 403.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+          examples:
+            menunggu:
+              value:
+                message: Lapak Anda masih diperiksa Admin.
+                code: BELUM_BISA_JUALAN
+            nonaktif:
+              value:
+                message: "Lapak Anda dinonaktifkan Admin: Melanggar aturan. Hubungi Admin."
+                code: BELUM_BISA_JUALAN
+            akun:
+              value:
+                message: Akun Anda dinonaktifkan. Hubungi Admin.
+                code: AKUN_DINONAKTIFKAN
+            scope:
+              value:
+                message: Anda tidak punya akses untuk aksi ini.
+                code: TIDAK_DIIZINKAN
+    NoSellerProfile:
+      description: Akun belum punya profil pedagang.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+          example:
+            message: Anda belum mendaftar sebagai pedagang.
+            code: TIDAK_DITEMUKAN
+    SessionNotActive:
+      description: Lapak sedang tidak berjualan.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+          example:
+            message: Anda sedang tidak berjualan.
+            code: SESI_TIDAK_AKTIF
+    SessionConflict:
+      description: Sedang tidak berjualan, atau aksi tidak tersedia saat Istirahat.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+          examples:
+            offline:
+              value:
+                message: Anda sedang tidak berjualan.
+                code: SESI_TIDAK_AKTIF
+            istirahat:
+              value:
+                message: Tekan Lanjut dulu.
+                code: TRANSISI_TIDAK_SAH
+    PositionValidationError:
+      description: Posisi tidak lengkap, di luar Indonesia, atau `recorded_at` terlalu jauh di depan.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+          example:
+            message: Periksa kembali isian Anda.
+            code: DATA_TIDAK_VALID
+            errors:
+              lat: ["Lokasi di luar jangkauan layanan."]
+    SpotLimitOrValidationError:
+      description: Isian tidak valid (termasuk foto E47 yang tidak bisa dibaca, AT2-27), atau tempat sudah 10 dan tidak ada yang bisa dihapus otomatis.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+          examples:
+            batas:
+              value:
+                message: Tempat mangkal sudah 10. Hapus tempat yang tidak dipakai lagi di menu Tempat mangkal saya.
+                code: BATAS_TERCAPAI
+            isian:
+              value:
+                message: Periksa kembali isian Anda.
+                code: DATA_TIDAK_VALID
+                errors:
+                  lat: ["Lokasi di luar jangkauan layanan."]
+            foto_rusak:
+              value:
+                message: Periksa kembali isian Anda.
+                code: DATA_TIDAK_VALID
+                errors:
+                  photo: ["Foto tidak bisa dibaca. Coba foto lain."]
+    ProductValidationError:
+      description: Isian dagangan tidak valid (termasuk foto yang tidak bisa dibaca, AT2-27), atau batas produk/foto tercapai.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+          examples:
+            isian:
+              value:
+                message: Periksa kembali isian Anda.
+                code: DATA_TIDAK_VALID
+                errors:
+                  name: ["Nama dagangan 2–60 huruf."]
+                  price: ["Harga Rp100 sampai Rp10.000.000."]
+            produk:
+              value:
+                message: Dagangan sudah 200. Hapus yang tidak dijual lagi.
+                code: BATAS_TERCAPAI
+            foto:
+              value:
+                message: Foto paling banyak 5.
+                code: BATAS_TERCAPAI
+            foto_rusak:
+              value:
+                message: Periksa kembali isian Anda.
+                code: DATA_TIDAK_VALID
+                errors:
+                  photos: ["Foto tidak bisa dibaca. Coba foto lain."]
+    PhotoValidationError:
+      description: Isian tidak valid, atau foto tidak bisa dibaca / dibuatkan salinan publik (AT2-27).
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+          examples:
+            isian:
+              value:
+                message: Periksa kembali isian Anda.
+                code: DATA_TIDAK_VALID
+                errors:
+                  name: ["Nama tempat 2–60 huruf."]
+            foto:
+              value:
+                message: Periksa kembali isian Anda.
+                code: DATA_TIDAK_VALID
+                errors:
+                  photo: ["Foto tidak bisa dibaca. Coba foto lain."]
+    DataChanged:
+      description: |
+        Kunci optimistik: `updated_at` yang dikirim berbeda dengan yang tersimpan — item sudah diubah orang lain
+        (HP lain atau Admin saat pendampingan). Klien memuat ulang lalu mengulang perubahan.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+          example:
+            message: Data ini baru saja diubah. Muat ulang lalu coba lagi.
+            code: DATA_BERUBAH

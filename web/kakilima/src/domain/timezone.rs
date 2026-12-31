@@ -101,6 +101,26 @@ impl SellerTimezone {
     }
 }
 
+/// PLAN-02 AT2-33: the nearest kecamatan with coordinates counts only within this distance.
+pub const AUTO_ZONE_MAX_DISTANCE_M: f64 = 50_000.0;
+
+/// AT2-33, on every Mulai Jualan: the stall's new zone, or `None` to keep the stored one. A zone
+/// corrected by Admin is never overwritten; no area within 50 km keeps the zone as it is.
+/// `nearest` is the zone of the nearest area with coordinates and its distance in metres.
+pub fn zone_on_start(
+    current: SellerTimezone,
+    set_by_admin: bool,
+    nearest: Option<(SellerTimezone, f64)>,
+) -> Option<SellerTimezone> {
+    if set_by_admin {
+        return None;
+    }
+    nearest
+        .filter(|(_, distance)| *distance <= AUTO_ZONE_MAX_DISTANCE_M)
+        .map(|(zone, _)| zone)
+        .filter(|zone| *zone != current)
+}
+
 /// The zone for objects that belong to the user (notifications, profile, `server_time`):
 /// any valid IANA zone from `X-Timezone`, otherwise `Asia/Jakarta`.
 pub fn display_zone(header: Option<&str>) -> TimeZone {
@@ -242,6 +262,18 @@ mod tests {
         );
         assert_eq!(format_in(at, &display_zone(Some(""))), "2026-11-17T09:30:00+07:00");
         assert_eq!(format_in(at, &display_zone(None)), "2026-11-17T09:30:00+07:00");
+    }
+
+    #[test]
+    fn the_first_position_updates_an_automatic_zone() {
+        use SellerTimezone::{Wib, Wita};
+        // U2-30: OTOMATIS WIB starting in Makassar → WITA; ADMIN WIB stays WIB.
+        assert_eq!(zone_on_start(Wib, false, Some((Wita, 3_000.0))), Some(Wita));
+        assert_eq!(zone_on_start(Wib, true, Some((Wita, 3_000.0))), None);
+        assert_eq!(zone_on_start(Wita, false, Some((Wita, 10.0))), None);
+        assert_eq!(zone_on_start(Wib, false, Some((Wita, 50_000.0))), Some(Wita));
+        assert_eq!(zone_on_start(Wib, false, Some((Wita, 50_001.0))), None);
+        assert_eq!(zone_on_start(Wib, false, None), None);
     }
 
     #[test]

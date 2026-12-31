@@ -1,7 +1,7 @@
 use laravel::db::{self, seeder};
 
-/// Alasan default PLAN-01 §6.4: (grup, kode, label, applies_to).
-const REASONS: [(&str, &str, &str, Option<&str>); 19] = [
+/// Alasan default PLAN-01 §6.4 + PLAN-02 §5.1 (`PRODUK_SEMBUNYI`): (grup, kode, label, applies_to).
+const REASONS: [(&str, &str, &str, Option<&str>); 24] = [
     (
         "VERIFIKASI_TOLAK",
         "FOTO_LAPAK_TIDAK_JELAS",
@@ -66,6 +66,16 @@ const REASONS: [(&str, &str, &str, Option<&str>); 19] = [
     ("PESANAN_TOLAK", "SEDANG_RAMAI", "Sedang ramai, tidak sempat", None),
     ("PESANAN_TOLAK", "MAU_TUTUP", "Sudah mau tutup", None),
     ("PESANAN_TOLAK", "LAINNYA", "Lainnya", None),
+    ("PRODUK_SEMBUNYI", "MELANGGAR_ATURAN", "Melanggar aturan", None),
+    ("PRODUK_SEMBUNYI", "FOTO_TIDAK_PANTAS", "Foto tidak pantas", None),
+    (
+        "PRODUK_SEMBUNYI",
+        "HARGA_TIDAK_WAJAR",
+        "Harga tidak wajar / menyesatkan",
+        None,
+    ),
+    ("PRODUK_SEMBUNYI", "BUKAN_DAGANGAN", "Bukan barang dagangan", None),
+    ("PRODUK_SEMBUNYI", "LAINNYA", "Lainnya (lihat catatan)", None),
 ];
 
 /// Upsert berdasar `reason_group` + `code` (PLAN-01 §10.4). Label & urutan mengikuti dokumen;

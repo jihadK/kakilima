@@ -1,6 +1,6 @@
 # KAKI LIMA — Design System
 
-**Status:** Draf v2.3 untuk review · 2026-12-31 (v2.1: Beranda Pedagang tanpa tab, layar penuh pesanan baru, Keliling/Mangkal, alamat pesanan diantar · v2.2: kartu sesi lebih ringkas, Lihat Rute, Batalkan pesanan · v2.3: komponen peta & lapak untuk PLAN-03 — pin 4 jenis, cluster, lembar daftar, kartu lapak, chip filter aktif, kartu "Biasanya di sini", baris dagangan, bar bawah Detail Lapak tanpa Pesan)
+**Status:** Draf v2.4 untuk review · 2027-01-01 (v2.1: Beranda Pedagang tanpa tab, layar penuh pesanan baru, Keliling/Mangkal, alamat pesanan diantar · v2.2: kartu sesi lebih ringkas, Lihat Rute, Batalkan pesanan · v2.3: komponen peta & lapak untuk PLAN-03 — pin 4 jenis, cluster, lembar daftar, kartu lapak, chip filter aktif, kartu "Biasanya di sini", baris dagangan, bar bawah Detail Lapak tanpa Pesan · **v2.4: komponen pedagang PLAN-02** — menu bawah 4 item, baris dagangan pedagang dengan sakelar, pengingat foto, tag "Diubah Admin", kotak "Disembunyikan Admin", formulir dagangan, isian Rupiah, lipatan "Isian lain", penghitung stok, kartu tempat, pemilih jadwal + lembar pilih jam, sakelar "Bisa antar sekarang", baris "belum terlihat", bar masalah lokasi, kartu sesi berakhir, layar izin lokasi; tanpa token warna baru)
 **Pemilik:** kl-uiux-expert
 **Palet warna:** **Disetujui pengguna** (palet v1 "Gerobak Hangat"). Bagian lain masih draf.
 
@@ -10,6 +10,7 @@
 | [mockup/00-tema-beranda-pedagang.html](mockup/00-tema-beranda-pedagang.html) | v1, disimpan untuk perbandingan |
 | [mockup/10-tema-web-dashboard.html](mockup/10-tema-web-dashboard.html) | **Web Admin:** Dashboard 1440×900 + panel token web (lihat §12) |
 | [mockup/23-plan03-cari-pembeli.html](mockup/23-plan03-cari-pembeli.html) | **PLAN-03 Cari:** panel komponen pin/cluster/kartu lapak (terang & gelap), H06 peta + lembar daftar, H30, H32, H33, H15. Spesifikasi: [SPEC-PLAN-03-cari.md](SPEC-PLAN-03-cari.md) |
+| [mockup/24-plan02-app-pedagang.html](mockup/24-plan02-app-pedagang.html) | **PLAN-02 Lapak (App Pedagang):** panel komponen v2.4, H07 (baris Dagangan & kartu sesi), H22–H26, H11, H10, H16–H21, H27, H28. Spesifikasi: [SPEC-PLAN-02-lapak.md](SPEC-PLAN-02-lapak.md) |
 | [assets/ilustrasi-gerobak.svg](assets/ilustrasi-gerobak.svg) | Ilustrasi gerobak bakso & penjual (dapat dipakai ulang) |
 
 Token di dokumen ini menjadi acuan Flutter `ThemeData` (mobile) dan CSS variables (portal admin). `tokens.css` dibuat setelah v2 disetujui.
@@ -184,6 +185,36 @@ Angka harga & waktu memakai `tabular-nums`. Format: `Rp15.000`, `14.30`, hitung 
 | Baris dagangan *(v2.3)* | Tinggi ≥ 84 dp: thumbnail 64 sudut 14 (foto / ilustrasi makanan), nama 18 tebal, harga 18 tebal oranye + "/ satuan" 15 abu, chevron. **Habis:** thumbnail abu-abu 55%, teks abu, chip abu "Habis", di bawah semua yang Tersedia. Tanpa angka stok (KPT-127). Ketuk → lembar Detail produk |
 | Bar bawah Detail Lapak *(v2.3, PLAN-03)* | Menggantikan sementara "Bar aksi bawah" (Pesan) sampai PLAN-04. Tiga tombol 60 dp sudut 20: **Telepon** dan **WhatsApp** (bergaris, ikon di atas label 14 tebal) + **Rute** (oranye, ikon navigasi + label 18, lebar 2×). Telepon/WA **disembunyikan** (bukan mati) bila token login belum ada (KPT-134) atau `contact_available = false` → Rute lebar penuh. PLAN-04 menambah tombol Pesan sebagai aksi utama; Rute lalu turun menjadi tombol bergaris |
 
+### 6.1 Pedagang: Dagangan, tempat & sesi *(v2.4, PLAN-02)*
+
+Tidak ada token warna baru; semua memakai §2. Contoh visual: [mockup/24-plan02-app-pedagang.html](mockup/24-plan02-app-pedagang.html) §0.
+
+| Komponen | Aturan |
+|---|---|
+| Navigasi bawah pedagang *(v2.4)* | Mulai PLAN-02: **Beranda · Dagangan · Notifikasi · Akun** (4 item; ikon keranjang untuk Dagangan). Pesanan ditambahkan PLAN-04 di posisi kedua |
+| Baris dagangan pedagang | Daftar dalam satu kartu putih sudut 28, pemisah 1 dp. Baris ≥ 92 dp, padding 12/8/12/14: thumbnail 64 sudut 14 (foto; **tanpa foto** = kotak `--c-surface-2` bergaris putus-putus 2 dp `--c-border-strong` + ikon kamera), nama 18 tebal (≤ 2 baris), harga 18 tebal oranye + "/ satuan" 15 abu, satu baris info opsional, lalu kolom kanan 76 dp berisi **sakelar 64×36** + label 14 tebal "Tersedia" (hijau) / "Habis" (abu) di bawahnya. Area sentuh sakelar ≥ 72×72 dan terpisah dari ketukan baris (baris → ubah). **Habis:** thumbnail abu 55%, teks `--c-text-disabled`, posisi tidak berpindah. **Disembunyikan Admin:** latar merah sangat tipis + kotak info. Menunggu sinyal: ikon jam 16 + "Menunggu sinyal" 14 abu |
+| Mode urut | Sakelar diganti tombol ▲ ▼ 48 dp bergaris + pegangan ⋮⋮ di kiri; baris yang diangkat: bayangan kuat, skala 1,02. Kepala "Atur urutan" + tombol **Selesai** oranye |
+| Pengingat foto | Kartu `--c-primary-soft` garis 1,5 `#F4B183` (gelap `#7C2D12`), sudut 20: lingkaran putih 44 + ikon kamera oranye, judul 18 "Tambah foto agar pembeli tertarik", isi 16 "{n} dagangan belum ada foto." Tidak bisa ditutup; hilang sendiri |
+| Tag "Diubah Admin" | Tag non-status (§12.3) bergaris 1,5 `--c-info`, teks `--c-info` 14 tebal + ikon perisai-orang 16. Tidak bisa diketuk. Tag sejenis: **Utama** (isi `--c-primary-soft`, teks `#9A3412`), **Stok 12** (isi `--c-surface-2`) — hanya di app pedagang |
+| Kotak "Disembunyikan Admin" | `--c-danger-soft`, teks `--st-merah-fg` 15 tebal, ikon mata dicoret, "Disembunyikan Admin: {alasan}" + tombol bergaris merah 44 **Tanya Admin** (WA). Bukan chip status |
+| Formulir dagangan | Urutan tetap: **Foto** (kotak 200 bergaris putus-putus, tombol Ambil Foto oranye + Galeri bergaris 56) → **Nama** → **Harga** → lipatan **Isian lain** → bar bawah **Simpan** 64. Hapus = tautan merah di akhir halaman, bukan di bar bawah |
+| Isian Rupiah | Isian 64 dp, awalan "Rp" 20 tebal abu yang tidak bisa dihapus, angka 20 tebal, titik ribuan otomatis saat mengetik, keyboard angka |
+| Lipatan "Isian lain (boleh dikosongkan)" | Kotak bergaris 1,5 `--c-border-strong` sudut 20, kepala 60 dp: judul 18 tebal + ringkasan isi 14 abu + chevron. Tertutup default (PR-02) |
+| Penghitung | Tiga kolom 56 / sisa / 56: tombol − dan + bergaris 2 dp, angka 26 tebal di kotak bergaris oranye (bisa diketik) |
+| Kartu tempat | Sudut 20, garis 1,5 `--c-border`, padding 14: foto 64 (kosong → ikon pin-lapak), nama 18 tebal, "Patokan: … · {daerah}" 15 abu 1 baris, jadwal ikon kalender 15 tebal ("Belum ada jadwal" abu), tag (chip hijau muda **Sedang dipakai** + garis kartu 2 dp hijau, tag Utama, tag Diubah Admin), chevron. Akan diganti (penuh 10): garis putus-putus + redup 55% |
+| Pemilih jadwal | Kartu per baris jadwal, garis 1,5, sudut 20: ringkasan "Sen–Jum · 16.00–21.00" 18 tebal + tong sampah 48; chip cepat **Setiap hari · Sen–Jum · Sab–Min** 44; kisi **4 kolom** chip hari 48 dp (terpilih oranye + centang; 7 chip tidak muat 1 baris di 390); dua tombol jam 64 dp ("Mulai"/"Selesai" 13 abu + jam 22 tebal). Selesai ≤ mulai → baris `--c-info-soft` ikon bulan "**Selesai besok pagi** (lewat tengah malam)". Galat: garis 2 dp merah + pesan merah; peringatan beda tempat: banner kuning |
+| Lembar pilih jam | Lembar bawah: kisi jam 00–23 **6 kolom** chip 48 (jam 04 lebih redup), lalu menit **.00 .15 .30 .45** 4 chip 56, baris "Selesai besok pagi" bila berlaku, tombol **Pakai 02.00** 64. Tanpa roda gulir |
+| Sakelar di kartu sesi *(v2.4)* | Baris `--c-surface-2` sudut 14, tinggi ≥ 64: ikon motor, "Bisa antar sekarang" 18 tebal + "Ongkir Rp5.000 · sampai 2 km" 14 abu, sakelar 64×36 kanan. Di bawah segmen, di atas Istirahat/Berhenti. Disembunyikan saat Istirahat |
+| Baris "belum terlihat pembeli" *(v2.4)* | Di dalam kartu sesi di bawah teks status: latar `--st-kuning-bg` garis 1,5 `--st-kuning-dot`, ikon mata dicoret, teks 16 tebal "Pembeli belum bisa melihat Anda — …", tombol ink 48 dp (**Saya di sini sekarang** / **Jawab**). Titik status berubah dari hijau berdenyut ke kuning diam |
+| Tautan "Saya di sini sekarang" | Tautan oranye bergaris bawah 16 tebal + ikon target, area 48 dp, di bawah teks status Keliling |
+| Bar masalah lokasi (H27) | Seperti baris "belum terlihat" tetapi merah (`--c-danger-soft`, garis `--st-merah-dot`), satu kalimat + satu tombol bergaris merah 48; versi abu tanpa tombol untuk internet putus. Bila keduanya berlaku, hanya bar masalah yang tampil |
+| Kartu sesi berakhir (H28) | Kartu putih sudut 28 garis 2 dp `--st-abu-dot` di atas kartu sesi: lingkaran 48 abu + ikon (jam / kalender / daya), judul 18 tebal, alasan 16 abu, × 48. Tanpa angka/hukuman |
+| Layar izin (H19, H20) | Hero gradasi + ilustrasi (H19) atau ikon besar (H20), judul `h1`, satu kalimat alasan dengan bagian penting tebal, (H20) tiga butir berikon, tombol utama 64 + tautan "Nanti saja". Selalu sebelum dialog sistem |
+| Lembar "Jualan di sini?" | Sama dengan sheet "Mangkal di sini?" + kotak hijau muda kecil di atas judul "Anda sudah tampil sebagai Keliling"; tombol kedua **Saya keliling** bergaris 56 (bukan tautan) |
+| Dialog "Anda pindah tempat?" | Versi dalam app dari heads-up: ikon pin dalam lingkaran oranye lembut, tiga tombol **bertumpuk** 64 dp bergaris netral berikon, berbobot sama |
+| Notifikasi sistem pedagang | Heads-up §6 dengan logo app **cokelat kecap** (P2). "Masih berjualan?": 2 tombol sama lebar. Permanen Keliling: 1 tombol Berhenti (membuka app + dialog konfirmasi) |
+| Simpan langsung | Sakelar & chip pengaturan tersimpan saat diketuk + toast 2 dtk; formulir teks memakai Simpan 64 di bar bawah |
+
 ## 7. Ikon
 
 - Satu set bergaya **Lucide**: grid 24×24, garis **2px**, ujung & sudut bulat, tanpa isi (kecuali `play`).
@@ -228,6 +259,12 @@ Angka harga & waktu memakai `tabular-nums`. Format: `Rp15.000`, `14.30`, hitung 
 | Pin peta *(v2.3)* | Widget pin dirender ke `BitmapDescriptor` sekali per jenis × tema × terpilih (cache), bukan per lapak; ikon Lucide dari `kakilima_core` | SVG sprite yang sama |
 | Cluster *(v2.3)* | Paket cluster untuk `google_maps_flutter` (mis. `google_maps_cluster_manager`) atau pengelompokan sederhana berbasis grid piksel di app; ikon cluster dirender seperti pin | — |
 | Lembar daftar *(v2.3)* | `DraggableScrollableSheet` dengan `snapSizes` (intip, setengah, penuh) | — |
+| Sakelar Tersedia/Habis *(v2.4)* | `KlAvailabilitySwitch` di `kakilima_core`: `Switch` dengan `materialTapTargetSize` diperluas, ukuran jalur 64×36 lewat `Transform.scale`/kustom, label di bawah; `Semantics(toggled:, label:)` | Sakelar W13 portal memakai warna & label sama |
+| Tag "Diubah Admin", Utama, Stok *(v2.4)* | `KlAdminTag`, `KlTag` | `.tag`, `.tag.admin` |
+| Isian Rupiah *(v2.4)* | `KlMoneyField`: `TextField` + `prefixText: 'Rp'` + `TextInputFormatter` titik ribuan; nilai `int` | Komponen isian harga W13 |
+| Foto (Ambil / Galeri) *(v2.4)* | `KlPhotoPicker` (paket `image_picker`) dengan pengecilan sebelum unggah | — |
+| Pemilih jadwal *(v2.4)* | `KlDayChips` (`Wrap`/`GridView` 4 kolom `FilterChip`) + `KlTimeGridSheet` (lembar bawah kisi jam & menit) | W14 memakai chip hari & label "lewat tengah malam" yang sama |
+| Mode urut *(v2.4)* | `ReorderableListView` + tombol ▲ ▼ per baris | Geser baris di tabel W13 |
 
 ## 10. Perubahan dari v1
 
@@ -269,7 +306,7 @@ Angka harga & waktu memakai `tabular-nums`. Format: `Rp15.000`, `14.30`, hitung 
 
 | # | Pola | Keputusan |
 |---|---|---|
-| P1 | Fitur plan berikutnya | **Disembunyikan**, tidak ditampilkan sebagai item mati "Segera hadir" — berlaku untuk tab bawah App Pedagang (Pesanan, Dagangan), tab Pesanan App Pembeli, dan menu Admin (Pesanan, Laporan Masalah, Laporan). Menu bawah kedua app di PLAN-01: **Beranda, Notifikasi, Akun** |
+| P1 | Fitur plan berikutnya | **Disembunyikan**, tidak ditampilkan sebagai item mati "Segera hadir" — berlaku untuk tab bawah App Pedagang (Pesanan, Dagangan), tab Pesanan App Pembeli, dan menu Admin (Pesanan, Laporan Masalah, Laporan). Menu bawah kedua app di PLAN-01: **Beranda, Notifikasi, Akun**. *(v2.4)* PLAN-02 memunculkan **Dagangan** di App Pedagang (Beranda · Dagangan · Notifikasi · Akun) |
 | P2 | Ikon aplikasi | App Pedagang ("KAKI LIMA Pedagang") berlatar cokelat kecap `#7C2D12`; App Pembeli berlatar oranye `#C2410C` |
 | P3 | Ambil foto (lapak, KTP) | Dua tombol: **Ambil Foto** (utama, kamera) dan **Pilih dari Galeri** (sekunder) |
 | P4 | Izin ditolak | Pengguna boleh lanjut; peringatan tetap tampil sebagai banner di Beranda sampai izin diberikan (notifikasi pedagang = banner merah) |

@@ -11,6 +11,8 @@ Turunan dari [USER_REQUIREMENTS.md](../project-plan/USER_REQUIREMENTS.md) **v1.3
 
 **Perubahan v1.3:** tidak ada status baru. Catatan *tawaran ambil sendiri* pada O1/O7 (pesanan pengganti memakai O1). Semua waktu transisi disimpan UTC; tenggat & jam lapak mengikuti zona waktu lapak (BR-WKT).
 
+**Perubahan v1.4 (PLAN-02, 2027-01-01):** tidak ada status baru. §3 S4 kini juga bisa dipicu Admin lewat **Hentikan sesi** tanpa menonaktifkan lapak (KPT-145); §3.1 M0 mencatat **Keliling sementara** bila "Jualan di sini?" belum dijawab / ditutup (KPT-140); nama tabel penyimpanan sesi ditetapkan (`tbr_selling_sessions`, `tbr_seller_live_positions`, `tbh_selling_session_events`).
+
 ---
 
 ## 1. Pesanan (`orders.status`)
@@ -121,8 +123,8 @@ stateDiagram-v2
     OFFLINE --> BERJUALAN : Mulai Jualan
     BERJUALAN --> ISTIRAHAT : Istirahat
     ISTIRAHAT --> BERJUALAN : Lanjut
-    BERJUALAN --> OFFLINE : Berhenti Jualan, auto selesai, atau dinonaktifkan Admin
-    ISTIRAHAT --> OFFLINE : Berhenti Jualan, auto selesai, atau dinonaktifkan Admin
+    BERJUALAN --> OFFLINE : Berhenti Jualan, auto selesai, dinonaktifkan atau dihentikan Admin
+    ISTIRAHAT --> OFFLINE : Berhenti Jualan, auto selesai, dinonaktifkan atau dihentikan Admin
 ```
 
 | # | Dari | Ke | Pelaku | Tombol | Syarat / efek |
@@ -130,7 +132,9 @@ stateDiagram-v2
 | S1 | OFFLINE | BERJUALAN | Pedagang | **Mulai Jualan** | Akun TERVERIFIKASI, izin lokasi aktif; mode awal ditentukan BR-LOK-09 (lihat §3.1 M0); tampil di peta |
 | S2 | BERJUALAN | ISTIRAHAT | Pedagang | **Istirahat** | Tetap tampil; tidak menerima pesanan LANGSUNG baru; mode jualan tetap tersimpan |
 | S3 | ISTIRAHAT | BERJUALAN | Pedagang | **Lanjut** | Kembali ke mode sebelum istirahat |
-| S4 | BERJUALAN / ISTIRAHAT | OFFLINE | Pedagang / Sistem / Admin | **Berhenti Jualan** (ringkas: "Berhenti") | Posisi live disembunyikan, pengiriman GPS & geofence dihentikan; pesanan aktif tetap bisa diselesaikan. Sistem: BR-LOK-03. Juga dipicu tombol *Berhenti Jualan* pada notifikasi "Anda pindah tempat?" |
+| S4 | BERJUALAN / ISTIRAHAT | OFFLINE | Pedagang / Sistem / Admin | **Berhenti Jualan** (ringkas: "Berhenti") | Posisi live disembunyikan, pengiriman GPS & geofence dihentikan; pesanan aktif tetap bisa diselesaikan. Sistem: BR-LOK-03. Juga dipicu tombol *Berhenti Jualan* pada notifikasi "Anda pindah tempat?". **Admin (v1.4):** penonaktifan lapak (V6) / akun, atau tombol **Hentikan sesi** di W05 tanpa menonaktifkan lapak (KPT-145) — tercatat audit `session.admin_stop`, pedagang menerima push `SESI_DIHENTIKAN_ADMIN`, lapak tetap TERVERIFIKASI dan boleh Mulai Jualan lagi |
+
+**Penyimpanan sesi (v1.4, PLAN-02 §5.2):** kolom `tbm_seller_profiles.selling_status` tetap sumber kebenaran status. Setiap sesi (S1 s/d S4) = satu baris `tbr_selling_sessions` (`ended_at` null = aktif; `end_reason` + `ended_by_type` `PEDAGANG`/`SISTEM`/`ADMIN` mencatat siapa memicu S4, mis. `ADMIN_HENTIKAN`); posisi & mode sesi aktif di `tbr_seller_live_positions` (dihapus saat S4); bukti per transisi S1–S4 & M0–M4 di `tbh_selling_session_events` (disimpan 90 hari, KPT-146; lokasi berkala Keliling tidak dicatat). `end_reason` bukan status.
 
 **Perubahan label v1.2:** "Selesai Jualan" → **"Berhenti Jualan"** (agar tidak tertukar dengan tombol pesanan *Selesai*); "Lanjut Jualan" → **"Lanjut"**. Status dan transisi tidak berubah.
 
@@ -151,11 +155,11 @@ Mode `KELILING` / `MANGKAL` disimpan sebagai **atribut** sesi yang sedang berjal
 
 | # | Dari mode | Ke mode | Pelaku | Pemicu | Efek sistem |
 |---|---|---|---|---|---|
-| M0 | — | KELILING / MANGKAL | Pedagang / Sistem | S1 Mulai Jualan | Mode awal = mode sesi terakhir (sesi pertama: tipe lapak; Keduanya → Mangkal). Mangkal: pilih tempat tersimpan terdekat dalam `lokasi.mangkal_radius_m`, atau lembar "Jualan di sini?" |
+| M0 | — | KELILING / MANGKAL | Pedagang / Sistem | S1 Mulai Jualan | Mode awal = mode sesi terakhir (sesi pertama: tipe lapak; Keduanya → Mangkal). Mangkal: pilih tempat tersimpan terdekat dalam `lokasi.mangkal_radius_m`, atau lembar "Jualan di sini?". **v1.4 (KPT-140):** bila tidak ada tempat dalam radius, sesi **langsung berjalan sebagai KELILING sementara** (pin tampil, lokasi dikirim) sambil lembar "Jualan di sini?" ditampilkan; *Ya, mangkal di sini* → M1 dengan tempat baru; *Saya keliling* / lembar ditutup / tidak dijawab → tetap KELILING. Tidak ada keadaan "belum mulai" |
 | M1 | KELILING | MANGKAL | Pedagang | Ketuk segmen *Mangkal*, atau *Mangkal di Sini* pada notifikasi | Posisi diambil sekali dari GPS; tempat belum tersimpan → lembar "Mangkal di sini?"; GPS berkala berhenti; geofence dipasang |
 | M2 | MANGKAL | KELILING | Pedagang | Ketuk segmen *Keliling*, atau *Keliling* pada notifikasi | Geofence dilepas; mulai kirim posisi (BR-LOK-01) |
 | M3 | MANGKAL | MANGKAL (tempat lain) | Pedagang | *Mangkal di Sini* setelah keluar radius | Tempat baru / tempat tersimpan terdekat menjadi posisi; geofence dipindah; pin tampil lagi |
-| M4 | KELILING / MANGKAL | — | Pedagang / Sistem / Admin | S4 | Mode dikosongkan; mode terakhir diingat untuk M0 berikutnya |
+| M4 | KELILING / MANGKAL | — | Pedagang / Sistem / Admin | S4 (termasuk *Hentikan sesi* Admin, KPT-145) | Mode dikosongkan; mode terakhir diingat untuk M0 berikutnya (`tbm_seller_profiles.last_selling_mode`) |
 
 Pergantian mode hanya tersedia saat **BERJUALAN** (kontrol segmen tidak ditampilkan saat ISTIRAHAT). Pergantian mode tidak mengubah status pesanan apa pun. Setiap pergantian dicatat (waktu, mode lama/baru, posisi) sebagai bukti (BR-AMN-09), tetapi tidak masuk `order_status_histories`.
 

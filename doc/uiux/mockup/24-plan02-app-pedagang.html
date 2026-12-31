@@ -1,0 +1,1539 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KAKI LIMA — PLAN-02 Lapak · App Pedagang (mockup)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* =========================================================
+   KAKI LIMA — mockup PLAN-02 Lapak · App Pedagang
+   Token = DESIGN_SYSTEM.md v2.4 (palet "Gerobak Hangat", disetujui).
+   Gaya mengikuti 00-tema-v2.html dan 20-plan01-app-pedagang.html.
+   Spesifikasi: ../SPEC-PLAN-02-lapak.md
+   ========================================================= */
+:root {
+  --c-primary:#C2410C; --c-primary-hover:#9A3412; --c-primary-soft:#FFEDD5; --c-on-primary:#FFFFFF;
+  --c-secondary:#7C2D12; --c-secondary-soft:#F5E6D8;
+  --c-bg:#FFF8F0; --c-surface:#FFFFFF; --c-surface-2:#FBF1E6;
+  --c-border:#EBDCCD; --c-border-strong:#8F7766;
+  --hero-top:#FFE4CC; --hero-grad:linear-gradient(180deg,#FFE4CC 0%,#FFEFE0 55%,#FFF8F0 100%);
+  --c-text:#2A1D14; --c-text-muted:#6B5547; --c-text-disabled:#A8978A; --c-ink:#2A1D14; --c-on-ink:#FFFFFF;
+  --c-success:#15803D; --c-success-strong:#166534; --c-success-soft:#DCFCE7; --c-on-success:#FFFFFF;
+  --c-warning:#B45309; --c-warning-soft:#FEF3C7;
+  --c-danger:#B91C1C; --c-danger-soft:#FEE2E2; --c-on-danger:#FFFFFF;
+  --c-info:#1D4ED8; --c-info-soft:#DBEAFE;
+  --st-kuning-bg:#FEF3C7; --st-kuning-fg:#78350F; --st-kuning-dot:#D97706;
+  --st-hijau-bg:#15803D; --st-hijau-fg:#FFFFFF; --st-hijau-dot:#FFFFFF;
+  --st-hijaumuda-bg:#DCFCE7; --st-hijaumuda-fg:#166534; --st-hijaumuda-dot:#22C55E;
+  --st-merah-bg:#FEE2E2; --st-merah-fg:#991B1B; --st-merah-dot:#DC2626;
+  --st-abu-bg:#E7E5E4; --st-abu-fg:#44403C; --st-abu-dot:#78716C;
+  --pin-mkl:#7C2D12; --pin-kel:#C2410C;
+  --map-bg:#F3ECE2; --map-road:#FFFFFF; --map-road-edge:#E2D4C3; --map-park:#DCEFD9;
+  --photo-bg:linear-gradient(135deg,#6B4A33 0%,#A57650 60%,#C99566 100%);
+  --font:"Plus Jakarta Sans",Roboto,"Segoe UI",system-ui,sans-serif;
+  --fs-caption:14px; --fs-small:16px; --fs-body:18px; --fs-title:20px; --fs-h2:24px; --fs-h1:28px;
+  --r-sm:10px; --r-md:14px; --r-lg:20px; --r-xl:28px; --r-2xl:32px; --r-pill:999px;
+  --tap-min:48px; --btn-h:56px; --btn-h-lg:64px;
+  --shadow-1:0 1px 3px rgba(124,45,18,.08); --shadow-2:0 8px 24px rgba(124,45,18,.10); --shadow-up:0 -8px 24px rgba(124,45,18,.08);
+}
+[data-theme="dark"] {
+  --c-primary:#FB923C; --c-primary-hover:#FDBA74; --c-primary-soft:#431407; --c-on-primary:#1C0F06;
+  --c-secondary:#FDBA74; --c-secondary-soft:#3A2418;
+  --c-bg:#15100C; --c-surface:#211812; --c-surface-2:#2B2018; --c-border:#3E3027; --c-border-strong:#8A7363;
+  --hero-top:#2A1A10; --hero-grad:linear-gradient(180deg,#2E1B10 0%,#21150D 55%,#15100C 100%);
+  --c-text:#F8EEE4; --c-text-muted:#CDB9A8; --c-text-disabled:#7A685B; --c-ink:#F8EEE4; --c-on-ink:#15100C;
+  --c-success:#4ADE80; --c-success-strong:#BBF7D0; --c-success-soft:#052E16; --c-on-success:#052E16;
+  --c-warning:#FBBF24; --c-warning-soft:#422006; --c-danger:#F87171; --c-danger-soft:#450A0A; --c-on-danger:#2A0606;
+  --c-info:#93C5FD; --c-info-soft:#172554;
+  --st-kuning-bg:#422006; --st-kuning-fg:#FDE68A; --st-kuning-dot:#FBBF24;
+  --st-hijau-bg:#4ADE80; --st-hijau-fg:#052E16; --st-hijau-dot:#052E16;
+  --st-hijaumuda-bg:#052E16; --st-hijaumuda-fg:#BBF7D0; --st-hijaumuda-dot:#4ADE80;
+  --st-merah-bg:#450A0A; --st-merah-fg:#FECACA; --st-merah-dot:#F87171;
+  --st-abu-bg:#292524; --st-abu-fg:#D6D3D1; --st-abu-dot:#A8A29E;
+  --pin-mkl:#9A3412; --pin-kel:#EA580C;
+  --map-bg:#1E1915; --map-road:#3A322B; --map-road-edge:#2A231E; --map-park:#1C2B1E;
+  --shadow-1:0 1px 3px rgba(0,0,0,.5); --shadow-2:0 8px 24px rgba(0,0,0,.5); --shadow-up:0 -8px 24px rgba(0,0,0,.4);
+}
+
+/* ================= Halaman review ================= */
+* { box-sizing:border-box; }
+html, body { margin:0; }
+[hidden] { display:none !important; }
+body { font-family:var(--font); background:#EFE3D6; color:#2A1D14; }
+.rv { display:grid; grid-template-columns:290px minmax(0,1fr); min-height:100vh; }
+.rv-nav { position:sticky; top:0; height:100vh; overflow-y:auto; background:#FFF8F0; border-right:1px solid #EBDCCD; padding:24px 14px 40px; scrollbar-width:thin; }
+.rv-nav h1 { margin:0 8px; font-size:20px; line-height:26px; }
+.rv-nav .sub { margin:4px 8px 12px; font-size:13px; line-height:18px; color:#6B5547; }
+.rv-nav .tool { display:flex; gap:6px; margin:0 8px 8px; }
+.rv-nav .tool button { font:inherit; font-size:13px; font-weight:700; height:34px; padding:0 12px; border-radius:999px; border:1.5px solid #8F7766; background:#FFF; cursor:pointer; color:#2A1D14; }
+.rv-nav .tool button[aria-pressed="true"] { background:#2A1D14; color:#FFF; border-color:#2A1D14; }
+.rv-nav .grp { margin:18px 8px 6px; font-size:11.5px; font-weight:800; letter-spacing:.6px; text-transform:uppercase; color:#8F7766; }
+.rv-nav a { display:flex; align-items:center; gap:10px; padding:7px 8px; border-radius:10px; text-decoration:none; color:#2A1D14; font-size:14px; line-height:18px; font-weight:600; }
+.rv-nav a:hover { background:#FBF1E6; }
+.code { display:inline-block; min-width:44px; padding:3px 6px; border-radius:6px; background:#FFEDD5; color:#9A3412; font:800 12px/14px ui-monospace,Consolas,monospace; text-align:center; flex:0 0 auto; }
+.code.alt { background:#F5E6D8; color:#7C2D12; }
+.pk { display:inline-block; padding:2px 7px; border-radius:6px; font:800 11px/14px ui-monospace,Consolas,monospace; background:#DCFCE7; color:#166534; margin-left:auto; }
+.pk.b { background:#DBEAFE; color:#1E3A8A; }
+.rv-main { padding:32px 32px 80px; min-width:0; }
+.rv-main > header h1 { margin:0 0 4px; font-size:26px; }
+.rv-main > header p { margin:0 0 8px; color:#6B5547; max-width:960px; line-height:24px; }
+.legend-row { display:flex; flex-wrap:wrap; gap:8px 20px; margin:12px 0 32px; font-size:14px; color:#6B5547; }
+.legend-row b { color:#2A1D14; }
+.flow { margin-bottom:56px; }
+.flow > h2 { margin:0 0 4px; font-size:22px; display:flex; align-items:center; gap:10px; }
+.flow > p { margin:0 0 20px; color:#6B5547; max-width:960px; line-height:23px; font-size:15px; }
+.phones { display:flex; flex-wrap:wrap; gap:36px 32px; align-items:flex-start; }
+.pc { width:414px; display:flex; flex-direction:column; gap:10px; scroll-margin-top:20px; }
+.pc-cap { display:flex; align-items:center; gap:8px; font-weight:800; font-size:16px; line-height:20px; }
+.states { display:flex; flex-wrap:wrap; gap:6px; }
+.states button { font:inherit; font-size:13px; font-weight:700; height:34px; padding:0 12px; border-radius:999px; border:1.5px solid #8F7766; background:#FFF; color:#2A1D14; cursor:pointer; }
+.states button[aria-pressed="true"] { background:#2A1D14; color:#FFF; border-color:#2A1D14; }
+.pc-note { font-size:13.5px; line-height:20px; color:#6B5547; background:#FFF8F0; border-radius:14px; padding:10px 12px; }
+.pc-note b { color:#2A1D14; }
+.qbox { margin-top:8px; padding:16px 18px; border-radius:20px; background:#FEF3C7; border-left:4px solid #B45309; font-size:15px; line-height:22px; max-width:960px; }
+.qbox ol { margin:6px 0 0; padding-left:20px; } .qbox li { margin-bottom:6px; }
+@media (max-width:900px) { .rv { grid-template-columns:1fr; } .rv-nav { position:static; height:auto; } .rv-main { padding:20px 12px 60px; } }
+
+.device { width:414px; padding:12px; border-radius:52px; background:#1B1310; box-shadow:0 30px 60px rgba(42,29,20,.28), inset 0 0 0 2px #3a2c24; }
+@media (max-width:440px) { .pc, .device { width:100%; } .device { padding:6px; border-radius:36px; } }
+.screen { width:390px; max-width:100%; height:844px; border-radius:40px; overflow:hidden; position:relative; background:var(--c-bg); color:var(--c-text); display:flex; flex-direction:column; font-family:var(--font); font-size:var(--fs-body); line-height:26px; }
+.sysbar { position:absolute; top:0; left:0; right:0; height:36px; z-index:20; padding:0 26px; display:flex; align-items:center; justify-content:space-between; background:var(--hero-top); color:var(--c-text); font-size:14px; font-weight:700; }
+.sysbar.plain { background:var(--c-bg); }
+.sysbar.dark { background:transparent; color:#FFF; }
+.sysbar .icons { display:flex; gap:6px; align-items:center; }
+.sysbar svg { width:16px; height:16px; fill:currentColor; }
+.sysbar .loc { width:14px; height:14px; fill:none; stroke:currentColor; stroke-width:2.5; }
+.scroll { flex:1; overflow-y:auto; scrollbar-width:none; position:relative; }
+.scroll::-webkit-scrollbar { display:none; }
+
+/* ================= Ikon ================= */
+svg.i { width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; flex:0 0 auto; }
+svg.i.sm { width:20px; height:20px; } svg.i.xs { width:16px; height:16px; } svg.i.lg { width:30px; height:30px; } svg.i.xl { width:44px; height:44px; }
+svg.i.fill { fill:currentColor; }
+.ilus { display:block; width:100%; height:auto; }
+
+/* ================= Tombol, chip ================= */
+.btn { -webkit-appearance:none; appearance:none; font-family:inherit; font-size:var(--fs-body); font-weight:800; line-height:1.15; min-height:var(--btn-h); padding:0 18px; border-radius:var(--r-md); border:2px solid transparent; display:inline-flex; align-items:center; justify-content:center; gap:10px; cursor:pointer; text-decoration:none; text-align:center; }
+.btn:active { transform:scale(.98); }
+.btn-lg { min-height:var(--btn-h-lg); font-size:var(--fs-title); border-radius:var(--r-lg); }
+.btn-xl { min-height:72px; font-size:22px; border-radius:var(--r-lg); }
+.btn-sm { min-height:48px; font-size:var(--fs-small); padding:0 14px; }
+.btn-block { width:100%; }
+.btn-primary { background:var(--c-primary); color:var(--c-on-primary); box-shadow:0 6px 16px rgba(194,65,12,.25); }
+.btn-outline { background:var(--c-surface); color:var(--c-primary); border-color:var(--c-primary); }
+.btn-success { background:var(--c-success); color:var(--c-on-success); box-shadow:0 6px 16px rgba(21,128,61,.22); }
+.btn-danger-outline { background:var(--c-surface); color:var(--c-danger); border-color:var(--c-danger); }
+.btn-ink { background:var(--c-ink); color:var(--c-on-ink); }
+.btn-ghost { background:var(--c-surface); color:var(--c-text); border:2px solid var(--c-border-strong); }
+.btn:disabled, .btn.is-disabled { background:var(--c-surface-2); color:var(--c-text-disabled); border-color:var(--c-border); box-shadow:none; cursor:not-allowed; }
+.btn:focus-visible, .pchip:focus-visible, .day:focus-visible, .row:focus-visible, .prod:focus-visible, .tbtn:focus-visible { outline:3px solid var(--c-info); outline-offset:2px; }
+.link { display:flex; align-items:center; justify-content:center; gap:6px; width:100%; min-height:var(--tap-min); background:none; border:0; font:inherit; font-size:var(--fs-small); font-weight:700; color:var(--c-text-muted); text-decoration:underline; cursor:pointer; }
+.link.pri { color:var(--c-primary); } .link.red { color:var(--c-danger); } .link.dis { color:var(--c-text-disabled); text-decoration:none; cursor:not-allowed; }
+.icon-btn { width:var(--tap-min); height:var(--tap-min); border-radius:var(--r-pill); background:var(--c-surface); color:var(--c-text); border:0; box-shadow:var(--shadow-1); display:grid; place-items:center; cursor:pointer; flex:0 0 auto; }
+.icon-btn.flat { box-shadow:none; background:transparent; }
+.spin { width:22px; height:22px; border-radius:50%; border:3px solid currentColor; border-right-color:transparent; animation:spin .8s linear infinite; flex:0 0 auto; }
+@keyframes spin { to { transform:rotate(360deg); } }
+@media (prefers-reduced-motion:reduce) { .spin, .skel, .live-dot::after { animation:none !important; } }
+
+.chip { display:inline-flex; align-items:center; gap:6px; height:36px; padding:0 14px; border-radius:var(--r-pill); font-size:16px; font-weight:700; line-height:1; white-space:nowrap; }
+.chip::before { content:""; width:8px; height:8px; border-radius:50%; }
+.chip.kuning { background:var(--st-kuning-bg); color:var(--st-kuning-fg); } .chip.kuning::before { background:var(--st-kuning-dot); }
+.chip.hijau { background:var(--st-hijau-bg); color:var(--st-hijau-fg); } .chip.hijau::before { background:var(--st-hijau-dot); }
+.chip.hijaumuda { background:var(--st-hijaumuda-bg); color:var(--st-hijaumuda-fg); } .chip.hijaumuda::before { background:var(--st-hijaumuda-dot); }
+.chip.merah { background:var(--st-merah-bg); color:var(--st-merah-fg); } .chip.merah::before { background:var(--st-merah-dot); }
+.chip.abu { background:var(--st-abu-bg); color:var(--st-abu-fg); } .chip.abu::before { background:var(--st-abu-dot); }
+.chip.sm { height:28px; font-size:14px; padding:0 10px; }
+/* Tag non-status (bukan STATUS_FLOW) */
+.tag { display:inline-flex; align-items:center; gap:5px; height:28px; padding:0 9px; border-radius:8px; font-size:14px; font-weight:700; line-height:1; white-space:nowrap; border:1.5px solid var(--c-border-strong); color:var(--c-text-muted); background:var(--c-surface); }
+.tag svg.i { width:16px; height:16px; }
+.tag.admin { border-color:var(--c-info); color:var(--c-info); }
+.tag.utama { border-color:transparent; background:var(--c-primary-soft); color:var(--c-primary-hover); }
+[data-theme="dark"] .tag.utama { color:var(--c-primary); }
+.tag.stok { border-color:transparent; background:var(--c-surface-2); color:var(--c-text); }
+
+/* Chip pilihan */
+.pchips { display:flex; flex-wrap:wrap; gap:8px; }
+.pchip { font:inherit; font-size:var(--fs-small); font-weight:700; min-height:48px; padding:0 16px; border-radius:var(--r-md); border:1.5px solid var(--c-border-strong); background:var(--c-surface); color:var(--c-text); cursor:pointer; display:inline-flex; align-items:center; gap:6px; }
+.pchip small { font-size:12px; font-weight:600; opacity:.85; }
+.pchip[aria-pressed="true"] { background:var(--c-primary); border-color:var(--c-primary); color:var(--c-on-primary); }
+
+/* ================= Kepala, isi ================= */
+.top { flex:0 0 auto; display:flex; align-items:center; gap:8px; padding:44px 12px 8px 8px; background:var(--c-bg); }
+.top .t { flex:1; min-width:0; font-size:var(--fs-title); font-weight:800; line-height:26px; }
+.top .t small { display:block; font-size:var(--fs-caption); font-weight:600; color:var(--c-text-muted); line-height:18px; }
+.top.big { padding:46px 16px 10px; }
+.top.big .t { font-size:var(--fs-h2); line-height:30px; }
+.top.big .t small { font-size:var(--fs-small); line-height:22px; }
+.body { padding:8px 16px 24px; }
+.sec-t { margin:24px 4px 4px; font-size:var(--fs-title); font-weight:800; line-height:26px; }
+.sec-d { margin:0 4px 12px; font-size:var(--fs-small); line-height:22px; color:var(--c-text-muted); }
+.help { margin-top:8px; font-size:var(--fs-caption); line-height:20px; color:var(--c-text-muted); }
+.err-msg { display:flex; gap:8px; align-items:flex-start; margin-top:8px; font-size:var(--fs-small); line-height:22px; font-weight:700; color:var(--c-danger); }
+.warn-msg { display:flex; gap:8px; align-items:flex-start; margin-top:8px; font-size:var(--fs-small); line-height:22px; font-weight:700; color:var(--st-kuning-fg); }
+.count { text-align:right; font-size:var(--fs-caption); color:var(--c-text-muted); margin-top:6px; }
+
+/* Isian */
+.field { margin-top:20px; }
+.field > label, .field .lb { display:block; font-size:var(--fs-small); font-weight:800; margin-bottom:8px; }
+.field .lb span, .field > label span { font-weight:500; color:var(--c-text-muted); }
+.input { display:flex; align-items:center; gap:10px; min-height:64px; padding:0 16px; border-radius:var(--r-md); border:2px solid var(--c-border-strong); background:var(--c-surface); }
+.input input, .input textarea { flex:1; min-width:0; border:0; background:transparent; color:var(--c-text); font:inherit; font-size:20px; font-weight:700; outline:none; }
+.input textarea { font-size:var(--fs-body); font-weight:500; resize:none; padding:14px 0; line-height:24px; }
+.input input::placeholder, .input textarea::placeholder { color:var(--c-text-disabled); font-weight:600; }
+.input .pre { font-size:20px; font-weight:800; color:var(--c-text-muted); }
+.input.focus { border-color:var(--c-primary); box-shadow:0 0 0 3px var(--c-primary-soft); }
+.input.err { border-color:var(--c-danger); background:var(--c-danger-soft); }
+.input.warn { border-color:var(--st-kuning-dot); }
+.input.lock { background:var(--c-surface-2); border-style:dashed; }
+.input .ic { color:var(--c-text-muted); }
+.input.sm { min-height:56px; } .input.sm input { font-size:var(--fs-body); }
+
+/* Banner */
+.banner { display:flex; gap:12px; align-items:flex-start; padding:14px 16px; border-radius:var(--r-lg); font-size:var(--fs-small); line-height:22px; }
+.banner svg.i { margin-top:-1px; }
+.banner b { display:block; font-size:var(--fs-body); line-height:24px; }
+.banner.info { background:var(--c-info-soft); color:var(--c-text); } .banner.info > svg { color:var(--c-info); }
+.banner.warn { background:var(--st-kuning-bg); color:var(--st-kuning-fg); border:1.5px solid var(--st-kuning-dot); }
+.banner.danger { background:var(--c-danger-soft); color:var(--st-merah-fg); border:1.5px solid var(--st-merah-dot); }
+.banner.ok { background:var(--c-success-soft); color:var(--c-success-strong); }
+.banner.pri { background:var(--c-primary-soft); color:var(--c-text); } .banner.pri > svg { color:var(--c-primary); }
+.banner .act { margin-top:8px; display:flex; gap:8px; flex-wrap:wrap; }
+.banner .act .btn { min-height:48px; font-size:var(--fs-small); padding:0 14px; }
+
+/* Kartu */
+.card { background:var(--c-surface); border:1px solid var(--c-border); border-radius:var(--r-xl); box-shadow:var(--shadow-2); padding:20px; }
+.card + .card, .banner + .card, .card + .banner, .banner + .banner { margin-top:12px; }
+.card.flat { box-shadow:none; }
+.card-h { display:flex; align-items:center; gap:8px; font-size:var(--fs-title); font-weight:800; line-height:26px; }
+.card-h .tag { margin-left:auto; }
+.card-d { margin-top:4px; font-size:var(--fs-small); line-height:22px; color:var(--c-text-muted); }
+
+/* ================= Beranda pedagang ================= */
+.s-hero { position:relative; height:236px; padding:46px 20px 0; background:var(--hero-grad); flex:0 0 auto; }
+.s-hero .hi { font-size:var(--fs-small); color:var(--c-text-muted); font-weight:600; }
+.s-hero h1 { margin:2px 0 12px; font-size:var(--fs-h1); line-height:34px; font-weight:800; letter-spacing:-.4px; max-width:220px; }
+.s-hero .ilus { position:absolute; right:-6px; top:84px; width:204px; pointer-events:none; }
+.s-body { position:relative; z-index:2; margin-top:-28px; padding:0 16px 24px; }
+.session { padding:22px 18px 18px; }
+.session .s-title { display:flex; align-items:center; gap:12px; font-size:var(--fs-h2); line-height:32px; font-weight:800; }
+.session .s-title.mode { font-size:var(--fs-title); line-height:26px; align-items:flex-start; }
+.session .s-title.mode .live-dot, .session .s-title.mode .sdot { margin-top:6px; }
+.session .s-meta { margin-top:6px; font-size:var(--fs-small); line-height:22px; color:var(--c-text-muted); }
+.session .s-meta .ok { color:var(--c-success); font-weight:800; display:inline-flex; align-items:center; gap:4px; }
+.session.rest { background:var(--st-kuning-bg); border-color:var(--st-kuning-dot); }
+.session.rest .s-title, .session.rest .s-meta { color:var(--st-kuning-fg); }
+.s-actions { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; margin-top:12px; }
+.s-actions .btn { min-height:56px; padding:0 12px; gap:8px; }
+.live-dot { width:14px; height:14px; border-radius:50%; background:#22C55E; position:relative; flex:0 0 auto; }
+.live-dot::after { content:""; position:absolute; inset:-6px; border-radius:50%; border:3px solid #22C55E; animation:pulse 1.6s ease-out infinite; }
+@keyframes pulse { from { transform:scale(.6); opacity:1; } to { transform:scale(1.4); opacity:0; } }
+.sdot { width:14px; height:14px; border-radius:50%; background:#78716C; flex:0 0 auto; }
+.sdot.kuning { background:#D97706; } .sdot.hijau { background:#22C55E; }
+.here-link { display:inline-flex; align-items:center; gap:6px; min-height:48px; margin:2px 0 -6px; padding:0; background:none; border:0; font:inherit; font-size:var(--fs-small); font-weight:800; color:var(--c-primary); text-decoration:underline; cursor:pointer; }
+.seg { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:8px; margin-top:14px; }
+.seg button { font:inherit; font-size:var(--fs-body); font-weight:800; min-height:56px; padding:0 8px; border-radius:var(--r-md); border:2px solid var(--c-border-strong); background:var(--c-surface); color:var(--c-text); display:flex; align-items:center; justify-content:center; gap:8px; cursor:pointer; }
+.seg button[aria-pressed="true"] { background:var(--c-primary); border-color:var(--c-primary); color:var(--c-on-primary); }
+/* Baris sakelar (Bisa antar sekarang, pengaturan) */
+.swrow { display:flex; align-items:center; gap:12px; min-height:64px; margin-top:12px; padding:8px 12px 8px 14px; border-radius:var(--r-md); background:var(--c-surface-2); }
+.swrow .ic { color:var(--c-secondary); }
+.swrow .tx { flex:1; min-width:0; font-size:var(--fs-body); font-weight:800; line-height:22px; }
+.swrow .tx small { display:block; font-size:var(--fs-caption); font-weight:600; color:var(--c-text-muted); line-height:18px; margin-top:2px; }
+.swrow.plain { background:none; padding:4px 0; margin-top:0; }
+.toggle { position:relative; width:64px; height:36px; border-radius:var(--r-pill); background:var(--c-border-strong); border:0; cursor:pointer; flex:0 0 auto; padding:0; }
+.toggle::after { content:""; position:absolute; top:4px; left:4px; width:28px; height:28px; border-radius:50%; background:#FFF; box-shadow:0 1px 3px rgba(0,0,0,.3); transition:transform .15s; }
+.toggle[aria-checked="true"] { background:var(--c-success); }
+.toggle[aria-checked="true"]::after { transform:translateX(28px); }
+.toggle:focus-visible { outline:3px solid var(--c-info); outline-offset:2px; }
+/* Baris "Pembeli belum bisa melihat Anda" */
+.unseen { display:flex; gap:10px; align-items:flex-start; margin-top:12px; padding:12px 12px 12px 14px; border-radius:var(--r-md); background:var(--st-kuning-bg); color:var(--st-kuning-fg); border:1.5px solid var(--st-kuning-dot); font-size:var(--fs-small); line-height:22px; font-weight:700; }
+.unseen .tx { flex:1; min-width:0; }
+.unseen .btn { margin-top:8px; min-height:48px; font-size:var(--fs-small); padding:0 14px; }
+/* H27 bar lokasi bermasalah */
+.locbar { display:flex; gap:10px; align-items:flex-start; margin-top:12px; padding:12px 12px 12px 14px; border-radius:var(--r-md); background:var(--c-danger-soft); color:var(--st-merah-fg); border:1.5px solid var(--st-merah-dot); font-size:var(--fs-small); line-height:22px; font-weight:700; }
+.locbar.grey { background:var(--st-abu-bg); color:var(--st-abu-fg); border-color:var(--st-abu-dot); }
+.locbar .tx { flex:1; min-width:0; } .locbar .btn { margin-top:8px; min-height:48px; font-size:var(--fs-small); padding:0 14px; }
+.infoline { display:flex; gap:8px; align-items:center; margin-top:10px; padding:8px 12px; border-radius:var(--r-md); background:var(--c-info-soft); font-size:var(--fs-caption); line-height:20px; font-weight:700; color:var(--c-text); }
+.infoline svg { color:var(--c-info); }
+/* Kartu sesi ringkas */
+.compact { position:absolute; top:36px; left:0; right:0; z-index:9; min-height:64px; display:flex; align-items:center; gap:10px; padding:8px 12px 8px 18px; background:var(--c-surface); box-shadow:var(--shadow-2); border-radius:0 0 20px 20px; }
+.compact .c-txt { flex:1; min-width:0; font-weight:800; font-size:var(--fs-body); line-height:22px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.compact .c-sub { display:block; font-size:var(--fs-caption); line-height:18px; font-weight:600; color:var(--c-text-muted); }
+/* Baris ringkasan dagangan */
+.stock-row { display:flex; align-items:center; gap:12px; padding:12px 12px 12px 16px; margin-top:12px; }
+.stock-row .ic { width:48px; height:48px; border-radius:var(--r-md); background:var(--c-surface-2); color:var(--c-secondary); display:grid; place-items:center; flex:0 0 auto; }
+.stock-row .t { flex:1; min-width:0; font-size:var(--fs-small); line-height:22px; color:var(--c-text-muted); }
+.stock-row .t b { display:block; font-size:var(--fs-body); line-height:24px; color:var(--c-text); }
+.stock-row .t .ok { color:var(--c-success); font-weight:800; }
+.stock-row .t .note { display:block; font-size:15px; font-weight:700; color:var(--c-primary-hover); }
+[data-theme="dark"] .stock-row .t .note { color:var(--c-primary); }
+.stock-row .t .note.red { color:var(--c-danger); }
+.stock-row .btn { min-height:48px; font-size:var(--fs-small); padding:0 16px; }
+/* H28 */
+.ended { display:flex; gap:12px; align-items:flex-start; padding:16px; border-radius:var(--r-xl); background:var(--c-surface); border:2px solid var(--st-abu-dot); box-shadow:var(--shadow-2); margin-bottom:12px; }
+.ended .ei { width:48px; height:48px; border-radius:50%; background:var(--st-abu-bg); color:var(--st-abu-fg); display:grid; place-items:center; flex:0 0 auto; }
+.ended .tx { flex:1; min-width:0; font-size:var(--fs-small); line-height:22px; color:var(--c-text-muted); }
+.ended .tx b { display:block; font-size:var(--fs-body); line-height:24px; color:var(--c-text); }
+.ended .icon-btn { box-shadow:none; margin:-8px -8px 0 0; }
+
+/* Navigasi bawah (4 item mulai PLAN-02) */
+.bottomnav { flex:0 0 auto; height:80px; display:grid; grid-template-columns:repeat(4,1fr); background:var(--c-surface); box-shadow:var(--shadow-up); padding-bottom:8px; position:relative; z-index:8; }
+.bottomnav a { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; text-decoration:none; color:var(--c-text-muted); font-size:15px; font-weight:600; position:relative; min-height:var(--tap-min); }
+.bottomnav a .pill { width:64px; height:34px; border-radius:var(--r-pill); display:grid; place-items:center; }
+.bottomnav a.active { color:var(--c-primary); font-weight:800; }
+.bottomnav a.active .pill { background:var(--c-primary-soft); }
+.bottomnav .n { position:absolute; top:6px; left:calc(50% + 8px); min-width:22px; height:22px; padding:0 6px; border-radius:999px; background:var(--c-danger); color:#FFF; font-size:13px; font-weight:800; display:grid; place-items:center; border:2px solid var(--c-surface); }
+
+/* Bar aksi bawah */
+.addbar { flex:0 0 auto; padding:12px 16px; background:var(--c-surface); box-shadow:var(--shadow-up); position:relative; z-index:7; border-radius:24px 24px 0 0; }
+.addbar .btn { margin:0; }
+.addbar .help { text-align:center; margin:6px 0 0; }
+
+/* Kerangka memuat */
+.skel { border-radius:10px; background:linear-gradient(90deg,var(--c-surface-2) 0%,var(--c-border) 50%,var(--c-surface-2) 100%); background-size:200% 100%; animation:shim 1.3s linear infinite; }
+@keyframes shim { from { background-position:200% 0; } to { background-position:-200% 0; } }
+
+/* ================= Dagangan (H22) ================= */
+.remind { display:flex; gap:12px; align-items:center; padding:12px 14px; border-radius:var(--r-lg); background:var(--c-primary-soft); border:1.5px solid #F4B183; font-size:var(--fs-small); line-height:22px; color:var(--c-text); margin-bottom:12px; }
+[data-theme="dark"] .remind { border-color:#7C2D12; }
+.remind .ri { width:44px; height:44px; border-radius:50%; background:var(--c-surface); color:var(--c-primary); display:grid; place-items:center; flex:0 0 auto; }
+.remind b { display:block; font-size:var(--fs-body); line-height:24px; }
+.plist { background:var(--c-surface); border:1px solid var(--c-border); border-radius:var(--r-xl); box-shadow:var(--shadow-1); overflow:hidden; }
+.prod { display:flex; align-items:flex-start; gap:12px; padding:12px 8px 12px 14px; min-height:92px; position:relative; }
+.prod + .prod { border-top:1px solid var(--c-border); }
+.thumb { width:64px; height:64px; border-radius:var(--r-md); flex:0 0 auto; display:grid; place-items:center; overflow:hidden; position:relative; }
+.thumb.ph { background:var(--photo-bg); }
+.thumb.ph svg { width:56px; height:56px; }
+.thumb.none { background:var(--c-surface-2); border:2px dashed var(--c-border-strong); color:var(--c-text-muted); }
+.thumb.none svg { width:26px; height:26px; }
+.prod .info { flex:1; min-width:0; padding-top:2px; }
+.prod .nm { font-size:var(--fs-body); font-weight:800; line-height:24px; }
+.prod .pr { font-size:var(--fs-body); font-weight:800; line-height:24px; color:var(--c-primary); font-variant-numeric:tabular-nums; }
+.prod .pr small { font-size:15px; font-weight:600; color:var(--c-text-muted); }
+.prod .extra { margin-top:6px; display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+.prod .addph { display:inline-flex; align-items:center; gap:6px; min-height:40px; padding:0; background:none; border:0; font:inherit; font-size:15px; font-weight:800; color:var(--c-primary-hover); text-decoration:underline; cursor:pointer; }
+[data-theme="dark"] .prod .addph { color:var(--c-primary); }
+.prod .addph::before { content:""; position:absolute; } /* area sentuh diperluas lewat padding baris */
+.prod .swc { width:76px; flex:0 0 auto; display:flex; flex-direction:column; align-items:center; gap:4px; padding-top:6px; }
+.prod .swc .lbl { font-size:14px; font-weight:800; line-height:16px; }
+.prod .swc .toggle[aria-checked="true"] + .lbl { color:var(--c-success); }
+.prod .swc .toggle[aria-checked="false"] + .lbl { color:var(--c-text-muted); }
+.prod.habis .thumb.ph { filter:grayscale(1); opacity:.55; }
+.prod.habis .nm, .prod.habis .pr, .prod.habis .pr small { color:var(--c-text-disabled); }
+.prod.hid { background:linear-gradient(0deg,rgba(185,28,28,.04),rgba(185,28,28,.04)); }
+.hidbox { margin-top:8px; padding:10px 12px; border-radius:var(--r-md); background:var(--c-danger-soft); color:var(--st-merah-fg); font-size:15px; line-height:20px; font-weight:700; }
+.hidbox .btn { margin-top:8px; min-height:44px; font-size:15px; padding:0 12px; }
+.pending { display:inline-flex; align-items:center; gap:4px; font-size:14px; font-weight:700; color:var(--c-text-muted); }
+.prod .ord { display:flex; gap:6px; align-items:center; padding-top:8px; }
+.prod .ord .icon-btn { border:1.5px solid var(--c-border-strong); box-shadow:none; }
+.prod .grip { color:var(--c-text-muted); padding-top:20px; margin-left:-4px; }
+.prod.lift { box-shadow:0 10px 28px rgba(42,29,20,.25); background:var(--c-surface); z-index:2; border-radius:16px; transform:scale(1.02); }
+.empty { text-align:center; padding:24px 12px; }
+.empty .ilus { width:190px; margin:0 auto; }
+.empty h3 { margin:6px 0 0; font-size:var(--fs-title); line-height:26px; font-weight:800; }
+.empty p { margin:6px 0 0; font-size:var(--fs-small); line-height:22px; color:var(--c-text-muted); }
+.empty .btn { margin-top:12px; }
+.err-ic { width:80px; height:80px; border-radius:50%; margin:28px auto 0; display:grid; place-items:center; background:var(--c-surface-2); color:var(--c-text-muted); }
+
+/* ================= Formulir dagangan (H23) ================= */
+.photo-box { margin-top:12px; height:200px; border-radius:var(--r-lg); border:2px dashed var(--c-border-strong); background:var(--c-surface-2); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; color:var(--c-text-muted); font-size:var(--fs-small); font-weight:700; text-align:center; position:relative; overflow:hidden; }
+.photo-box.has { border:0; background:var(--photo-bg); }
+.photo-box.has svg.food { width:150px; height:150px; }
+.photo-box .ph-acts { position:absolute; right:10px; bottom:10px; display:flex; gap:8px; }
+.photo-box .ph-acts .btn { min-height:44px; font-size:15px; padding:0 12px; background:rgba(255,255,255,.95); color:#2A1D14; border:0; }
+.photo-box .upl { position:absolute; inset:0; background:rgba(0,0,0,.45); color:#FFF; display:flex; align-items:center; justify-content:center; gap:10px; font-weight:800; }
+.two { display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,1fr); gap:10px; margin-top:10px; }
+.two .btn { margin:0; min-height:56px; padding:0 10px; font-size:var(--fs-small); }
+.acc { margin-top:24px; border-radius:var(--r-lg); border:1.5px solid var(--c-border-strong); background:var(--c-surface); overflow:hidden; }
+.acc-h { display:flex; align-items:center; gap:10px; width:100%; min-height:60px; padding:8px 14px 8px 16px; background:none; border:0; font:inherit; color:inherit; text-align:left; cursor:pointer; }
+.acc-h .tx { flex:1; min-width:0; font-size:var(--fs-body); font-weight:800; line-height:22px; }
+.acc-h .tx small { display:block; font-size:var(--fs-caption); font-weight:600; color:var(--c-text-muted); line-height:18px; }
+.acc-h svg.chev { transition:transform .15s; }
+.acc[data-open="true"] .acc-h svg.chev { transform:rotate(180deg); }
+.acc-b { padding:0 16px 18px; border-top:1px solid var(--c-border); }
+.acc-b .field:first-child { margin-top:16px; }
+.mini-ph { display:flex; gap:8px; flex-wrap:wrap; }
+.mini-ph > div, .mini-ph > button { width:76px; height:76px; border-radius:var(--r-md); flex:0 0 auto; position:relative; display:grid; place-items:center; }
+.mini-ph .ph { background:var(--photo-bg); }
+.mini-ph .ph svg { width:60px; height:60px; }
+.mini-ph .main::after { content:"Utama"; position:absolute; left:4px; bottom:4px; padding:1px 6px; border-radius:6px; background:rgba(0,0,0,.6); color:#FFF; font-size:11px; font-weight:800; line-height:16px; }
+.mini-ph .add { border:2px dashed var(--c-border-strong); background:var(--c-surface-2); color:var(--c-text-muted); cursor:pointer; font:inherit; }
+.stepper { display:grid; grid-template-columns:56px minmax(0,1fr) 56px; gap:10px; align-items:center; margin-top:12px; }
+.stepper button { height:56px; border-radius:var(--r-md); border:2px solid var(--c-border-strong); background:var(--c-surface); color:var(--c-text); font:inherit; font-size:26px; font-weight:800; cursor:pointer; }
+.stepper .val { height:56px; border-radius:var(--r-md); border:2px solid var(--c-primary); background:var(--c-surface); display:grid; place-items:center; font-size:26px; font-weight:800; font-variant-numeric:tabular-nums; }
+.dialog { position:absolute; left:20px; right:20px; top:50%; transform:translateY(-50%); z-index:31; background:var(--c-surface); border-radius:var(--r-xl); padding:24px 20px 18px; box-shadow:0 20px 50px rgba(0,0,0,.3); }
+.dialog h3 { margin:0; font-size:var(--fs-h2); line-height:30px; font-weight:800; }
+.dialog p { margin:8px 0 0; font-size:var(--fs-small); line-height:24px; color:var(--c-text-muted); }
+.dialog .acts { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; margin-top:20px; }
+.dialog .acts .btn { margin:0; min-height:64px; padding:0 10px; }
+.dialog .stack { display:flex; flex-direction:column; gap:10px; margin-top:18px; }
+.dialog .stack .btn { min-height:64px; justify-content:flex-start; padding:0 18px; }
+.dialog .di { width:56px; height:56px; border-radius:50%; background:var(--c-primary-soft); color:var(--c-primary); display:grid; place-items:center; margin-bottom:12px; }
+
+/* ================= Pengaturan (H24) ================= */
+.stall { margin-top:12px; height:170px; border-radius:var(--r-lg); overflow:hidden; position:relative; background:linear-gradient(180deg,#8FB6C9 0%,#C9DCE3 48%,#B39C86 49%,#8C7560 100%); }
+.stall img { position:absolute; left:50%; bottom:6px; width:230px; margin-left:-115px; }
+.stall.none { background:var(--c-surface-2); border:2px dashed var(--c-border-strong); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; color:var(--c-text-muted); font-size:var(--fs-small); font-weight:700; }
+.stall .upl { position:absolute; inset:0; background:rgba(0,0,0,.45); color:#FFF; display:flex; align-items:center; justify-content:center; gap:10px; font-weight:800; }
+.kv { display:flex; align-items:center; gap:12px; padding:12px 0; }
+.kv + .kv { border-top:1px solid var(--c-border); }
+.kv .tx { flex:1; min-width:0; }
+.kv .k { font-size:var(--fs-caption); color:var(--c-text-muted); font-weight:600; line-height:18px; }
+.kv .v { font-size:var(--fs-body); font-weight:800; line-height:24px; }
+.kv svg.lk { color:var(--c-text-disabled); }
+.sub-sec { margin-top:16px; padding-top:14px; border-top:1px solid var(--c-border); }
+.sub-sec .lb { font-size:var(--fs-small); font-weight:800; margin-bottom:10px; }
+.list { padding:4px 0; }
+.row { display:flex; align-items:center; gap:14px; width:100%; min-height:68px; padding:10px 16px; background:none; border:0; font:inherit; color:inherit; text-align:left; text-decoration:none; cursor:pointer; }
+.list .row + .row { border-top:1px solid var(--c-border); }
+.row .ic { width:44px; height:44px; border-radius:var(--r-md); background:var(--c-surface-2); color:var(--c-secondary); display:grid; place-items:center; flex:0 0 auto; }
+.row .tx { flex:1; min-width:0; }
+.row .t1 { display:block; font-size:var(--fs-body); font-weight:700; line-height:24px; }
+.row .t2 { display:block; font-size:var(--fs-caption); line-height:20px; color:var(--c-text-muted); }
+.row .chev { color:var(--c-text-muted); }
+.row.danger .t1, .row.danger .ic { color:var(--c-danger); } .row.danger .ic { background:var(--c-danger-soft); }
+.list-h { margin:20px 4px 8px; font-size:var(--fs-caption); font-weight:800; letter-spacing:.5px; text-transform:uppercase; color:var(--c-text-muted); }
+.ava { width:64px; height:64px; border-radius:50%; background:var(--c-secondary-soft); color:var(--c-secondary); display:grid; place-items:center; font-size:24px; font-weight:800; flex:0 0 auto; }
+
+/* ================= Tempat & jadwal (H25, H26) ================= */
+.spot { display:flex; gap:12px; align-items:flex-start; padding:14px 10px 14px 14px; border-radius:var(--r-lg); background:var(--c-surface); border:1.5px solid var(--c-border); box-shadow:var(--shadow-1); cursor:pointer; }
+.spot + .spot { margin-top:10px; }
+.spot.cur { border:2px solid var(--c-success); }
+.spot .sp-ph { width:64px; height:64px; border-radius:var(--r-md); flex:0 0 auto; display:grid; place-items:center; background:var(--c-surface-2); color:var(--c-text-muted); overflow:hidden; }
+.spot .sp-ph.ph { background:linear-gradient(180deg,#9CC1D2 0%,#D3E3E8 50%,#B6A08A 51%,#8C7560 100%); }
+.spot .tx { flex:1; min-width:0; }
+.spot .nm { font-size:var(--fs-body); font-weight:800; line-height:24px; }
+.spot .lm { font-size:15px; line-height:20px; color:var(--c-text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.spot .jd { margin-top:6px; display:flex; gap:6px; align-items:center; font-size:15px; font-weight:700; line-height:20px; }
+.spot .jd.none { color:var(--c-text-muted); font-weight:600; }
+.spot .jd svg { color:var(--c-secondary); width:18px; height:18px; }
+.spot .tags { margin-top:8px; display:flex; flex-wrap:wrap; gap:6px; }
+.spot .chev { color:var(--c-text-muted); align-self:center; }
+.spot.gone { opacity:.55; border-style:dashed; }
+.mapmini { position:relative; height:140px; border-radius:var(--r-lg); overflow:hidden; background:var(--map-bg); margin-top:4px; }
+.mapmini .rd { position:absolute; background:var(--map-road); border:1.5px solid var(--map-road-edge); }
+.mapmini .park { position:absolute; background:var(--map-park); border-radius:14px; }
+.mapmini .pin { position:absolute; left:50%; top:50%; width:44px; height:44px; margin:-44px 0 0 -22px; border-radius:50% 50% 50% 0; transform:rotate(-45deg); background:var(--pin-mkl); border:3px solid #FFF; box-shadow:0 4px 10px rgba(0,0,0,.3); display:grid; place-items:center; }
+.mapmini .pin svg { transform:rotate(45deg); color:#FFF; width:22px; height:22px; }
+.mapmini .ring { position:absolute; left:50%; top:50%; width:120px; height:120px; margin:-60px 0 0 -60px; border-radius:50%; border:2px dashed var(--pin-mkl); background:rgba(124,45,18,.08); }
+.sched { margin-top:12px; padding:14px; border-radius:var(--r-lg); border:1.5px solid var(--c-border-strong); background:var(--c-surface); }
+.sched.err { border:2px solid var(--c-danger); }
+.sched-h { display:flex; align-items:center; gap:8px; }
+.sched-h .sum { flex:1; min-width:0; font-size:var(--fs-body); font-weight:800; line-height:24px; font-variant-numeric:tabular-nums; }
+.sched-h .icon-btn { box-shadow:none; color:var(--c-danger); margin:-6px -6px -6px 0; }
+.sched .lb2 { margin-top:12px; font-size:var(--fs-caption); font-weight:800; color:var(--c-text-muted); text-transform:uppercase; letter-spacing:.4px; }
+.quick { display:flex; gap:6px; margin-top:8px; flex-wrap:wrap; }
+.quick .pchip { min-height:44px; padding:0 12px; font-size:15px; }
+.daygrid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; margin-top:8px; }
+.day { font:inherit; font-size:var(--fs-small); font-weight:800; min-height:48px; border-radius:var(--r-md); border:1.5px solid var(--c-border-strong); background:var(--c-surface); color:var(--c-text); cursor:pointer; display:flex; align-items:center; justify-content:center; gap:4px; }
+.day[aria-pressed="true"] { background:var(--c-primary); border-color:var(--c-primary); color:var(--c-on-primary); }
+.day[aria-pressed="true"]::before { content:""; width:14px; height:14px; background:currentColor; -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center/contain no-repeat; mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center/contain no-repeat; }
+.times { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; margin-top:8px; }
+.tbtn { font:inherit; color:var(--c-text); min-height:64px; border-radius:var(--r-md); border:2px solid var(--c-border-strong); background:var(--c-surface); cursor:pointer; display:flex; flex-direction:column; align-items:flex-start; justify-content:center; padding:4px 14px; text-align:left; }
+.tbtn small { font-size:13px; font-weight:700; color:var(--c-text-muted); line-height:16px; }
+.tbtn b { font-size:22px; line-height:28px; font-weight:800; font-variant-numeric:tabular-nums; }
+.tbtn.on { border-color:var(--c-primary); box-shadow:0 0 0 3px var(--c-primary-soft); }
+.night { display:flex; gap:8px; align-items:center; margin-top:10px; padding:8px 12px; border-radius:var(--r-md); background:var(--c-info-soft); color:var(--c-text); font-size:15px; font-weight:700; line-height:20px; }
+.night svg { color:var(--c-info); width:20px; height:20px; }
+.hourgrid { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:6px; margin-top:10px; }
+.hourgrid .pchip { min-height:48px; padding:0; justify-content:center; font-variant-numeric:tabular-nums; font-size:var(--fs-small); }
+.hourgrid .pchip.dim { color:var(--c-text-muted); font-weight:600; border-color:var(--c-border); }
+.mingrid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; margin-top:8px; }
+.mingrid .pchip { min-height:56px; justify-content:center; font-size:var(--fs-body); font-variant-numeric:tabular-nums; }
+
+/* ================= Lapisan ================= */
+.backdrop { position:absolute; inset:0; z-index:30; background:rgba(42,29,20,.5); }
+.sheet { position:absolute; left:0; right:0; bottom:0; z-index:31; background:var(--c-surface); border-radius:28px 28px 0 0; padding:10px 20px 26px; max-height:88%; overflow-y:auto; scrollbar-width:none; }
+.sheet .grab { width:44px; height:5px; border-radius:3px; background:var(--c-border-strong); opacity:.6; margin:0 auto 14px; }
+.sheet h3 { margin:0; font-size:var(--fs-h2); line-height:32px; font-weight:800; }
+.sheet .lead2 { margin:4px 0 0; font-size:var(--fs-small); line-height:22px; color:var(--c-text-muted); }
+.sheet .addr { display:flex; gap:8px; align-items:flex-start; margin-top:14px; padding:12px; border-radius:var(--r-md); background:var(--c-surface-2); font-size:var(--fs-small); line-height:22px; }
+.sheet .addr svg { color:var(--c-primary); margin-top:1px; }
+.sheet .already { display:flex; gap:8px; align-items:center; margin-bottom:12px; padding:8px 12px; border-radius:var(--r-md); background:var(--c-success-soft); color:var(--c-success-strong); font-size:15px; font-weight:800; line-height:20px; }
+.sheet .btn-block { margin-top:14px; }
+.msg-prev { margin-top:14px; padding:12px 14px; border-radius:16px 16px 16px 4px; background:#DCF8C6; color:#1F2A1C; font-size:var(--fs-small); line-height:22px; }
+[data-theme="dark"] .msg-prev { background:#1F3A1A; color:#E4F5DD; }
+.sysdlg { position:absolute; left:24px; right:24px; top:50%; transform:translateY(-50%); z-index:31; background:#F3EDF7; color:#1D1B20; border-radius:28px; padding:24px; font-family:Roboto,"Segoe UI",sans-serif; }
+.sysdlg .ic { width:32px; height:32px; margin:0 auto 12px; color:#6750A4; display:block; }
+.sysdlg h4 { margin:0; text-align:center; font-size:19px; line-height:26px; font-weight:500; }
+.sysdlg .opt { display:flex; gap:10px; align-items:center; margin-top:12px; padding:10px 12px; border-radius:14px; background:#E8DEF8; font-size:15px; }
+.sysdlg .opt.on { outline:2px solid #6750A4; }
+.sysdlg .opt i { width:18px; height:18px; border-radius:50%; border:2px solid #6750A4; flex:0 0 auto; }
+.sysdlg .opt.on i { background:radial-gradient(#6750A4 45%,transparent 50%); }
+.sysdlg button { display:block; width:100%; min-height:48px; margin-top:10px; border-radius:999px; border:0; background:#E8DEF8; color:#1D1B20; font:inherit; font-size:15px; font-weight:600; }
+.sysdlg button.pri { margin-top:18px; background:#6750A4; color:#FFF; }
+.syscap { position:absolute; left:24px; right:24px; bottom:120px; z-index:32; text-align:center; font-size:13px; color:#FFF; font-weight:700; }
+.toast { position:absolute; left:16px; right:16px; bottom:96px; z-index:40; display:flex; gap:10px; align-items:center; padding:14px 16px; border-radius:var(--r-md); background:var(--c-ink); color:var(--c-on-ink); font-size:var(--fs-small); font-weight:700; line-height:22px; }
+.toast.hi { bottom:180px; }
+.offline-bar { position:absolute; left:0; right:0; top:36px; z-index:15; display:flex; align-items:center; gap:10px; padding:10px 18px; background:var(--c-ink); color:var(--c-on-ink); font-size:15px; font-weight:700; line-height:20px; }
+
+/* Heads-up & notifikasi sistem */
+.hu { position:absolute; top:42px; left:10px; right:10px; z-index:30; background:var(--c-surface); border-radius:22px; padding:14px 14px 12px; box-shadow:0 14px 36px rgba(42,29,20,.30); border:1px solid var(--c-border); }
+.hu .app { display:flex; align-items:center; gap:8px; font-size:13px; font-weight:600; color:var(--c-text-muted); }
+.hu .app .lg { width:22px; height:22px; border-radius:6px; background:var(--c-secondary); color:#FFF; display:grid; place-items:center; }
+.hu .app .lg svg { width:14px; height:14px; }
+.hu h4 { margin:8px 0 2px; font-size:var(--fs-body); line-height:24px; font-weight:800; }
+.hu p { margin:0; font-size:var(--fs-small); line-height:22px; color:var(--c-text-muted); }
+.hu .acts { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; margin-top:12px; }
+.hu .acts.two { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.hu .acts button { font:inherit; font-size:15px; font-weight:800; line-height:18px; min-height:52px; padding:4px 6px; border-radius:var(--r-md); border:1.5px solid var(--c-border-strong); background:var(--c-surface); color:var(--c-text); cursor:pointer; }
+.shade { position:absolute; inset:0; background:linear-gradient(180deg,#3B2A20 0%,#21160F 100%); padding:52px 10px 0; display:flex; flex-direction:column; gap:10px; }
+.shade .qs { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; padding:4px 6px 10px; }
+.shade .qs span { height:52px; border-radius:18px; background:rgba(255,255,255,.12); }
+.shade .qs span.on { background:#F4B183; }
+.shade .hu { position:static; }
+.shade .hu.perm .app::after { content:"· berjalan"; }
+.dimapp { position:absolute; inset:0; z-index:29; background:rgba(0,0,0,.35); }
+
+/* H19 / H20 */
+.perm-hero { position:relative; flex:0 0 auto; background:var(--hero-grad); padding:56px 20px 10px; text-align:center; }
+.perm-hero .ilus { width:260px; margin:0 auto; }
+.perm-hero .badge { position:absolute; left:50%; top:52px; margin-left:40px; width:64px; height:64px; border-radius:50% 50% 50% 0; transform:rotate(-45deg); background:var(--pin-kel); border:4px solid #FFF; display:grid; place-items:center; box-shadow:0 6px 16px rgba(0,0,0,.25); }
+.perm-hero .badge svg { transform:rotate(45deg); color:#FFF; width:28px; height:28px; }
+.big-ic { width:96px; height:96px; border-radius:50%; margin:8px auto 0; display:grid; place-items:center; }
+.big-ic svg { width:48px; height:48px; }
+.big-ic.pri { background:var(--c-primary-soft); color:var(--c-primary); }
+.h1 { margin:8px 0 8px; font-size:var(--fs-h1); line-height:36px; font-weight:800; letter-spacing:-.3px; }
+.lead { margin:0; font-size:var(--fs-body); line-height:26px; color:var(--c-text-muted); }
+.lead b { color:var(--c-text); }
+.bul { list-style:none; margin:20px 0 0; padding:0; display:flex; flex-direction:column; gap:10px; }
+.bul li { display:flex; gap:12px; align-items:center; padding:12px 14px; border-radius:var(--r-lg); background:var(--c-surface); border:1px solid var(--c-border); font-size:var(--fs-small); line-height:22px; }
+.bul li b { display:block; font-size:var(--fs-body); }
+.bul .bi { width:44px; height:44px; border-radius:var(--r-md); background:var(--c-surface-2); color:var(--c-secondary); display:grid; place-items:center; flex:0 0 auto; }
+.foot { flex:0 0 auto; padding:12px 20px 26px; background:var(--c-bg); }
+
+/* Notifikasi list */
+.notif { list-style:none; margin:0; padding:0; }
+.notif li { display:flex; gap:14px; padding:16px 20px; border-bottom:1px solid var(--c-border); position:relative; }
+.notif li.unread { background:var(--c-primary-soft); }
+.notif li.unread::before { content:""; position:absolute; left:8px; top:26px; width:8px; height:8px; border-radius:50%; background:var(--c-primary); }
+.notif .ic { width:44px; height:44px; border-radius:50%; display:grid; place-items:center; flex:0 0 auto; background:var(--c-surface-2); color:var(--c-secondary); }
+.notif .ic.bad { background:var(--c-danger-soft); color:var(--c-danger); }
+.notif .ic.adm { background:var(--c-info-soft); color:var(--c-info); }
+.notif .ic.grey { background:var(--st-abu-bg); color:var(--st-abu-fg); }
+.notif .t1 { font-size:var(--fs-body); line-height:24px; font-weight:600; }
+.notif li.unread .t1 { font-weight:800; }
+.notif .t2 { font-size:var(--fs-small); line-height:22px; color:var(--c-text-muted); margin-top:2px; }
+.notif .t3 { font-size:var(--fs-caption); color:var(--c-text-muted); margin-top:4px; }
+
+/* Panel komponen */
+.kpanel { max-width:1240px; background:#FFF8F0; border-radius:24px; padding:24px; box-shadow:0 8px 24px rgba(124,45,18,.10); }
+.kpanel .kgrid { display:grid; grid-template-columns:repeat(auto-fill,minmax(360px,1fr)); gap:20px; }
+.kpanel .kc { background:var(--c-bg); color:var(--c-text); border-radius:20px; padding:16px; font-family:var(--font); font-size:var(--fs-body); line-height:26px; border:1px solid var(--c-border); }
+.kpanel .kc > .cap { font-size:13px; font-weight:800; color:var(--c-text-muted); text-transform:uppercase; letter-spacing:.5px; margin-bottom:10px; line-height:18px; }
+.kpanel .kc > .cap code { text-transform:none; letter-spacing:0; font-weight:700; }
+</style>
+</head>
+<body>
+
+<!-- ================= SPRITE ================= -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="s-wifi" viewBox="0 0 24 24"><path d="M12 21 1 8a16 16 0 0 1 22 0z"/></symbol>
+    <symbol id="s-sig" viewBox="0 0 24 24"><path d="M3 21h3v-5H3zm5 0h3v-9H8zm5 0h3V8h-3zm5 0h3V3h-3z"/></symbol>
+    <symbol id="s-bat" viewBox="0 0 24 24"><path d="M8 3h8v2h2v16H6V5h2z"/></symbol>
+
+    <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3"/><path d="M12 9v4M12 17h.01"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M6 3l14 9-14 9Z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/></symbol>
+    <symbol id="i-power" viewBox="0 0 24 24"><path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.8 0"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .7-1.5l7-6a2 2 0 0 1 2.6 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+    <symbol id="i-basket" viewBox="0 0 24 24"><path d="m15 11-1 9M19 11l-4-7M2 11h20M3.5 11l1.6 7.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6l1.7-7.4M4.5 15.5h15M5 11l4-7M9 11l1 9"/></symbol>
+    <symbol id="i-store" viewBox="0 0 24 24"><path d="m2 7 4.4-4.4A2 2 0 0 1 7.8 2h8.4a2 2 0 0 1 1.4.6L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/><path d="M2 7h20v3a2 2 0 0 1-2 2 2.5 2.5 0 0 1-2-1 2.5 2.5 0 0 1-4 0 2.5 2.5 0 0 1-4 0 2.5 2.5 0 0 1-4 0 2.5 2.5 0 0 1-2 1 2 2 0 0 1-2-2Z"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/><path d="M8 12h.01M12 12h.01M16 12h.01"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+    <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M21.2 6.8a2.8 2.8 0 0 0-4-4L3.8 16.2a2 2 0 0 0-.5.8l-1.3 4.4a.5.5 0 0 0 .6.6l4.4-1.3a2 2 0 0 0 .8-.5Z"/><path d="m15 5 4 4"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3Z"/><circle cx="12" cy="13" r="3"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3-3a2 2 0 0 0-3 0l-9 9"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol>
+    <symbol id="i-chev-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+    <symbol id="i-chev-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
+    <symbol id="i-pin-off" viewBox="0 0 24 24"><path d="M12.75 7.09a3 3 0 0 1 2.16 2.16M17.07 17.07c-1.63 2.17-3.53 3.91-4.47 4.73a1 1 0 0 1-1.2 0C9.54 20.19 4 15 4 10a8 8 0 0 1 1.43-4.57M2 2l20 20M8.48 2.82A8 8 0 0 1 20 10c0 1.18-.31 2.38-.81 3.53M9.13 9.13a3 3 0 0 0 3.74 3.74"/></symbol>
+    <symbol id="i-pin-lapak" viewBox="0 0 24 24"><path d="M18 8c0 4.5-6 9-6 9s-6-4.5-6-9a6 6 0 0 1 12 0"/><circle cx="12" cy="8" r="2"/><path d="M8.7 15H5l-3 6h20l-3-6h-3.7"/></symbol>
+    <symbol id="i-gerobak" viewBox="0 0 24 24"><rect x="9" y="5" width="12" height="9" rx="1.5"/><path d="M9 8H6.5L5 6"/><circle cx="12" cy="18" r="2"/><circle cx="18" cy="18" r="2"/><path d="M2 11h4M3 14.5h3"/></symbol>
+    <symbol id="i-nav" viewBox="0 0 24 24"><path d="M3 11 22 2l-9 19-2-8Z"/></symbol>
+    <symbol id="i-locate" viewBox="0 0 24 24"><path d="M2 12h3M19 12h3M12 2v3M12 19v3"/><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M10.7 5.1A10.7 10.7 0 0 1 22 12a13 13 0 0 1-1.7 2.7M14.1 14.2a3 3 0 0 1-4.2-4.2M17.5 17.5A10.7 10.7 0 0 1 2 12a13.2 13.2 0 0 1 4.4-5.4M2 2l20 20"/></symbol>
+    <symbol id="i-admin" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.7 9a1 1 0 0 1-.6 0C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.2-2.7a1.2 1.2 0 0 1 1.6 0C14.5 3.8 17 5 19 5a1 1 0 0 1 1 1z"/><circle cx="12" cy="10" r="2.5"/><path d="M8.5 16.5a4 4 0 0 1 7 0"/></symbol>
+    <symbol id="i-updown" viewBox="0 0 24 24"><path d="m21 16-4 4-4-4M17 20V4M3 8l4-4 4 4M7 4v16"/></symbol>
+    <symbol id="i-grip" viewBox="0 0 24 24"><circle cx="9" cy="5" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="9" cy="19" r="1"/><circle cx="15" cy="5" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="15" cy="19" r="1"/></symbol>
+    <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7M12 19V5"/></symbol>
+    <symbol id="i-arrow-down" viewBox="0 0 24 24"><path d="M12 5v14M19 12l-7 7-7-7"/></symbol>
+    <symbol id="i-wifi-off" viewBox="0 0 24 24"><path d="M12 20h.01M8.5 16.4a5 5 0 0 1 7 0M5 12.9a10 10 0 0 1 5.2-2.7M19 12.9a10 10 0 0 0-2.3-1.6M2 8.8a15 15 0 0 1 4.2-2.8M22 8.8a15 15 0 0 0-11.3-3.8M2 2l20 20"/></symbol>
+    <symbol id="i-cloud-off" viewBox="0 0 24 24"><path d="M2 2l20 20M5.8 5.8A7 7 0 0 0 9 19h8.5a4.5 4.5 0 0 0 1.4-.2M21.5 15.5A4.5 4.5 0 0 0 17.5 10h-1.3A7 7 0 0 0 9.6 5.1"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.8 9.8 0 0 0-6.7 2.7L3 8"/><path d="M3 3v5h5"/></symbol>
+    <symbol id="i-bike" viewBox="0 0 24 24"><circle cx="18.5" cy="17.5" r="3.5"/><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="15" cy="5" r="1"/><path d="M12 17.5V14l-3-3 4-3 2 3h2"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></symbol>
+    <symbol id="i-battery" viewBox="0 0 24 24"><rect x="2" y="7" width="16" height="10" rx="2"/><path d="M22 11v2M6 11v2"/></symbol>
+    <symbol id="i-smartphone" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M20 7h-9M14 17H5"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/></symbol>
+
+    <!-- Ilustrasi makanan 64×64 (dipakai sebagai "foto" contoh di latar foto) -->
+    <symbol id="f-bakso-urat" viewBox="0 0 64 64">
+      <circle cx="23" cy="25" r="7.5" fill="#8A5A3B"/><circle cx="40" cy="24" r="8" fill="#7A4C30"/><circle cx="31" cy="19" r="6.5" fill="#94603F"/>
+      <g fill="#5A3621"><circle cx="21" cy="24" r="1.2"/><circle cx="25" cy="27" r="1"/><circle cx="38" cy="22" r="1.2"/><circle cx="42" cy="26" r="1"/><circle cx="30" cy="17" r="1"/></g>
+      <path d="M7 28h50q-3 21-25 21T7 28Z" fill="#FFFFFF" stroke="#E6D5C3" stroke-width="1"/>
+      <path d="M7 28h50" stroke="#2F7DB8" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M14 36q3 2 6 0" stroke="#D9412B" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+      <g fill="#5DB38A"><rect x="26" y="25" width="4" height="2" rx="1"/><rect x="34" y="27" width="3" height="2" rx="1"/><rect x="17" y="27" width="3" height="2" rx="1"/></g>
+    </symbol>
+    <symbol id="f-bakso-telur" viewBox="0 0 64 64">
+      <circle cx="20" cy="25" r="6.5" fill="#8A5A3B"/><circle cx="44" cy="25" r="6.5" fill="#94603F"/>
+      <circle cx="32" cy="20" r="10" fill="#7A4C30"/>
+      <ellipse cx="32" cy="20" rx="6" ry="5" fill="#FFFFFF"/><circle cx="32" cy="20.5" r="3" fill="#F2B63D"/>
+      <path d="M7 28h50q-3 21-25 21T7 28Z" fill="#FFFFFF" stroke="#E6D5C3" stroke-width="1"/>
+      <path d="M7 28h50" stroke="#2F7DB8" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M14 36q3 2 6 0" stroke="#D9412B" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="f-mie-ayam" viewBox="0 0 64 64">
+      <g stroke="#F2B63D" stroke-width="2.6" fill="none" stroke-linecap="round"><path d="M12 27q4-6 8 0t8 0 8 0 8 0 8 0"/><path d="M14 23q4-6 8 0t8 0 8 0 8 0"/></g>
+      <rect x="20" y="16" width="8" height="7" rx="2" fill="#C98B5A"/><rect x="31" y="15" width="7" height="7" rx="2" fill="#B5764A"/>
+      <path d="M40 20q6-8 10 0-5 3-10 0Z" fill="#5DB38A"/>
+      <path d="M7 28h50q-3 21-25 21T7 28Z" fill="#FFFFFF" stroke="#E6D5C3" stroke-width="1"/>
+      <path d="M7 28h50" stroke="#2F7DB8" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M14 36q3 2 6 0" stroke="#D9412B" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="f-es-teh" viewBox="0 0 64 64">
+      <path d="M37 4 32 34" stroke="#D9412B" stroke-width="3" stroke-linecap="round"/>
+      <path d="M19 12h26l-3.5 40a3 3 0 0 1-3 3h-13a3 3 0 0 1-3-3Z" fill="#FFFFFF" stroke="#E6D5C3" stroke-width="1.2"/>
+      <path d="M20 20h24l-2.8 32a3 3 0 0 1-3 3h-12.4a3 3 0 0 1-3-3Z" fill="#C8641E" opacity=".88"/>
+      <rect x="24" y="23" width="8" height="8" rx="2" fill="#FFFFFF" opacity=".7" transform="rotate(-12 28 27)"/>
+      <rect x="33" y="28" width="7" height="7" rx="2" fill="#FFFFFF" opacity=".6" transform="rotate(10 36 31)"/>
+    </symbol>
+    <symbol id="f-paket" viewBox="0 0 64 64">
+      <circle cx="18" cy="30" r="7" fill="#8A5A3B"/><circle cx="32" cy="27" r="7.5" fill="#7A4C30"/><circle cx="46" cy="30" r="7" fill="#94603F"/>
+      <circle cx="25" cy="38" r="7" fill="#94603F"/><circle cx="39" cy="38" r="7" fill="#8A5A3B"/>
+      <rect x="8" y="44" width="48" height="8" rx="3" fill="#F2B63D"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="rv">
+<!-- ================= NAVIGASI REVIEW ================= -->
+<nav class="rv-nav" aria-label="Daftar layar">
+  <h1>App Pedagang · PLAN-02</h1>
+  <p class="sub">Lapak: dagangan, tempat mangkal, pengaturan, sesi jualan. Tema v2.4 · viewport 390×844. Spesifikasi: <code>SPEC-PLAN-02-lapak.md</code>.</p>
+  <div class="tool"><button id="themeLight" aria-pressed="true">Terang</button><button id="themeDark" aria-pressed="false">Gelap</button></div>
+  <div class="grp">Komponen</div>
+  <a href="#komp"><span class="code alt">v2.4</span>Komponen baru</a>
+  <div class="grp">[02a] Dagangan</div>
+  <a href="#h07d"><span class="code">H07</span>Beranda · baris Dagangan<span class="pk">02a</span></a>
+  <a href="#h22"><span class="code">H22</span>Dagangan<span class="pk">02a</span></a>
+  <a href="#h23"><span class="code">H23</span>Tambah dagangan<span class="pk">02a</span></a>
+  <a href="#h23u"><span class="code">H23</span>Ubah dagangan<span class="pk">02a</span></a>
+  <div class="grp">[02a] Lapak &amp; tempat</div>
+  <a href="#h24"><span class="code">H24</span>Pengaturan Lapak<span class="pk">02a</span></a>
+  <a href="#h25"><span class="code">H25</span>Tempat mangkal saya<span class="pk">02a</span></a>
+  <a href="#h26"><span class="code">H26</span>Ubah tempat &amp; jadwal<span class="pk">02a</span></a>
+  <a href="#h11"><span class="code">H11</span>Akun (diubah)<span class="pk">02a</span></a>
+  <a href="#h10"><span class="code">H10</span>Notifikasi (jenis baru)<span class="pk">02a</span></a>
+  <div class="grp">[02b] Sesi &amp; lokasi</div>
+  <a href="#h07s"><span class="code">H07</span>Beranda · kartu sesi<span class="pk b">02b</span></a>
+  <a href="#h16"><span class="code">H16</span>Jualan di sini?<span class="pk b">02b</span></a>
+  <a href="#h17"><span class="code">H17</span>Mangkal di sini?<span class="pk b">02b</span></a>
+  <a href="#h18"><span class="code">H18</span>Anda pindah tempat?<span class="pk b">02b</span></a>
+  <a href="#h19"><span class="code">H19</span>Izin lokasi<span class="pk b">02b</span></a>
+  <a href="#h20"><span class="code">H20</span>Lokasi latar<span class="pk b">02b</span></a>
+  <a href="#h21"><span class="code">H21</span>Notifikasi sistem<span class="pk b">02b</span></a>
+  <a href="#h27"><span class="code">H27</span>Lokasi bermasalah<span class="pk b">02b</span></a>
+  <a href="#h28"><span class="code">H28</span>Sesi berakhir<span class="pk b">02b</span></a>
+  <div class="grp">Lainnya</div>
+  <a href="#tanya"><span class="code alt">?</span>Pertanyaan terbuka</a>
+</nav>
+
+<main class="rv-main">
+<header>
+  <h1>KAKI LIMA Pedagang — layar PLAN-02 Lapak</h1>
+  <p>Layar App Pedagang untuk PLAN-02. <b>[02a]</b> (hijau) dibangun lebih dulu: Dagangan, tambah/ubah dagangan, Pengaturan Lapak, tempat mangkal + jadwal. <b>[02b]</b> (biru): kartu sesi, lembar-lembar, notifikasi lokasi. Tombol abu-gelap di atas tiap HP mengganti keadaan layar. Sakelar Tersedia/Habis di H22 bisa diketuk. Data contoh, bukan data asli.</p>
+  <div class="legend-row">
+    <span><b>Hijau</b> = mulai / Tersedia / lanjut</span><span><b>Oranye</b> = langkah berikutnya, simpan</span><span><b>Merah</b> = hapus / masalah</span><span><b>Biru bergaris</b> = "Diubah Admin" (bukan status)</span><span>Tombol aksi pedagang <b>56–72 dp</b>, teks dasar <b>18 px</b></span>
+  </div>
+</header>
+
+<!-- ======================================================= -->
+<section class="flow" id="komp">
+  <h2>0 · Komponen baru (DESIGN_SYSTEM v2.4)</h2>
+  <p>Komponen yang dipakai berulang di layar PLAN-02. Ikut tombol Terang/Gelap di kiri. Ukuran sama dengan di HP.</p>
+  <div class="kpanel"><div class="kgrid">
+    <div class="kc">
+      <div class="cap">Baris dagangan pedagang · <code>KlProductRow</code></div>
+      <div class="plist">
+        <div class="prod"><span class="thumb ph"><svg><use href="#f-bakso-urat"/></svg></span><div class="info"><div class="nm">Bakso urat</div><div class="pr">Rp15.000 <small>/ mangkuk</small></div></div><div class="swc"><button class="toggle" role="switch" aria-checked="true" aria-label="Bakso urat, Tersedia"></button><span class="lbl">Tersedia</span></div></div>
+        <div class="prod habis"><span class="thumb ph"><svg><use href="#f-es-teh"/></svg></span><div class="info"><div class="nm">Es teh manis</div><div class="pr">Rp4.000 <small>/ gelas</small></div></div><div class="swc"><button class="toggle" role="switch" aria-checked="false" aria-label="Es teh manis, Habis"></button><span class="lbl">Habis</span></div></div>
+        <div class="prod"><span class="thumb none"><svg class="i"><use href="#i-camera"/></svg></span><div class="info"><div class="nm">Bakwan sayur</div><div class="pr">Rp1.000 <small>/ biji</small></div><div class="extra"><button class="addph">Belum ada foto · Tambah foto</button></div></div><div class="swc"><button class="toggle" role="switch" aria-checked="true" aria-label="Bakwan sayur, Tersedia"></button><span class="lbl">Tersedia</span></div></div>
+      </div>
+    </div>
+    <div class="kc">
+      <div class="cap">Tag non-status &amp; kotak Admin</div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px">
+        <span class="tag admin"><svg class="i"><use href="#i-admin"/></svg>Diubah Admin</span>
+        <span class="tag utama">Utama</span>
+        <span class="chip hijaumuda sm">Sedang dipakai</span>
+        <span class="tag stok">Stok 12</span>
+        <span class="pending"><svg class="i xs"><use href="#i-clock"/></svg>Menunggu sinyal</span>
+      </div>
+      <div class="hidbox" style="margin-top:14px"><div style="display:flex;gap:6px;align-items:flex-start"><svg class="i sm"><use href="#i-eye-off"/></svg><span>Disembunyikan Admin: Harga tidak wajar</span></div><button class="btn btn-danger-outline"><svg class="i sm"><use href="#i-chat"/></svg>Tanya Admin</button></div>
+      <div class="remind" style="margin:14px 0 0"><span class="ri"><svg class="i"><use href="#i-camera"/></svg></span><span><b>Tambah foto agar pembeli tertarik</b>1 dagangan belum ada foto.</span></div>
+    </div>
+    <div class="kc">
+      <div class="cap">Baris di kartu sesi · belum terlihat / masalah lokasi</div>
+      <div class="unseen" style="margin-top:0"><svg class="i"><use href="#i-eye-off"/></svg><div class="tx">Pembeli belum bisa melihat Anda — lokasi belum terkirim.<br><button class="btn btn-ink"><svg class="i sm"><use href="#i-locate"/></svg>Saya di sini sekarang</button></div></div>
+      <div class="locbar"><svg class="i"><use href="#i-pin-off"/></svg><div class="tx">GPS HP mati. Pembeli tidak bisa melihat posisi Anda.<br><button class="btn btn-danger-outline">Nyalakan GPS</button></div></div>
+      <div class="swrow"><svg class="i ic"><use href="#i-bike"/></svg><span class="tx">Bisa antar sekarang<small>Ongkir Rp5.000 · sampai 2 km</small></span><button class="toggle" role="switch" aria-checked="true" aria-label="Bisa antar sekarang"></button></div>
+    </div>
+    <div class="kc">
+      <div class="cap">Pemilih jadwal · <code>KlDayChips</code> + tombol jam</div>
+      <div class="sched" style="margin-top:0">
+        <div class="sched-h"><span class="sum">Sab · 18.00–02.00</span><button class="icon-btn" aria-label="Hapus jadwal ini"><svg class="i"><use href="#i-trash"/></svg></button></div>
+        <div class="daygrid"><button class="day">Sen</button><button class="day">Sel</button><button class="day">Rab</button><button class="day">Kam</button><button class="day">Jum</button><button class="day" aria-pressed="true">Sab</button><button class="day">Min</button></div>
+        <div class="times"><button class="tbtn"><small>Mulai</small><b>18.00</b></button><button class="tbtn"><small>Selesai</small><b>02.00</b></button></div>
+        <div class="night"><svg class="i"><use href="#i-moon"/></svg><span><b>Selesai besok pagi</b> (lewat tengah malam)</span></div>
+      </div>
+    </div>
+  </div></div>
+</section>
+
+<!-- ======================================================= -->
+<section class="flow">
+  <h2>1 · Dagangan <span class="pk">02a</span></h2>
+  <p>Menu bawah baru <b>Dagangan</b>. Tandai Tersedia/Habis = <b>1 geser</b> dari daftar (PR-01). Tambah dagangan cukup nama + harga; foto boleh menyusul dengan pengingat "Tambah foto agar pembeli tertarik" (KPT-136). Beranda hanya menampilkan satu baris ringkas.</p>
+  <div class="phones">
+
+    <!-- H07 baris Dagangan -->
+    <div class="pc" id="h07d">
+      <div class="pc-cap"><span class="code">H07</span>Beranda — baris Dagangan</div>
+      <div class="states"><button data-s="n">Normal</button><button data-s="foto">Tanpa foto + tersembunyi</button><button data-s="kosong">Katalog kosong</button><button data-s="load">Memuat</button><button data-s="off">Offline</button></div>
+      <div class="device"><div class="screen">
+        <div class="sysbar"><span>15.40</span><span class="icons"><svg><use href="#s-wifi"/></svg><svg><use href="#s-sig"/></svg><svg><use href="#s-bat"/></svg></span></div>
+        <div class="offline-bar" data-st="off"><svg class="i sm"><use href="#i-wifi-off"/></svg>Tidak ada internet. Perubahan dikirim saat sinyal kembali.</div>
+        <div class="scroll">
+          <div class="s-hero">
+            <div class="hi">Selamat sore, Pak Darto</div><h1>Bakso Pak Darto</h1><span class="chip abu">Tidak Berjualan</span>
+            <img class="ilus" src="../assets/ilustrasi-gerobak.svg" alt="">
+          </div>
+          <div class="s-body">
+            <div class="card session">
+              <div class="s-title">Belum berjualan</div>
+              <div class="s-meta">Pembeli belum bisa melihat lapak Anda.</div>
+              <button class="btn btn-success btn-xl btn-block" style="margin-top:16px" data-st="n foto kosong load"><svg class="i lg fill"><use href="#i-play"/></svg>Mulai Jualan</button>
+              <button class="btn btn-xl btn-block" style="margin-top:16px" disabled data-st="off"><svg class="i lg"><use href="#i-play"/></svg>Mulai Jualan</button>
+              <div class="help" data-st="off" style="text-align:center">Butuh internet untuk mulai jualan.</div>
+            </div>
+            <div class="card stock-row" data-st="n off"><span class="ic"><svg class="i"><use href="#i-basket"/></svg></span><span class="t"><b>Dagangan</b><span class="ok">4 tersedia</span> · 1 habis</span><button class="btn btn-ghost">Ubah</button></div>
+            <div class="card stock-row" data-st="foto"><span class="ic"><svg class="i"><use href="#i-basket"/></svg></span><span class="t"><b>Dagangan</b><span class="ok">4 tersedia</span> · 1 habis<span class="note red">1 disembunyikan Admin</span><span class="note">1 belum ada foto</span></span><button class="btn btn-ghost">Ubah</button></div>
+            <div class="card stock-row" data-st="kosong"><span class="ic"><svg class="i"><use href="#i-basket"/></svg></span><span class="t"><b>Belum ada dagangan</b>Tambahkan agar pembeli tahu jualan Anda</span><button class="btn btn-primary"><svg class="i sm"><use href="#i-plus"/></svg>Tambah</button></div>
+            <div class="card stock-row" data-st="load"><span class="skel" style="width:48px;height:48px;border-radius:14px"></span><span class="t"><span class="skel" style="display:block;width:100px;height:18px"></span><span class="skel" style="display:block;width:150px;height:14px;margin-top:8px"></span></span></div>
+          </div>
+        </div>
+        <nav class="bottomnav"><a class="active"><span class="pill"><svg class="i"><use href="#i-home"/></svg></span>Beranda</a><a><span class="pill"><svg class="i"><use href="#i-basket"/></svg></span>Dagangan</a><a><span class="pill"><svg class="i"><use href="#i-bell"/></svg></span>Notifikasi<span class="n">2</span></a><a><span class="pill"><svg class="i"><use href="#i-user"/></svg></span>Akun</a></nav>
+      </div></div>
+      <div class="pc-note"><b>E21 <code>products_summary</code>.</b> Angka tersedia hijau. Baris kedua hanya bila perlu: merah "disembunyikan Admin" didahulukan, lalu oranye "belum ada foto". <b>Ubah</b> (48 dp) → H22; saat kosong <b>Tambah</b> → H23. Menu bawah mulai PLAN-02: <b>Beranda · Dagangan · Notifikasi · Akun</b>.</div>
+    </div>
+
+    <!-- H22 Dagangan -->
+    <div class="pc" id="h22">
+      <div class="pc-cap"><span class="code">H22</span>Dagangan</div>
+      <div class="states"><button data-s="n">Normal</button><button data-s="urut">Urutkan</button><button data-s="stok0">Stok 0 → Tersedia</button><button data-s="kosong">Kosong</button><button data-s="load">Memuat</button><button data-s="err">Gagal memuat</button><button data-s="off">Offline</button></div>
+      <div class="device"><div class="screen">
+        <div class="sysbar plain"><span>15.42</span><span class="icons"><svg><use href="#s-wifi"/></svg><svg><use href="#s-sig"/></svg><svg><use href="#s-bat"/></svg></span></div>
+        <div class="offline-bar" data-st="off"><svg class="i sm"><use href="#i-wifi-off"/></svg>Tidak ada internet. Perubahan dikirim saat sinyal kembali.</div>
+        <div class="top big" data-st="n stok0 kosong load err off"><div class="t">Dagangan<small data-st="n stok0 off">4 tersedia · 1 habis</small></div><button class="btn btn-ghost btn-sm" data-st="n stok0 off"><svg class="i sm"><use href="#i-updown"/></svg>Urutkan</button></div>
+        <div class="top big" data-st="urut"><div class="t">Atur urutan<small>Pembeli melihat urutan yang sama</small></div><button class="btn btn-primary btn-sm">Selesai</button></div>
+        <div class="scroll"><div class="body" style="padding-top:4px">
+          <!-- Normal / offline -->
+          <div data-st="n stok0 off">
+            <div class="remind"><span class="ri"><svg class="i"><use href="#i-camera"/></svg></span><span><b>Tambah foto agar pembeli tertarik</b>1 dagangan belum ada foto.</span></div>
+            <div class="plist">
+              <div class="prod" tabindex="0"><span class="thumb ph"><svg><use href="#f-bakso-urat"/></svg></span><div class="info"><div class="nm">Bakso urat</div><div class="pr">Rp15.000 <small>/ mangkuk</small></div></div><div class="swc"><button class="toggle" role="switch" aria-checked="true" aria-label="Bakso urat, Tersedia" data-name="Bakso urat"></button><span class="lbl">Tersedia</span></div></div>
+              <div class="prod" tabindex="0"><span class="thumb ph"><svg><use href="#f-bakso-telur"/></svg></span><div class="info"><div class="nm">Bakso telur</div><div class="pr">Rp17.000 <small>/ mangkuk</small></div><div class="extra"><span class="tag stok">Stok 12</span><span class="tag admin"><svg class="i"><use href="#i-admin"/></svg>Diubah Admin</span></div></div><div class="swc"><button class="toggle" role="switch" aria-checked="true" aria-label="Bakso telur, Tersedia" data-name="Bakso telur"></button><span class="lbl">Tersedia</span></div></div>
+              <div class="prod" tabindex="0"><span class="thumb ph"><svg><use href="#f-mie-ayam"/></svg></span><div class="info"><div class="nm">Mie ayam bakso</div><div class="pr">Rp13.000 <small>/ porsi</small></div><div class="extra" data-st="off"><span class="pending"><svg class="i xs"><use href="#i-clock"/></svg>Menunggu sinyal</span></div></div><div class="swc"><button class="toggle" role="switch" aria-checked="true" aria-label="Mie ayam bakso, Tersedia" data-name="Mie ayam bakso"></button><span class="lbl">Tersedia</span></div></div>
+              <div class="prod" tabindex="0"><span class="thumb none"><svg class="i"><use href="#i-camera"/></svg></span><div class="info"><div class="nm">Bakwan sayur</div><div class="pr">Rp1.000 <small>/ biji</small></div><div class="extra"><button class="addph">Belum ada foto · Tambah foto</button></div></div><div class="swc"><button class="toggle" role="switch" aria-checked="true" aria-label="Bakwan sayur, Tersedia" data-name="Bakwan sayur"></button><span class="lbl">Tersedia</span></div></div>
+              <div class="prod habis" tabindex="0"><span class="thumb ph"><svg><use href="#f-es-teh"/></svg></span><div class="info"><div class="nm">Es teh manis</div><div class="pr">Rp4.000 <small>/ gelas</small></div><div class="extra" data-st="stok0"><span class="tag stok">Stok 0</span></div></div><div class="swc"><button class="toggle" role="switch" aria-checked="false" aria-label="Es teh manis, Habis" data-name="Es teh manis"></button><span class="lbl">Habis</span></div></div>
+              <div class="prod hid" tabindex="0"><span class="thumb ph"><svg><use href="#f-paket"/></svg></span><div class="info"><div class="nm">Paket hemat 10 bakso</div><div class="pr">Rp1.000 <small>/ paket</small></div>
+                <div class="hidbox"><div style="display:flex;gap:6px;align-items:flex-start"><svg class="i sm"><use href="#i-eye-off"/></svg><span>Disembunyikan Admin: Harga tidak wajar</span></div><button class="btn btn-danger-outline"><svg class="i sm"><use href="#i-chat"/></svg>Tanya Admin</button></div></div>
+                <div class="swc"><button class="toggle" role="switch" aria-checked="true" aria-label="Paket hemat 10 bakso, Tersedia, disembunyikan Admin" data-name="Paket hemat 10 bakso"></button><span class="lbl">Tersedia</span></div></div>
+            </div>
+          </div>
+          <!-- Urutkan -->
+          <div data-st="urut">
+            <div class="banner info" style="margin-bottom:12px"><svg class="i"><use href="#i-info"/></svg><span>Tekan panah, atau tahan <b style="display:inline;font-size:inherit">⋮⋮</b> lalu geser.</span></div>
+            <div class="plist">
+              <div class="prod"><svg class="i grip"><use href="#i-grip"/></svg><span class="thumb ph"><svg><use href="#f-bakso-urat"/></svg></span><div class="info"><div class="nm">Bakso urat</div><div class="pr">Rp15.000</div></div><div class="ord"><button class="icon-btn" disabled aria-label="Naikkan" style="opacity:.35"><svg class="i"><use href="#i-arrow-up"/></svg></button><button class="icon-btn" aria-label="Turunkan"><svg class="i"><use href="#i-arrow-down"/></svg></button></div></div>
+              <div class="prod lift"><svg class="i grip"><use href="#i-grip"/></svg><span class="thumb ph"><svg><use href="#f-mie-ayam"/></svg></span><div class="info"><div class="nm">Mie ayam bakso</div><div class="pr">Rp13.000</div></div><div class="ord"><button class="icon-btn" aria-label="Naikkan"><svg class="i"><use href="#i-arrow-up"/></svg></button><button class="icon-btn" aria-label="Turunkan"><svg class="i"><use href="#i-arrow-down"/></svg></button></div></div>
+              <div class="prod"><svg class="i grip"><use href="#i-grip"/></svg><span class="thumb ph"><svg><use href="#f-bakso-telur"/></svg></span><div class="info"><div class="nm">Bakso telur</div><div class="pr">Rp17.000</div></div><div class="ord"><button class="icon-btn" aria-label="Naikkan"><svg class="i"><use href="#i-arrow-up"/></svg></button><button class="icon-btn" aria-label="Turunkan"><svg class="i"><use href="#i-arrow-down"/></svg></button></div></div>
+              <div class="prod"><svg class="i grip"><use href="#i-grip"/></svg><span class="thumb none"><svg class="i"><use href="#i-camera"/></svg></span><div class="info"><div class="nm">Bakwan sayur</div><div class="pr">Rp1.000</div></div><div class="ord"><button class="icon-btn" aria-label="Naikkan"><svg class="i"><use href="#i-arrow-up"/></svg></button><button class="icon-btn" aria-label="Turunkan"><svg class="i"><use href="#i-arrow-down"/></svg></button></div></div>
+              <div class="prod"><svg class="i grip"><use href="#i-grip"/></svg><span class="thumb ph"><svg><use href="#f-es-teh"/></svg></span><div class="info"><div class="nm">Es teh manis</div><div class="pr">Rp4.000</div></div><div class="ord"><button class="icon-btn" aria-label="Naikkan"><svg class="i"><use href="#i-arrow-up"/></svg></button><button class="icon-btn" aria-label="Turunkan"><svg class="i"><use href="#i-arrow-down"/></svg></button></div></div>
+            </div>
+          </div>
+          <!-- Kosong -->
+          <div class="empty" data-st="kosong">
+            <img class="ilus" src="../assets/ilustrasi-gerobak.svg" alt="">
+            <h3>Belum ada dagangan</h3>
+            <p>Tambah satu, atau minta bantuan Admin untuk mengisikan.</p>
+            <button class="btn btn-ghost btn-block" style="margin-top:20px"><svg class="i"><use href="#i-chat"/></svg>Minta bantuan Admin</button>
+          </div>
+          <!-- Memuat -->
+          <div data-st="load"><div class="plist">
+            <div class="prod"><span class="skel" style="width:64px;height:64px;border-radius:14px"></span><div class="info"><div class="skel" style="width:70%;height:18px"></div><div class="skel" style="width:40%;height:18px;margin-top:10px"></div></div><span class="skel" style="width:64px;height:36px;border-radius:18px;margin-top:8px"></span></div>
+            <div class="prod"><span class="skel" style="width:64px;height:64px;border-radius:14px"></span><div class="info"><div class="skel" style="width:60%;height:18px"></div><div class="skel" style="width:35%;height:18px;margin-top:10px"></div></div><span class="skel" style="width:64px;height:36px;border-radius:18px;margin-top:8px"></span></div>
+            <div class="prod"><span class="skel" style="width:64px;height:64px;border-radius:14px"></span><div class="info"><div class="skel" style="width:75%;height:18px"></div><div class="skel" style="width:45%;height:18px;margin-top:10px"></div></div><span class="skel" style="width:64px;height:36px;border-radius:18px;margin-top:8px"></span></div>
+          </div></div>
+          <!-- Gagal -->
+          <div class="empty" data-st="err">
+            <div class="err-ic"><svg class="i xl"><use href="#i-cloud-off"/></svg></div>
+            <h3>Dagangan belum bisa dimuat</h3>
+            <p>Periksa sinyal, lalu coba lagi.</p>
+            <button class="btn btn-primary btn-lg btn-block" style="margin-top:20px"><svg class="i"><use href="#i-refresh"/></svg>Coba Lagi</button>
+          </div>
+        </div></div>
+        <div class="addbar" data-st="n stok0 kosong off"><button class="btn btn-primary btn-lg btn-block"><svg class="i"><use href="#i-plus"/></svg>Tambah dagangan</button></div>
+        <div class="toast" hidden data-toast><svg class="i sm"><use href="#i-check-circle"/></svg><span data-toast-text>Es teh manis: Habis</span></div>
+        <div data-st="stok0"><div class="backdrop"></div><div class="sheet"><div class="grab"></div>
+          <h3>Isi jumlah stok dulu</h3>
+          <p class="lead2">Stok <b>Es teh manis</b> sedang 0. Berapa yang ada sekarang?</p>
+          <div class="stepper"><button aria-label="Kurangi">−</button><div class="val">20</div><button aria-label="Tambah">+</button></div>
+          <button class="btn btn-success btn-lg btn-block"><svg class="i"><use href="#i-check"/></svg>Simpan &amp; Tersedia</button>
+          <button class="link">Batal</button>
+        </div></div>
+        <nav class="bottomnav" data-st="n urut stok0 kosong load err off"><a><span class="pill"><svg class="i"><use href="#i-home"/></svg></span>Beranda</a><a class="active"><span class="pill"><svg class="i"><use href="#i-basket"/></svg></span>Dagangan</a><a><span class="pill"><svg class="i"><use href="#i-bell"/></svg></span>Notifikasi<span class="n">2</span></a><a><span class="pill"><svg class="i"><use href="#i-user"/></svg></span>Akun</a></nav>
+      </div></div>
+      <div class="pc-note"><b>Coba ketuk sakelar.</b> Geser = E43 seketika + toast "{nama}: Habis" (AT2-04). Ketuk baris (selain sakelar) → H23. Urutan tidak melompat saat Habis (pembeli tetap melihat Tersedia dulu, E32). <b>Disembunyikan Admin</b>: kotak merah + Tanya Admin; tidak ada tombol tampilkan (AT2-08). <b>Stok</b> hanya untuk pedagang (KPT-127). <b>Urutkan</b>: panah ▲▼ 48 dp <i>dan</i> pegangan geser — tahan-geser saja sering tidak ditemukan pedagang awam. Offline: sakelar tetap bisa digeser, baris yang belum terkirim diberi "Menunggu sinyal".</div>
+    </div>
+
+    <!-- H23 Tambah -->
+    <div class="pc" id="h23">
+      <div class="pc-cap"><span class="code">H23</span>Tambah dagangan</div>
+      <div class="states"><button data-s="baru">Baru</button><button data-s="isi">Terisi</button><button data-s="lain">Isian lain</button><button data-s="err">Galat</button><button data-s="simpan">Menyimpan</button><button data-s="off">Offline</button></div>
+      <div class="device"><div class="screen">
+        <div class="sysbar plain"><span>15.45</span><span class="icons"><svg><use href="#s-wifi"/></svg><svg><use href="#s-sig"/></svg><svg><use href="#s-bat"/></svg></span></div>
+        <div class="offline-bar" data-st="off"><svg class="i sm"><use href="#i-wifi-off"/></svg>Tidak ada internet. Isian disimpan di HP.</div>
+        <div class="top"><button class="icon-btn flat" aria-label="Kembali"><svg class="i"><use href="#i-arrow-left"/></svg></button><div class="t">Tambah dagangan</div></div>
+        <div class="scroll"><div class="body" style="padding-top:0">
+          <!-- Foto -->
+          <div class="field" style="margin-top:4px"><span class="lb">Foto <span>(boleh menyusul)</span></span>
+            <div class="photo-box" data-st="baru err off"><svg class="i xl"><use href="#i-camera"/></svg>Foto membuat pembeli tertarik</div>
+            <div class="photo-box has" data-st="isi lain simpan"><svg class="food"><use href="#f-bakso-urat"/></svg><div class="ph-acts"><button class="btn"><svg class="i sm"><use href="#i-camera"/></svg>Ganti</button><button class="btn"><svg class="i sm"><use href="#i-trash"/></svg>Hapus</button></div><div class="upl" data-st="simpan"><span class="spin"></span>Mengunggah…</div></div>
+            <div class="two" data-st="baru err off"><button class="btn btn-primary"><svg class="i"><use href="#i-camera"/></svg>Ambil Foto</button><button class="btn btn-ghost"><svg class="i"><use href="#i-image"/></svg>Galeri</button></div>
+          </div>
+          <!-- Nama -->
+          <div class="field"><label for="pn">Nama dagangan</label>
+            <div class="input focus" data-st="baru"><input id="pn" placeholder="Contoh: Bakso urat"></div>
+            <div class="input" data-st="isi lain simpan off"><input value="Bakso urat" aria-label="Nama dagangan"></div>
+            <div class="input err" data-st="err"><input value="B" aria-label="Nama dagangan"></div>
+            <div class="err-msg" data-st="err"><svg class="i sm"><use href="#i-alert"/></svg>Nama dagangan 2–60 huruf.</div>
+            <div class="warn-msg" data-st="isi"><svg class="i sm"><use href="#i-info"/></svg>Nama ini sudah ada. Tetap simpan boleh.</div>
+          </div>
+          <!-- Harga -->
+          <div class="field"><label for="pp">Harga</label>
+            <div class="input" data-st="baru"><span class="pre">Rp</span><input id="pp" inputmode="numeric" placeholder="15.000"></div>
+            <div class="input" data-st="isi lain simpan off"><span class="pre">Rp</span><input inputmode="numeric" value="15.000" aria-label="Harga"></div>
+            <div class="input err" data-st="err"><span class="pre">Rp</span><input inputmode="numeric" value="50" aria-label="Harga"></div>
+            <div class="err-msg" data-st="err"><svg class="i sm"><use href="#i-alert"/></svg>Harga Rp100 sampai Rp10.000.000.</div>
+          </div>
+          <!-- Isian lain -->
+          <div class="acc" data-open="false" data-st="baru isi err simpan off"><button class="acc-h"><span class="tx">Isian lain (boleh dikosongkan)<small>Satuan, keterangan, foto tambahan, hitung stok</small></span><svg class="i chev"><use href="#i-chev-down"/></svg></button></div>
+          <div class="acc" data-open="true" data-st="lain"><button class="acc-h"><span class="tx">Isian lain (boleh dikosongkan)<small>Satuan: mangkuk · Stok dihitung</small></span><svg class="i chev"><use href="#i-chev-down"/></svg></button>
+            <div class="acc-b">
+              <div class="field"><span class="lb">Satuan</span>
+                <div class="pchips pick"><button class="pchip" aria-pressed="false">porsi</button><button class="pchip" aria-pressed="true">mangkuk</button><button class="pchip" aria-pressed="false">bungkus</button><button class="pchip" aria-pressed="false">gelas</button><button class="pchip" aria-pressed="false">ikat</button><button class="pchip" aria-pressed="false">kg</button><button class="pchip" aria-pressed="false">Lainnya</button></div>
+              </div>
+              <div class="field"><label for="pd">Keterangan</label>
+                <div class="input" style="min-height:96px;align-items:flex-start"><textarea id="pd" rows="3">Isi 5 butir urat, kuah sapi.</textarea></div>
+                <div class="count">28/300</div>
+              </div>
+              <div class="field"><span class="lb">Foto tambahan <span>· 2/5 foto</span></span>
+                <div class="mini-ph"><div class="ph main"><svg><use href="#f-bakso-urat"/></svg></div><div class="ph"><svg><use href="#f-mie-ayam"/></svg></div><button class="add" aria-label="Tambah foto"><svg class="i"><use href="#i-plus"/></svg></button></div>
+              </div>
+              <div class="field">
+                <div class="swrow plain"><span class="tx">Hitung stok<small>Bila habis (0), otomatis ditandai Habis. Angka hanya terlihat Anda dan Admin.</small></span><button class="toggle" role="switch" aria-checked="true" aria-label="Hitung stok"></button></div>
+                <div class="stepper"><button aria-label="Kurangi">−</button><div class="val">25</div><button aria-label="Tambah">+</button></div>
+              </div>
+            </div>
+          </div>
+          <div style="height:12px"></div>
+        </div></div>
+        <div class="addbar">
+          <button class="btn btn-primary btn-lg btn-block" data-st="baru isi lain err"><svg class="i"><use href="#i-check"/></svg>Simpan</button>
+          <button class="btn btn-primary btn-lg btn-block" data-st="simpan" style="opacity:.85"><span class="spin"></span>Menyimpan…</button>
+          <button class="btn btn-lg btn-block" disabled data-st="off"><svg class="i"><use href="#i-wifi-off"/></svg>Butuh internet untuk menyimpan</button>
+        </div>
+      </div></div>
+      <div class="pc-note"><b>3 isian utama</b> (foto, nama, harga) di satu layar; sisanya tertutup di "Isian lain" (PR-02). Harga: awalan "Rp" tetap + titik ribuan otomatis, keyboard angka. Nama kembar hanya peringatan lunak (AT2-02). Simpan tanpa foto boleh → toast "Tersimpan. Jangan lupa tambah foto ya." Satuan dari chip (1 ketukan). Hitung stok mati default; 0 → Habis otomatis (AT2-06). Galat dari server (422) di bawah isian. Offline: isian jadi draf di HP.</div>
+    </div>
+
+    <!-- H23 Ubah -->
+    <div class="pc" id="h23u">
+      <div class="pc-cap"><span class="code">H23</span>Ubah dagangan</div>
+      <div class="states"><button data-s="u">Diubah Admin</button><button data-s="hid">Disembunyikan Admin</button><button data-s="hapus">Hapus?</button><button data-s="izin">Izin kamera ditolak</button></div>
+      <div class="device"><div class="screen">
+        <div class="sysbar plain"><span>15.47</span><span class="icons"><svg><use href="#s-wifi"/></svg><svg><use href="#s-sig"/></svg><svg><use href="#s-bat"/></svg></span></div>
+        <div class="top"><button class="icon-btn flat" aria-label="Kembali"><svg class="i"><use href="#i-arrow-left"/></svg></button><div class="t">Ubah dagangan</div><span class="tag admin" data-st="u hapus"><svg class="i"><use href="#i-admin"/></svg>Diubah Admin</span></div>
+        <div class="scroll"><div class="body" style="padding-top:0">
+          <div class="banner danger" data-st="hid" style="margin-top:4px"><svg class="i"><use href="#i-eye-off"/></svg><div><b>Disembunyikan Admin</b>Harga tidak wajar. Catatan Admin: "Harga per paket terlalu murah, mohon diperbaiki."<div class="act"><button class="btn btn-danger-outline"><svg class="i sm"><use href="#i-chat"/></svg>Tanya Admin</button></div></div></div>
+          <div class="banner warn" data-st="izin" style="margin-top:4px"><svg class="i"><use href="#i-camera"/></svg><div><b>Kamera belum diizinkan</b>Izinkan kamera di pengaturan HP, atau pakai Galeri.<div class="act"><button class="btn btn-ghost">Buka Pengaturan HP</button></div></div></div>
+          <div class="field" style="margin-top:12px"><span class="lb">Foto</span>
+            <div class="photo-box has" data-st="u hapus izin"><svg class="food"><use href="#f-bakso-telur"/></svg><div class="ph-acts"><button class="btn"><svg class="i sm"><use href="#i-camera"/></svg>Ganti</button><button class="btn"><svg class="i sm"><use href="#i-trash"/></svg>Hapus</button></div></div>
+            <div class="photo-box has" data-st="hid"><svg class="food"><use href="#f-paket"/></svg><div class="ph-acts"><button class="btn"><svg class="i sm"><use href="#i-camera"/></svg>Ganti</button></div></div>
+          </div>
+          <div class="field"><label>Nama dagangan</label>
+            <div class="input" data-st="u hapus izin"><input value="Bakso telur" aria-label="Nama dagangan"></div>
+            <div class="input" data-st="hid"><input value="Paket hemat 10 bakso" aria-label="Nama dagangan"></div>
+          </div>
+          <div class="field"><label>Harga</label>
+            <div class="input" data-st="u hapus izin"><span class="pre">Rp</span><input value="17.000" aria-label="Harga"></div>
+            <div class="input focus" data-st="hid"><span class="pre">Rp</span><input value="1.000" aria-label="Harga"></div>
+            <div class="help">Harga baru berlaku untuk pesanan berikutnya.</div>
+          </div>
+          <div class="acc" data-open="false"><button class="acc-h"><span class="tx">Isian lain (boleh dikosongkan)<small data-st="u hapus izin">Satuan: mangkuk · Stok dihitung (12)</small><small data-st="hid">Satuan: paket</small></span><svg class="i chev"><use href="#i-chev-down"/></svg></button></div>
+          <button class="link red" style="margin-top:20px"><svg class="i sm"><use href="#i-trash"/></svg>Hapus dagangan ini</button>
+        </div></div>
+        <div class="addbar"><button class="btn btn-primary btn-lg btn-block"><svg class="i"><use href="#i-check"/></svg>Simpan</button></div>
+        <div data-st="hapus"><div class="backdrop"></div><div class="dialog"><h3>Hapus Bakso telur?</h3><p>Dagangan ini tidak tampil lagi ke pembeli. Pesanan lama tidak berubah.</p>
+          <div class="acts"><button class="btn btn-ghost">Batal</button><button class="btn btn-danger-outline"><svg class="i sm"><use href="#i-trash"/></svg>Hapus</button></div></div></div>
+      </div></div>
+      <div class="pc-note"><b>"Diubah Admin"</b> (AT2-24): tag biru di kepala bila Admin mengubah dagangan ini (W13). <b>Disembunyikan</b>: pedagang tetap boleh mengubah isi, tetapi tidak bisa menampilkannya sendiri (AT2-08). Hapus = tautan merah di akhir halaman (jauh dari Simpan) + satu dialog (AT2-07). Izin kamera ditolak: Galeri tetap jalan.</div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ======================================================= -->
+<section class="flow">
+  <h2>2 · Pengaturan Lapak &amp; tempat mangkal <span class="pk">02a</span></h2>
+  <p>Pedagang mengatur sendiri foto lapak, antar, ongkir, jarak antar, dan tombol telepon/WA. Nama usaha, jenis dagangan, cara jualan hanya lewat Admin (KPT-138). Setiap sakelar/chip tersimpan seketika. Tempat mangkal tersimpan otomatis saat mangkal; di sini pedagang memberi nama, patokan, foto, dan jadwal — termasuk jadwal malam lewat tengah malam (KPT-142).</p>
+  <div class="phones">
+
+    <!-- H24 -->
+    <div class="pc" id="h24">
+      <div class="pc-cap"><span class="code">H24</span>Pengaturan Lapak</div>
+      <div class="states"><button data-s="mati">Antar mati</button><button data-s="nyala">Antar nyala</button><button data-s="foto">Ganti foto</button><button data-s="upl">Mengunggah</button><button data-s="admin">Minta ubah lewat Admin</button><button data-s="none">Tanpa foto lapak</button><button data-s="off">Offline</button></div>
+      <div class="device"><div class="screen">
+        <div class="sysbar plain"><span>15.50</span><span class="icons"><svg><use href="#s-wifi"/></svg><svg><use href="#s-sig"/></svg><svg><use href="#s-bat"/></svg></span></div>
+        <div class="offline-bar" data-st="off"><svg class="i sm"><use href="#i-wifi-off"/></svg>Tidak ada internet. Perubahan dikirim saat sinyal kembali.</div>
+        <div class="top"><button class="icon-btn flat" aria-label="Kembali"><svg class="i"><use href="#i-arrow-left"/></svg></button><div class="t">Pengaturan Lapak</div></div>
+        <div class="scroll"><div class="body" style="padding-top:0">
+          <!-- Foto lapak -->
+          <div class="card flat">
+            <div class="card-h"><svg class="i"><use href="#i-store"/></svg>Foto lapak</div>
+            <div class="stall" data-st="mati nyala foto upl admin off"><img src="../assets/ilustrasi-gerobak.svg" alt="Foto lapak Bakso Pak Darto"><div class="upl" data-st="upl"><span class="spin"></span>Mengunggah…</div></div>
+            <div class="stall none" data-st="none"><svg class="i xl"><use href="#i-camera"/></svg>Belum ada foto lapak</div>
+            <div class="help">Foto ini tampil di halaman lapak untuk pembeli.</div>
+            <button class="btn btn-ghost btn-block" style="margin-top:12px" data-st="mati nyala foto upl admin"><svg class="i"><use href="#i-camera"/></svg>Ganti Foto</button>
+            <button class="btn btn-primary btn-block" style="margin-top:12px" data-st="none"><svg class="i"><use href="#i-camera"/></svg>Tambah Foto</button>
+            <button class="btn btn-block" style="margin-top:12px" disabled data-st="off"><svg class="i"><use href="#i-wifi-off"/></svg>Butuh internet</button>
+          </div>
+          <!-- Data lapak -->
+          <div class="card flat">
+            <div class="card-h"><svg class="i"><use href="#i-lock"/></svg>Data lapak</div>
+            <div class="kv"><div class="tx"><div class="k">Nama usaha</div><div class="v">Bakso Pak Darto</div></div><svg class="i sm lk"><use href="#i-lock"/></svg></div>
+            <div class="kv"><div class="tx"><div class="k">Jenis dagangan</div><div class="v">Bakso &amp; Mie Ayam</div></div><svg class="i sm lk"><use href="#i-lock"/></svg></div>
+            <div class="kv"><div class="tx"><div class="k">Cara jualan</div><div class="v">Keliling &amp; Mangkal</div></div><svg class="i sm lk"><use href="#i-lock"/></svg></div>
+            <button class="btn btn-ghost btn-block" style="margin-top:8px"><svg class="i"><use href="#i-chat"/></svg>Minta ubah lewat Admin</button>
+          </div>
+          <!-- Antar -->
+          <div class="card flat">
+            <div class="swrow plain"><svg class="i ic"><use href="#i-bike"/></svg><span class="tx">Saya bisa mengantar<small>Pembeli bisa memilih diantar saat Anda sedang jualan.</small></span><button class="toggle" role="switch" aria-checked="false" aria-label="Saya bisa mengantar" data-st="mati none off"></button><button class="toggle" role="switch" aria-checked="true" aria-label="Saya bisa mengantar" data-st="nyala foto upl admin"></button></div>
+            <div data-st="nyala foto upl admin">
+              <div class="sub-sec"><div class="lb">Ongkir</div>
+                <div class="pchips pick"><button class="pchip" aria-pressed="false">Gratis</button><button class="pchip" aria-pressed="false">Rp2.000</button><button class="pchip" aria-pressed="false">Rp3.000</button><button class="pchip" aria-pressed="true">Rp5.000</button><button class="pchip" aria-pressed="false">Lainnya</button></div>
+                <div class="help">Satu tarif untuk setiap pesanan.</div>
+              </div>
+              <div class="sub-sec"><div class="lb">Jarak antar</div>
+                <div class="pchips pick"><button class="pchip" aria-pressed="false">1 km</button><button class="pchip" aria-pressed="true">2 km <small>bawaan</small></button><button class="pchip" aria-pressed="false">3 km</button><button class="pchip" aria-pressed="false">5 km</button><button class="pchip" aria-pressed="false">Lainnya</button></div>
+                <div class="help">Dihitung dari posisi Anda saat ada pesanan.</div>
+              </div>
+            </div>
+          </div>
+          <!-- Kontak -->
+          <div class="card flat">
+            <div class="swrow plain"><svg class="i ic"><use href="#i-phone"/></svg><span class="tx">Tampilkan tombol telepon &amp; WhatsApp di halaman lapak<small>Pembeli yang sudah masuk bisa menelepon / WA Anda dari halaman lapak. Nomor Anda tidak ditampilkan.</small></span><button class="toggle" role="switch" aria-checked="true" aria-label="Tampilkan tombol telepon dan WhatsApp"></button></div>
+          </div>
+          <!-- Tempat -->
+          <div class="card flat list" style="padding:4px 0">
+            <a class="row"><span class="ic"><svg class="i"><use href="#i-pin-lapak"/></svg></span><span class="tx"><span class="t1">Tempat mangkal saya</span><span class="t2">3 tempat · Depan SDN 3 (utama)</span></span><svg class="i chev"><use href="#i-chev-right"/></svg></a>
+            <a class="row"><span class="ic"><svg class="i"><use href="#i-locate"/></svg></span><span class="tx"><span class="t1">Pemberitahuan pindah tempat</span><span class="t2">Mati — hanya dicek saat aplikasi dibuka</span></span><span class="btn btn-ghost btn-sm" style="min-height:48px">Nyalakan</span></a>
+          </div>
+          <div class="help" style="text-align:center;margin-top:12px">Baris "Pemberitahuan pindah tempat" muncul setelah PLAN-02b.</div>
+        </div></div>
+        <div class="toast" data-st="nyala"><svg class="i sm"><use href="#i-check-circle"/></svg>Tersimpan</div>
+        <!-- Lembar ganti foto -->
+        <div data-st="foto"><div class="backdrop"></div><div class="sheet"><div class="grab"></div>
+          <h3>Ganti foto lapak</h3>
+          <p class="lead2">Foto gerobak atau lapak Anda dari depan, terang, tidak buram.</p>
+          <button class="btn btn-primary btn-lg btn-block"><svg class="i"><use href="#i-camera"/></svg>Ambil Foto</button>
+          <button class="btn btn-ghost btn-lg btn-block" style="margin-top:10px"><svg class="i"><use href="#i-image"/></svg>Pilih dari Galeri</button>
+          <button class="link">Batal</button>
+        </div></div>
+        <!-- Lembar WA Admin -->
+        <div data-st="admin"><div class="backdrop"></div><div class="sheet"><div class="grab"></div>
+          <h3>Minta ubah lewat Admin</h3>
+          <p class="lead2">Nama usaha, jenis dagangan, dan cara jualan diperiksa Admin agar pembeli tetap percaya. Pesan ini akan terisi otomatis:</p>
+          <div class="msg-prev">Halo Admin KAKI LIMA, saya <b>Darto</b> (lapak <b>Bakso Pak Darto</b>). Saya ingin mengubah: </div>
+          <button class="btn btn-primary btn-lg btn-block"><svg class="i"><use href="#i-chat"/></svg>Buka WhatsApp</button>
+          <button class="link">Batal</button>
+        </div></div>
+      </div></div>
+      <div class="pc-note"><b>E51 PATCH per field</b>, tersimpan seketika + toast "Tersimpan" (tanpa tombol Simpan). Ongkir Rp0–Rp50.000 (BR-PSN-04), jarak 0,5–10 km; "Lainnya" membuka isian Rp / penghitung 0,5. Foto lapak: salinan kecil publik dipakai pembeli (KPT-158), lapak tidak bisa tanpa foto (hanya Ganti). Mematikan "Saya bisa mengantar" saat jualan ikut mematikan "Bisa antar sekarang" (AT2-20). Data lapak bergembok + WhatsApp Admin (KPT-138). <b>Pertanyaan #1:</b> butuh GET pengaturan untuk membaca nilai awal &amp; URL foto.</div>
+    </div>
+
+    <!-- H25 -->
+    <div class="pc" id="h25">
+      <div class="pc-cap"><span class="code">H25</span>Tempat mangkal saya</div>
+      <div class="states"><button data-s="n">Normal</button><button data-s="sheet">Simpan tempat ini?</button><button data-s="pakai">Tempat sudah ada</button><button data-s="penuh">Penuh 10 (diganti)</button><button data-s="penuhx">Penuh 10 (semua berjadwal)</button><button data-s="kosong">Kosong</button><button data-s="cari">Mencari lokasi</button></div>
+      <div class="device"><div class="screen">
+        <div class="sysbar plain"><span>15.52</span><span class="icons"><svg><use href="#s-wifi"/></svg><svg><use href="#s-sig"/></svg><svg><use href="#s-bat"/></svg></span></div>
+        <div class="top"><button class="icon-btn flat" aria-label="Kembali"><svg class="i"><use href="#i-arrow-left"/></svg></button><div class="t">Tempat mangkal saya<small data-st="n sheet pakai cari">3 dari 10 tempat</small><small data-st="penuh penuhx">10 dari 10 tempat</small><small data-st="kosong">0 dari 10 tempat</small></div></div>
+        <div class="scroll"><div class="body" style="padding-top:0">
+          <p class="sec-d" style="margin-top:4px" data-st="n sheet pakai penuh penuhx cari">Tempat tersimpan sendiri saat Anda mangkal. Pembeli melihat jadwalnya saat Anda belum jualan.</p>
+          <div class="banner info" data-st="penuh" style="margin-bottom:12px"><svg class="i"><use href="#i-info"/></svg><span>Sudah 10 tempat. Tempat baru akan <b style="display:inline;font-size:inherit">menggantikan Gang Mawar</b> (paling lama tidak dipakai, tanpa jadwal).</span></div>
+          <div class="banner warn" data-st="penuhx" style="margin-bottom:12px"><svg class="i"><use href="#i-alert"/></svg><span>Sudah 10 tempat, semuanya berjadwal. <b style="display:inline;font-size:inherit">Hapus satu tempat</b> untuk menambah.</span></div>
+          <div data-st="n sheet pakai penuh penuhx cari">
+            <div class="spot cur" tabindex="0"><span class="sp-ph ph"></span><div class="tx"><div class="nm">Depan SDN 3 Sukajadi</div><div class="lm">Patokan: sebelah warung Bu Ani · Sukajadi</div><div class="jd"><svg class="i"><use href="#i-calendar"/></svg>Sen–Jum 06.00–10.00</div><div class="tags"><span class="chip hijaumuda sm">Sedang dipakai</span><span class="tag utama">Utama</span></div></div><svg class="i chev"><use href="#i-chev-right"/></svg></div>
+            <div class="spot" tabindex="0"><span class="sp-ph"><svg class="i"><use href="#i-pin-lapak"/></svg></span><div class="tx"><div class="nm">Pasar Malam Sederhana</div><div class="lm">Patokan: pintu timur, dekat parkir motor · Sukagalih</div><div class="jd"><svg class="i"><use href="#i-calendar"/></svg>Sab 18.00–02.00</div><div class="tags"><span class="tag admin"><svg class="i"><use href="#i-admin"/></svg>Diubah Admin</span></div></div><svg class="i chev"><use href="#i-chev-right"/></svg></div>
+            <div class="spot" tabindex="0" data-st="n sheet pakai cari penuhx"><span class="sp-ph"><svg class="i"><use href="#i-pin-lapak"/></svg></span><div class="tx"><div class="nm">Gang Mawar</div><div class="lm">Dekat Cipedes</div><div class="jd none"><svg class="i"><use href="#i-calendar"/></svg>Belum ada jadwal</div></div><svg class="i chev"><use href="#i-chev-right"/></svg></div>
+            <div class="spot gone" tabindex="0" data-st="penuh"><span class="sp-ph"><svg class="i"><use href="#i-pin-lapak"/></svg></span><div class="tx"><div class="nm">Gang Mawar</div><div class="lm">Terakhir dipakai 3 Nov 2026</div><div class="jd none"><svg class="i"><use href="#i-calendar"/></svg>Belum ada jadwal · akan diganti</div></div><svg class="i chev"><use href="#i-chev-right"/></svg></div>
+            <div class="help" style="text-align:center;margin-top:10px" data-st="penuh penuhx">… 7 tempat lainnya</div>
+          </div>
+          <div class="empty" data-st="kosong" style="padding-top:40px">
+            <div class="big-ic pri" style="width:104px;height:104px"><svg class="i" style="width:52px;height:52px"><use href="#i-pin-lapak"/></svg></div>
+            <h3 style="margin-top:16px">Belum ada tempat mangkal</h3>
+            <p>Tempat tersimpan sendiri saat Anda mangkal. Atau tambah sekarang dari lokasi Anda.</p>
+          </div>
+        </div></div>
+        <div class="addbar">
+          <button class="btn btn-primary btn-lg btn-block" data-st="n sheet pakai penuh kosong"><svg class="i"><use href="#i-locate"/></svg>Tambah dari lokasi saya</button>
+          <button class="btn btn-primary btn-lg btn-block" data-st="cari" style="opacity:.85"><span class="spin"></span>Mencari lokasi Anda…</button>
+          <button class="btn btn-lg btn-block" disabled data-st="penuhx"><svg class="i"><use href="#i-locate"/></svg>Tambah dari lokasi saya</button>
+          <p class="help" data-st="n sheet pakai penuh kosong cari">Berdiri di tempat mangkal, lalu tekan.</p>
+        </div>
+        <div class="toast hi" data-st="pakai"><svg class="i sm"><use href="#i-info"/></svg>Memakai tempat: Depan SDN 3 Sukajadi</div>
+        <div data-st="sheet"><div class="backdrop"></div><div class="sheet"><div class="grab"></div>
+          <h3>Simpan tempat ini?</h3>
+          <div class="addr"><svg class="i"><use href="#i-pin"/></svg><span>Jl. Sukajadi No. 140, dekat Kantor Pos, Sukajadi</span></div>
+          <div class="field" style="margin-top:14px"><label for="sn">Nama tempat <span>(boleh dikosongkan)</span></label><div class="input sm focus"><input id="sn" value="Depan Kantor Pos Sukajadi"></div></div>
+          <div class="acc" data-open="false" style="margin-top:12px"><button class="acc-h"><span class="tx">Isian lain (boleh dikosongkan)<small>Patokan, foto tempat</small></span><svg class="i chev"><use href="#i-chev-down"/></svg></button></div>
+          <button class="btn btn-primary btn-lg btn-block"><svg class="i"><use href="#i-check"/></svg>Simpan Tempat</button>
+          <button class="link">Batal</button>
+        </div></div>
+      </div></div>
+      <div class="pc-note"><b>E46/E47.</b> Urut: sedang dipakai, utama, lalu terakhir dipakai. Nama terisi otomatis dari geocoder HP (KPT-148). Tempat dalam radius 150 m dari tempat lama → toast "Memakai tempat: …" tanpa kartu baru (AT2-11). <b>Penuh 10</b> (KPT-139): pedagang diberi tahu <i>sebelum</i> menekan tempat mana yang akan diganti; bila semua berjadwal/utama tombol mati + saran hapus. <b>Pertanyaan #11:</b> E46 perlu <code>meta.max</code> &amp; <code>replace_candidate</code>.</div>
+    </div>
+
+    <!-- H26 -->
+    <div class="pc" id="h26">
+      <div class="pc-cap"><span class="code">H26</span>Ubah tempat &amp; jadwal</div>
+      <div class="states"><button data-s="n">Dua jadwal (lewat malam)</button><button data-s="jam">Pilih jam</button><button data-s="tumpuk">Bertumpuk</button><button data-s="kosong">Tanpa jadwal</button><button data-s="pakai">Sedang dipakai</button><button data-s="hapus">Hapus?</button></div>
+      <div class="device"><div class="screen">
+        <div class="sysbar plain"><span>15.55</span><span class="icons"><svg><use href="#s-wifi"/></svg><svg><use href="#s-sig"/></svg><svg><use href="#s-bat"/></svg></span></div>
+        <div class="top"><button class="icon-btn flat" aria-label="Kembali"><svg class="i"><use href="#i-arrow-left"/></svg></button><div class="t">Ubah tempat</div><span class="chip hijaumuda sm" data-st="pakai">Sedang dipakai</span></div>
+        <div class="scroll"><div class="body" style="padding-top:0">
+          <div class="mapmini" aria-label="Peta titik tempat">
+            <span class="park" style="left:-20px;top:-10px;width:120px;height:70px"></span>
+            <span class="rd" style="left:-10px;right:-10px;top:84px;height:16px"></span>
+            <span class="rd" style="top:-10px;bottom:-10px;left:250px;width:14px"></span>
+            <span class="ring"></span><span class="pin"><svg class="i"><use href="#i-store"/></svg></span>
+          </div>
+          <div class="help">Titik tidak bisa digeser di sini. Salah titik? <a href="#" style="color:var(--c-primary);font-weight:800">Minta Admin</a></div>
+          <div class="field"><label for="tn">Nama tempat</label><div class="input sm"><input id="tn" value="Pasar Malam Sederhana"></div></div>
+          <div class="field"><label for="tl">Patokan <span>(boleh dikosongkan)</span></label><div class="input sm"><input id="tl" value="Pintu timur, dekat parkir motor"></div></div>
+          <div class="field"><span class="lb">Foto tempat <span>(boleh dikosongkan)</span></span>
+            <div class="two" style="margin-top:0"><button class="btn btn-ghost"><svg class="i"><use href="#i-camera"/></svg>Ambil Foto</button><button class="btn btn-ghost"><svg class="i"><use href="#i-image"/></svg>Galeri</button></div>
+          </div>
+
+          <div class="sec-t">Kapan Anda biasanya di sini?</div>
+          <p class="sec-d">Pembeli melihat jadwal ini saat Anda belum jualan. Kosongkan bila tidak tentu.</p>
+
+          <div data-st="n jam tumpuk pakai hapus">
+            <div class="sched">
+              <div class="sched-h"><span class="sum">Sen–Jum · 16.00–21.00</span><button class="icon-btn" aria-label="Hapus jadwal ini"><svg class="i"><use href="#i-trash"/></svg></button></div>
+              <div class="quick pick"><button class="pchip" aria-pressed="false">Setiap hari</button><button class="pchip" aria-pressed="true">Sen–Jum</button><button class="pchip" aria-pressed="false">Sab–Min</button></div>
+              <div class="daygrid"><button class="day" aria-pressed="true">Sen</button><button class="day" aria-pressed="true">Sel</button><button class="day" aria-pressed="true">Rab</button><button class="day" aria-pressed="true">Kam</button><button class="day" aria-pressed="true">Jum</button><button class="day">Sab</button><button class="day">Min</button></div>
+              <div class="times"><button class="tbtn"><small>Mulai</small><b>16.00</b></button><button class="tbtn"><small>Selesai</small><b>21.00</b></button></div>
+            </div>
+            <div class="sched" data-st="n jam pakai hapus">
+              <div class="sched-h"><span class="sum">Sab · 18.00–02.00</span><button class="icon-btn" aria-label="Hapus jadwal ini"><svg class="i"><use href="#i-trash"/></svg></button></div>
+              <div class="daygrid"><button class="day">Sen</button><button class="day">Sel</button><button class="day">Rab</button><button class="day">Kam</button><button class="day">Jum</button><button class="day" aria-pressed="true">Sab</button><button class="day">Min</button></div>
+              <div class="times"><button class="tbtn"><small>Mulai</small><b>18.00</b></button><button class="tbtn on"><small>Selesai</small><b>02.00</b></button></div>
+              <div class="night"><svg class="i"><use href="#i-moon"/></svg><span><b>Selesai besok pagi</b> (lewat tengah malam)</span></div>
+            </div>
+            <div class="sched err" data-st="tumpuk">
+              <div class="sched-h"><span class="sum">Sab · 20.00–23.00</span><button class="icon-btn" aria-label="Hapus jadwal ini"><svg class="i"><use href="#i-trash"/></svg></button></div>
+              <div class="daygrid"><button class="day">Sen</button><button class="day">Sel</button><button class="day">Rab</button><button class="day">Kam</button><button class="day" aria-pressed="true">Jum</button><button class="day" aria-pressed="true">Sab</button><button class="day">Min</button></div>
+              <div class="times"><button class="tbtn"><small>Mulai</small><b>20.00</b></button><button class="tbtn"><small>Selesai</small><b>23.00</b></button></div>
+              <div class="err-msg"><svg class="i sm"><use href="#i-alert"/></svg>Jam bertumpuk pada hari Jumat (16.00–21.00).</div>
+            </div>
+            <div class="banner warn" data-st="tumpuk" style="margin-top:12px"><svg class="i"><use href="#i-info"/></svg><span>Sabtu 20.00–23.00 bertumpuk dengan jadwal Anda di <b style="display:inline;font-size:inherit">Alun-alun Cipedes</b> (Sab 19.00–22.00). Tetap simpan boleh.</span></div>
+          </div>
+          <div class="empty" data-st="kosong" style="padding:12px 0 0;text-align:left">
+            <div class="banner info"><svg class="i"><use href="#i-calendar"/></svg><span>Belum ada jadwal. Pembeli melihat "Jadwal tidak tetap".</span></div>
+          </div>
+          <button class="btn btn-ghost btn-block" style="margin-top:12px"><svg class="i"><use href="#i-plus"/></svg>Tambah jadwal</button>
+
+          <div class="card flat" style="margin-top:20px;padding:12px 16px">
+            <div class="swrow plain"><span class="tx">Jadikan tempat utama<small>Dipilih lebih dulu bila dua tempat sama dekat.</small></span><button class="toggle" role="switch" aria-checked="false" aria-label="Jadikan tempat utama"></button></div>
+          </div>
+          <button class="link red" style="margin-top:16px" data-st="n jam tumpuk kosong hapus"><svg class="i sm"><use href="#i-trash"/></svg>Hapus tempat ini</button>
+          <button class="link dis" style="margin-top:16px" data-st="pakai" disabled><svg class="i sm"><use href="#i-lock"/></svg>Tempat ini sedang Anda pakai. Ganti tempat dulu.</button>
+        </div></div>
+        <div class="addbar"><button class="btn btn-primary btn-lg btn-block"><svg class="i"><use href="#i-check"/></svg>Simpan</button></div>
+        <!-- Lembar pilih jam -->
+        <div data-st="jam"><div class="backdrop"></div><div class="sheet"><div class="grab"></div>
+          <h3>Jam selesai</h3>
+          <p class="lead2">Sabtu, mulai 18.00</p>
+          <div class="hourgrid pick">
+            <button class="pchip" aria-pressed="false">00</button><button class="pchip" aria-pressed="false">01</button><button class="pchip" aria-pressed="true">02</button><button class="pchip" aria-pressed="false">03</button><button class="pchip dim" aria-pressed="false">04</button><button class="pchip" aria-pressed="false">05</button>
+            <button class="pchip" aria-pressed="false">06</button><button class="pchip" aria-pressed="false">07</button><button class="pchip" aria-pressed="false">08</button><button class="pchip" aria-pressed="false">09</button><button class="pchip" aria-pressed="false">10</button><button class="pchip" aria-pressed="false">11</button>
+            <button class="pchip" aria-pressed="false">12</button><button class="pchip" aria-pressed="false">13</button><button class="pchip" aria-pressed="false">14</button><button class="pchip" aria-pressed="false">15</button><button class="pchip" aria-pressed="false">16</button><button class="pchip" aria-pressed="false">17</button>
+            <button class="pchip" aria-pressed="false">18</button><button class="pchip" aria-pressed="false">19</button><button class="pchip" aria-pressed="false">20</button><button class="pchip" aria-pressed="false">21</button><button class="pchip" aria-pressed="false">22</button><button class="pchip" aria-pressed="false">23</button>
+          </div>
+          <div class="lb2" style="margin-top:14px;font-size:14px;font-weight:800;color:var(--c-text-muted)">Menit</div>
+          <div class="mingrid pick"><button class="pchip" aria-pressed="true">.00</button><button class="pchip" aria-pressed="false">.15</button><button class="pchip" aria-pressed="false">.30</button><button class="pchip" aria-pressed="false">.45</button></div>
+          <div class="night"><svg class="i"><use href="#i-moon"/></svg><span><b>Selesai besok pagi</b> (Minggu 02.00)</span></div>
+          <button class="btn btn-primary btn-lg btn-block"><svg class="i"><use href="#i-check"/></svg>Pakai 02.00</button>
+        </div></div>
+        <div data-st="hapus"><div class="backdrop"></div><div class="dialog"><h3>Hapus Pasar Malam Sederhana?</h3><p>Jadwalnya ikut terhapus. Pembeli tidak melihat tempat ini lagi.</p>
+          <div class="acts"><button class="btn btn-ghost">Batal</button><button class="btn btn-danger-outline"><svg class="i sm"><use href="#i-trash"/></svg>Hapus</button></div></div></div>
+      </div></div>
+      <div class="pc-note"><b>Jadwal = jam setempat lapak</b> (BR-WKT-02). Hari: chip cepat + kisi 4 kolom (7 chip ≥ 48 dp tidak muat satu baris). Jam: dua tombol besar → <b>lembar Pilih jam</b> berupa kisi jam + 4 menit, tanpa roda gulir. Jam selesai ≤ mulai → label "<b>Selesai besok pagi</b>" (AT2-13, KPT-142). Tumpuk di tempat sama = galat merah; beda tempat = peringatan kuning (pertanyaan #4). Simpan → E48 + E50. Tempat yang sedang dipakai tidak bisa dihapus (AT2-16).</div>
+    </div>
+
+    <!-- H11 -->
+    <div class="pc" id="h11">
+      <div class="pc-cap"><span class="code">H11</span>Akun (diubah)</div>
+      <div class="device"><div class="screen">
+        <div class="sysbar plain"><span>15.58</span><span class="icons"><svg><use href="#s-wifi"/></svg><svg><use href="#s-sig"/></svg><svg><use href="#s-bat"/></svg></span></div>
+        <div class="top big"><div class="t">Akun</div></div>
+        <div class="scroll"><div class="body" style="padding-top:0">
+          <div class="card" style="display:flex;gap:16px;align-items:center"><span class="ava">DA</span><div style="flex:1;min-width:0"><div style="font-size:24px;font-weight:800;line-height:30px">Darto</div><div style="font-size:16px;color:var(--c-text-muted)">0812-3456-7890</div></div></div>
+          <div class="list-h">Lapak</div>
+          <div class="card list" style="padding:4px 0">
+            <a class="row"><span class="ic"><svg class="i"><use href="#i-store"/></svg></span><span class="tx"><span class="t1">Bakso Pak Darto</span><span class="t2">Bakso &amp; Mie Ayam · Keliling &amp; Mangkal</span></span><span class="chip hijau sm">Terverifikasi</span></a>
+            <a class="row"><span class="ic"><svg class="i"><use href="#i-settings"/></svg></span><span class="tx"><span class="t1">Pengaturan Lapak</span><span class="t2">Foto, antar, tombol telepon</span></span><svg class="i chev"><use href="#i-chev-right"/></svg></a>
+            <a class="row"><span class="ic"><svg class="i"><use href="#i-pin-lapak"/></svg></span><span class="tx"><span class="t1">Tempat mangkal saya</span><span class="t2">3 tempat</span></span><svg class="i chev"><use href="#i-chev-right"/></svg></a>
+            <a class="row"><span class="ic"><svg class="i"><use href="#i-smartphone"/></svg></span><span class="tx"><span class="t1">Siapkan HP untuk pesanan</span><span class="t2">3 dari 3 selesai</span></span><svg class="i chev"><use href="#i-chev-right"/></svg></a>
+          </div>
+          <div class="list-h">Lainnya</div>
+          <div class="card list" style="padding:4px 0">
+            <a class="row"><span class="ic"><svg class="i"><use href="#i-chat"/></svg></span><span class="tx"><span class="t1">Bantuan</span><span class="t2">Chat Admin di WhatsApp</span></span><svg class="i chev"><use href="#i-chev-right"/></svg></a>
+            <button class="row danger"><span class="ic"><svg class="i"><use href="#i-logout"/></svg></span><span class="tx"><span class="t1">Keluar</span></span></button>
+          </div>
+        </div></div>
+        <nav class="bottomnav"><a><span class="pill"><svg class="i"><use href="#i-home"/></svg></span>Beranda</a><a><span class="pill"><svg class="i"><use href="#i-basket"/></svg></span>Dagangan</a><a><span class="pill"><svg class="i"><use href="#i-bell"/></svg></span>Notifikasi<span class="n">2</span></a><a class="active"><span class="pill"><svg class="i"><use href="#i-user"/></svg></span>Akun</a></nav>
+      </div></div>
+      <div class="pc-note">Kartu "Lapak" PLAN-01 mendapat dua baris: <b>Pengaturan Lapak</b> → H24 dan <b>Tempat mangkal saya</b> → H25. Baris lain tetap seperti mockup 20.</div>
+    </div>
+
+    <!-- H10 -->
+    <div class="pc" id="h10">
+      <div class="pc-cap"><span class="code">H10</span>Notifikasi (jenis baru)</div>
+      <div class="device"><div class="screen">
+        <div class="sysbar plain"><span>16.20</span><span class="icons"><svg><use href="#s-wifi"/></svg><svg><use href="#s-sig"/></svg><svg><use href="#s-bat"/></svg></span></div>
+        <div class="top big"><div class="t">Notifikasi</div></div>
+        <div class="scroll">
+          <ul class="notif">
+            <li class="unread"><span class="ic bad"><svg class="i"><use href="#i-eye-off"/></svg></span><div><div class="t1">Dagangan disembunyikan Admin</div><div class="t2">Paket hemat 10 bakso: Harga tidak wajar.</div><div class="t3">16.12 · Dagangan</div></div></li>
+            <li class="unread"><span class="ic adm"><svg class="i"><use href="#i-admin"/></svg></span><div><div class="t1">Lapak Anda diperbarui Admin</div><div class="t2">Admin mengubah dagangan dan tempat mangkal.</div><div class="t3">16.05 · Dagangan</div></div></li>
+            <li><span class="ic grey"><svg class="i"><use href="#i-clock"/></svg></span><div><div class="t1">Sesi jualan diakhiri</div><div class="t2">Sudah lama tanpa kabar lokasi. Tekan Mulai Jualan bila masih berjualan.</div><div class="t3">Kemarin 17.10 · Beranda</div></div></li>
+            <li><span class="ic grey"><svg class="i"><use href="#i-power"/></svg></span><div><div class="t1">Sesi jualan dihentikan Admin</div><div class="t2">Hubungi Admin bila ada pertanyaan.</div><div class="t3">Selasa 22.40 · Beranda</div></div></li>
+          </ul>
+        </div>
+        <nav class="bottomnav"><a><span class="pill"><svg class="i"><use href="#i-home"/></svg></span>Beranda</a><a><span class="pill"><svg class="i"><use href="#i-basket"/></svg></span>Dagangan</a><a class="active"><span class="pill"><svg class="i"><use href="#i-bell"/></svg></span>Notifikasi</a><a><span class="pill"><svg class="i"><use href="#i-user"/></svg></span>Akun</a></nav>
+      </div></div>
+      <div class="pc-note"><b>02a:</b> <code>PRODUK_DISEMBUNYIKAN</code> → H22, <code>LAPAK_DIPERBARUI_ADMIN</code> (digabung 1 per 10 menit, KPT-147) → area pertama yang disebut. <b>02b:</b> sesi diakhiri otomatis / dihentikan Admin → H07. "Masih berjualan?" <b>tidak</b> masuk daftar ini (pertanyaan #9).</div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ======================================================= -->
+<section class="flow">
+  <h2>3 · Sesi jualan &amp; lokasi <span class="pk b">02b</span></h2>
+  <p>Mulai Jualan = <b>1 ketukan</b>; sistem memilih tempat tersimpan terdekat. Tidak ada tempat → langsung tampil sebagai <b>Keliling sementara</b> + lembar "Jualan di sini?" (KPT-140). Bila pin tidak terlihat pembeli, pedagang melihat <b>baris kuning</b> beserta cara memperbaikinya (KPT-144). Sebelum sesi diakhiri otomatis ada pengingat "Masih berjualan?" (KPT-143).</p>
+  <div class="phones">
+
+    <!-- H07 kartu sesi -->
+    <div class="pc" id="h07s">
+      <div class="pc-cap"><span class="code">H07</span>Beranda — kartu sesi</div>
+      <div class="states"><button data-s="off">Belum jualan</button><button data-s="mulai">Memulai</button><button data-s="kel">Keliling</button><button data-s="mkl">Mangkal</button><button data-s="rest">Istirahat</button><button data-s="unk">Tak terlihat · Keliling</button><button data-s="unm">Tak terlihat · Mangkal</button><button data-s="hp2">HP lain</button><button data-s="cmp">Digulir (ringkas)</button><button data-s="net">Offline</button></div>
+      <div class="device"><div class="screen">
+        <div class="sysbar"><span>16.40</span><span class="icons"><svg class="loc" data-st="kel unk hp2 cmp" viewBox="0 0 24 24"><use href="#i-nav"/></svg><svg><use href="#s-wifi"/></svg><svg><use href="#s-sig"/></svg><svg><use href="#s-bat"/></svg></span></div>
+        <div class="offline-bar" data-st="net"><svg class="i sm"><use href="#i-wifi-off"/></svg>Tidak ada internet. Lokasi terakhir dikirim saat sinyal kembali.</div>
+        <div class="compact" data-st="cmp"><span class="live-dot" aria-hidden="true"></span><span class="c-txt">Keliling<span class="c-sub">Lokasi terkirim baru saja</span></span><button class="btn btn-ghost btn-sm"><svg class="i sm"><use href="#i-pause"/></svg>Istirahat</button></div>
+        <div class="scroll">
+          <div class="s-hero" data-st="off mulai kel mkl rest unk unm hp2 net">
+            <div class="hi">Selamat sore, Pak Darto</div><h1>Bakso Pak Darto</h1>
+            <span class="chip abu" data-st="off mulai">Tidak Berjualan</span>
+            <span class="chip hijau" data-st="kel mkl unk unm hp2 net">Sedang Berjualan</span>
+            <span class="chip kuning" data-st="rest">Istirahat</span>
+            <img class="ilus" src="../assets/ilustrasi-gerobak.svg" alt="">
+          </div>
+          <div style="height:96px" data-st="cmp"></div>
+          <div class="s-body" style="margin-top:-28px">
+            <!-- OFFLINE -->
+            <div class="card session" data-st="off mulai">
+              <div class="s-title">Belum berjualan</div>
+              <div class="s-meta">Pembeli belum bisa melihat lapak Anda.</div>
+              <button class="btn btn-success btn-xl btn-block" style="margin-top:16px" data-st="off"><svg class="i lg fill"><use href="#i-play"/></svg>Mulai Jualan</button>
+              <button class="btn btn-success btn-xl btn-block" style="margin-top:16px;opacity:.9" data-st="mulai"><span class="spin"></span>Mencari lokasi Anda…</button>
+            </div>
+            <!-- KELILING -->
+            <div class="card session" data-st="kel unk hp2 net">
+              <div class="s-title mode"><span class="live-dot" aria-hidden="true" data-st="kel hp2 net"></span><span class="sdot kuning" data-st="unk"></span>Sedang keliling</div>
+              <div class="s-meta" data-st="kel hp2"><span class="ok"><svg class="i sm"><use href="#i-nav"/></svg>Lokasi terkirim baru saja</span> · sejak 16.02</div>
+              <div class="s-meta" data-st="unk">Lokasi terakhir terkirim 16.27 · sejak 16.02</div>
+              <div class="s-meta" data-st="net"><span class="pending"><svg class="i xs"><use href="#i-clock"/></svg>Menunggu sinyal</span> · sejak 16.02</div>
+              <div class="unseen" data-st="unk"><svg class="i"><use href="#i-eye-off"/></svg><div class="tx">Pembeli belum bisa melihat Anda — lokasi belum terkirim.<br><button class="btn btn-ink"><svg class="i sm"><use href="#i-locate"/></svg>Saya di sini sekarang</button></div></div>
+              <div class="infoline" data-st="hp2"><svg class="i sm"><use href="#i-smartphone"/></svg>Lapak ini juga sedang dibuka di HP lain.</div>
+              <button class="here-link" data-st="kel hp2 net"><svg class="i sm"><use href="#i-locate"/></svg>Saya di sini sekarang</button>
+              <div class="seg pick" role="group" aria-label="Cara jualan sekarang"><button aria-pressed="true"><svg class="i"><use href="#i-gerobak"/></svg>Keliling</button><button aria-pressed="false"><svg class="i"><use href="#i-pin-lapak"/></svg>Mangkal</button></div>
+              <div class="swrow"><svg class="i ic"><use href="#i-bike"/></svg><span class="tx">Bisa antar sekarang<small>Ongkir Rp5.000 · sampai 2 km</small></span><button class="toggle" role="switch" aria-checked="true" aria-label="Bisa antar sekarang"></button></div>
+              <div class="s-actions"><button class="btn btn-ghost"><svg class="i"><use href="#i-pause"/></svg>Istirahat</button><button class="btn btn-ink" aria-label="Berhenti jualan"><svg class="i"><use href="#i-power"/></svg>Berhenti</button></div>
+            </div>
+            <!-- MANGKAL -->
+            <div class="card session" data-st="mkl unm">
+              <div class="s-title mode"><span class="live-dot" aria-hidden="true" data-st="mkl"></span><span class="sdot kuning" data-st="unm"></span><span>Sedang mangkal di Depan SDN 3 Sukajadi</span></div>
+              <div class="s-meta">Lokasi tetap · hemat baterai · jadwal di sini sampai 21.00</div>
+              <div class="unseen" data-st="unm"><svg class="i"><use href="#i-eye-off"/></svg><div class="tx">Pembeli belum bisa melihat Anda — jawab dulu: Anda pindah tempat?<br><button class="btn btn-ink"><svg class="i sm"><use href="#i-pin"/></svg>Jawab</button></div></div>
+              <div class="seg pick" role="group" aria-label="Cara jualan sekarang"><button aria-pressed="false"><svg class="i"><use href="#i-gerobak"/></svg>Keliling</button><button aria-pressed="true"><svg class="i"><use href="#i-pin-lapak"/></svg>Mangkal</button></div>
+              <div class="swrow"><svg class="i ic"><use href="#i-bike"/></svg><span class="tx">Bisa antar sekarang<small>Ongkir Rp5.000 · sampai 2 km</small></span><button class="toggle" role="switch" aria-checked="false" aria-label="Bisa antar sekarang"></button></div>
+              <div class="s-actions"><button class="btn btn-ghost"><svg class="i"><use href="#i-pause"/></svg>Istirahat</button><button class="btn btn-ink" aria-label="Berhenti jualan"><svg class="i"><use href="#i-power"/></svg>Berhenti</button></div>
+            </div>
+            <!-- ISTIRAHAT -->
+            <div class="card session rest" data-st="rest">
+              <div class="s-title"><span class="sdot kuning"></span>Sedang istirahat</div>
+              <div class="s-meta">Lapak tetap terlihat di peta, tapi pembeli belum bisa pesan.</div>
+              <div class="s-actions"><button class="btn btn-success" aria-label="Lanjut jualan"><svg class="i fill"><use href="#i-play"/></svg>Lanjut</button><button class="btn btn-ink" aria-label="Berhenti jualan"><svg class="i"><use href="#i-power"/></svg>Berhenti</button></div>
+            </div>
+            <div class="card stock-row"><span class="ic"><svg class="i"><use href="#i-basket"/></svg></span><span class="t"><b>Dagangan</b><span class="ok">4 tersedia</span> · 1 habis</span><button class="btn btn-ghost">Ubah</button></div>
+            <div style="height:220px" data-st="cmp"></div>
+          </div>
+        </div>
+        <div class="toast" data-st="mkl"><svg class="i sm"><use href="#i-check-circle"/></svg>Mangkal di Depan SDN 3 Sukajadi</div>
+        <nav class="bottomnav"><a class="active"><span class="pill"><svg class="i"><use href="#i-home"/></svg></span>Beranda</a><a><span class="pill"><svg class="i"><use href="#i-basket"/></svg></span>Dagangan</a><a><span class="pill"><svg class="i"><use href="#i-bell"/></svg></span>Notifikasi</a><a><span class="pill"><svg class="i"><use href="#i-user"/></svg></span>Akun</a></nav>
+      </div></div>
+      <div class="pc-note"><b>Kartu sesi v2.2 + v2.4.</b> Mulai Jualan → izin (H19 bila belum) → posisi → E22. Mode awal = mode terakhir; Mangkal di tempat tersimpan → toast. <b>Bisa antar sekarang</b> hanya bila "Saya bisa mengantar" nyala, disembunyikan saat Istirahat (AT2-30/37). <b>Baris kuning</b> dari E21 <code>visible_to_buyers=false</code>: Keliling → "Saya di sini sekarang" (E24 MANUAL); Mangkal → "Jawab" membuka dialog H18. Titik hijau berdenyut berganti kuning diam. Pedagang <i>boleh</i> melihat jam lokasi terakhirnya sendiri (KPT-128 hanya untuk pembeli). Berhenti tanpa dialog (v2.2).</div>
+    </div>
+
+    <!-- H16 -->
+    <div class="pc" id="h16">
+      <div class="pc-cap"><span class="code">H16</span>Jualan di sini? (Keliling sementara)</div>
+      <div class="device"><div class="screen">
+        <div class="sysbar"><span>16.02</span><span class="icons"><svg class="loc" viewBox="0 0 24 24"><use href="#i-nav"/></svg><svg><use href="#s-wifi"/></svg><svg><use href="#s-sig"/></svg><svg><use href="#s-bat"/></svg></span></div>
+        <div class="scroll">
+          <div class="s-hero"><div class="hi">Selamat sore, Pak Darto</div><h1>Bakso Pak Darto</h1><span class="chip hijau">Sedang Berjualan</span><img class="ilus" src="../assets/ilustrasi-gerobak.svg" alt=""></div>
+          <div class="s-body"><div class="card session"><div class="s-title mode"><span class="live-dot"></span>Sedang keliling</div><div class="s-meta"><span class="ok"><svg class="i sm"><use href="#i-nav"/></svg>Lokasi terkirim baru saja</span> · sejak 16.02</div></div></div>
+        </div>
+        <nav class="bottomnav"><a class="active"><span class="pill"><svg class="i"><use href="#i-home"/></svg></span>Beranda</a><a><span class="pill"><svg class="i"><use href="#i-basket"/></svg></span>Dagangan</a><a><span class="pill"><svg class="i"><use href="#i-bell"/></svg></span>Notifikasi</a><a><span class="pill"><svg class="i"><use href="#i-user"/></svg></span>Akun</a></nav>
+        <div class="backdrop"></div>
+        <div class="sheet"><div class="grab"></div>
+          <div class="already"><svg class="i sm"><use href="#i-check-circle"/></svg>Anda sudah tampil sebagai Keliling</div>
+          <h3>Jualan di sini?</h3>
+          <div class="addr"><svg class="i"><use href="#i-pin"/></svg><span>Jl. Sukajadi No. 140, dekat Kantor Pos, Sukajadi</span></div>
+          <div class="field" style="margin-top:14px"><label for="jn">Nama tempat <span>(boleh dikosongkan)</span></label><div class="input sm"><input id="jn" value="Depan Kantor Pos Sukajadi"></div></div>
+          <button class="btn btn-primary btn-lg btn-block"><svg class="i"><use href="#i-pin-lapak"/></svg>Ya, mangkal di sini</button>
+          <button class="btn btn-ghost btn-block" style="margin-top:10px"><svg class="i"><use href="#i-gerobak"/></svg>Saya keliling</button>
+        </div>
+      </div></div>
+      <div class="pc-note"><b>E22 <code>needs_confirmation = JUALAN_DI_SINI</code>.</b> Sesi <i>sudah</i> berjalan sebagai Keliling (KPT-140) — kotak hijau di atas menenangkan pedagang. Ya → E23 + <code>new_spot</code>. Saya keliling / geser turun / Kembali → tetap Keliling, lembar tidak muncul lagi di sesi ini. Nama dari geocoder HP, cadangan <code>suggestion.name</code>.</div>
+    </div>
+
+    <!-- H17 -->
+    <div class="pc" id="h17">
+      <div class="pc-cap"><span class="code">H17</span>Mangkal di sini?</div>
+      <div class="states"><button data-s="n">Normal</button><button data-s="lain">Isian lain terbuka</button></div>
+      <div class="device"><div class="screen">
+        <div class="sysbar"><span>17.15</span><span class="icons"><svg><use href="#s-wifi"/></svg><svg><use href="#s-sig"/></svg><svg><use href="#s-bat"/></svg></span></div>
+        <div class="scroll">
+          <div class="s-hero"><div class="hi">Selamat sore, Pak Darto</div><h1>Bakso Pak Darto</h1><span class="chip hijau">Sedang Berjualan</span><img class="ilus" src="../assets/ilustrasi-gerobak.svg" alt=""></div>
+          <div class="s-body"><div class="card session"><div class="s-title mode"><span class="live-dot"></span>Sedang keliling</div><div class="seg"><button aria-pressed="true"><svg class="i"><use href="#i-gerobak"/></svg>Keliling</button><button aria-pressed="false"><svg class="i"><use href="#i-pin-lapak"/></svg>Mangkal</button></div></div></div>
+        </div>
+        <div class="backdrop"></div>
+        <div class="sheet"><div class="grab"></div>
+          <h3>Mangkal di sini?</h3>
+          <p class="lead2">Tempat ini belum tersimpan.</p>
+          <div class="addr"><svg class="i"><use href="#i-pin"/></svg><span>Jl. Cipedes Tengah, depan Masjid Al-Ikhlas, Cipedes</span></div>
+          <div class="field" style="margin-top:14px"><label for="mn">Nama tempat <span>(boleh dikosongkan)</span></label><div class="input sm"><input id="mn" value="Depan Masjid Al-Ikhlas"></div></div>
+          <div class="acc" data-open="false" style="margin-top:12px" data-st="n"><button class="acc-h"><span class="tx">Isian lain (boleh dikosongkan)<small>Patokan, foto tempat</small></span><svg class="i chev"><use href="#i-chev-down"/></svg></button></div>
+          <div class="acc" data-open="true" style="margin-top:12px" data-st="lain"><button class="acc-h"><span class="tx">Isian lain (boleh dikosongkan)</span><svg class="i chev"><use href="#i-chev-down"/></svg></button>
+            <div class="acc-b"><div class="field"><label for="ml">Patokan</label><div class="input sm"><input id="ml" placeholder="Contoh: sebelah warung Bu Ani"></div></div>
+              <div class="field"><span class="lb">Foto tempat</span><div class="two" style="margin-top:0"><button class="btn btn-ghost"><svg class="i"><use href="#i-camera"/></svg>Ambil Foto</button><button class="btn btn-ghost"><svg class="i"><use href="#i-image"/></svg>Galeri</button></div></div></div></div>
+          <button class="btn btn-primary btn-lg btn-block"><svg class="i"><use href="#i-pin-lapak"/></svg>Ya, mangkal di sini</button>
+          <button class="link">Batal (tetap Keliling)</button>
+        </div>
+      </div></div>
+      <div class="pc-note">Dari segmen <b>Mangkal</b> saat tidak ada tempat tersimpan dalam 150 m (E23 <code>needs_confirmation = MANGKAL_DI_SINI</code>). Mode <b>belum</b> berubah sampai "Ya" (AT2-38). Patokan &amp; foto tertutup di Isian lain (BR-LOK-11).</div>
+    </div>
+
+    <!-- H18 -->
+    <div class="pc" id="h18">
+      <div class="pc-cap"><span class="code">H18</span>Anda pindah tempat?</div>
+      <div class="states"><button data-s="hu">Heads-up</button><button data-s="dlg">Dialog dalam app</button></div>
+      <div class="device"><div class="screen">
+        <div class="sysbar"><span>18.06</span><span class="icons"><svg><use href="#s-wifi"/></svg><svg><use href="#s-sig"/></svg><svg><use href="#s-bat"/></svg></span></div>
+        <div class="scroll">
+          <div class="s-hero"><div class="hi">Selamat sore, Pak Darto</div><h1>Bakso Pak Darto</h1><span class="chip hijau">Sedang Berjualan</span><img class="ilus" src="../assets/ilustrasi-gerobak.svg" alt=""></div>
+          <div class="s-body"><div class="card session"><div class="s-title mode"><span class="sdot kuning"></span><span>Sedang mangkal di Depan SDN 3 Sukajadi</span></div><div class="s-meta">Lokasi tetap · hemat baterai</div></div></div>
+        </div>
+        <div class="dimapp" data-st="hu"></div>
+        <div class="hu" data-st="hu">
+          <div class="app"><span class="lg"><svg class="i"><use href="#i-gerobak"/></svg></span>KAKI LIMA Pedagang · sekarang</div>
+          <h4>Anda pindah tempat?</h4>
+          <p>Anda keluar dari Depan SDN 3 Sukajadi.</p>
+          <div class="acts"><button>Mangkal di Sini</button><button>Keliling</button><button>Berhenti Jualan</button></div>
+        </div>
+        <div data-st="dlg"><div class="backdrop"></div><div class="dialog">
+          <div class="di"><svg class="i"><use href="#i-pin"/></svg></div>
+          <h3>Anda pindah tempat?</h3>
+          <p>Lokasi Anda sekarang sekitar 300 m dari Depan SDN 3 Sukajadi.</p>
+          <div class="stack">
+            <button class="btn btn-ghost"><svg class="i"><use href="#i-pin-lapak"/></svg>Mangkal di Sini</button>
+            <button class="btn btn-ghost"><svg class="i"><use href="#i-gerobak"/></svg>Keliling</button>
+            <button class="btn btn-ghost"><svg class="i"><use href="#i-power"/></svg>Berhenti Jualan</button>
+          </div>
+        </div></div>
+      </div></div>
+      <div class="pc-note"><b>Heads-up</b> <code>kl_lokasi</code> (notifikasi lokal dari geofence): 3 tombol berbobot sama → E25 di latar tanpa membuka app. Kembali ke radius sebelum menjawab → notifikasi ditarik (AT2-43). <b>Dialog</b> dalam app untuk izin latar ditolak (BR-LOK-10) atau <code>pending_question</code> saat app dibuka: tombol bertumpuk 64 dp, juga berbobot sama.</div>
+    </div>
+
+    <!-- H19 -->
+    <div class="pc" id="h19">
+      <div class="pc-cap"><span class="code">H19</span>Izin lokasi</div>
+      <div class="states"><button data-s="n">Penjelasan</button><button data-s="sys">Dialog Android</button><button data-s="tolak">Ditolak</button></div>
+      <div class="device"><div class="screen">
+        <div class="sysbar"><span>16.01</span><span class="icons"><svg><use href="#s-wifi"/></svg><svg><use href="#s-sig"/></svg><svg><use href="#s-bat"/></svg></span></div>
+        <div class="perm-hero"><img class="ilus" src="../assets/ilustrasi-gerobak.svg" alt=""><span class="badge"><svg class="i"><use href="#i-gerobak"/></svg></span></div>
+        <div class="scroll"><div class="body" style="padding:8px 20px">
+          <h1 class="h1">Izinkan lokasi</h1>
+          <p class="lead"><b>Agar pembeli bisa menemukan gerobak Anda.</b> Lokasi hanya dipakai saat Anda berjualan.</p>
+          <div class="banner danger" data-st="tolak" style="margin-top:16px"><svg class="i"><use href="#i-pin-off"/></svg><div><b>Lokasi belum diizinkan</b>Tanpa lokasi, Anda belum bisa mulai jualan.</div></div>
+        </div></div>
+        <div class="foot">
+          <button class="btn btn-primary btn-lg btn-block" data-st="n sys"><svg class="i"><use href="#i-locate"/></svg>Izinkan Lokasi</button>
+          <button class="btn btn-primary btn-lg btn-block" data-st="tolak"><svg class="i"><use href="#i-settings"/></svg>Buka Pengaturan HP</button>
+          <button class="link">Nanti saja</button>
+        </div>
+        <div data-st="sys"><div class="backdrop"></div><div class="sysdlg">
+          <svg class="i ic"><use href="#i-pin"/></svg>
+          <h4>Izinkan <b>KAKI LIMA Pedagang</b> mengakses lokasi perangkat ini?</h4>
+          <div class="opt on"><i></i>Lokasi tepat</div>
+          <button class="pri">Saat aplikasi digunakan</button><button>Hanya kali ini</button><button>Jangan izinkan</button>
+        </div><div class="syscap">Dialog sistem Android (bukan desain app)</div></div>
+      </div></div>
+      <div class="pc-note">Sebelum Mulai Jualan pertama dan dari H25 "Tambah dari lokasi saya" (AT2-31). Satu kalimat alasan + ilustrasi. Ditolak → tombol ke pengaturan HP; "Nanti saja" kembali ke Beranda (Mulai Jualan akan bertanya lagi).</div>
+    </div>
+
+    <!-- H20 -->
+    <div class="pc" id="h20">
+      <div class="pc-cap"><span class="code">H20</span>Lokasi latar (prominent disclosure)</div>
+      <div class="states"><button data-s="n">Penjelasan</button><button data-s="sys">Pengaturan Android</button></div>
+      <div class="device"><div class="screen">
+        <div class="sysbar plain"><span>17.16</span><span class="icons"><svg><use href="#s-wifi"/></svg><svg><use href="#s-sig"/></svg><svg><use href="#s-bat"/></svg></span></div>
+        <div class="scroll"><div class="body" style="padding:56px 20px 8px">
+          <div class="big-ic pri" style="margin:0"><svg class="i"><use href="#i-pin-lapak"/></svg></div>
+          <h1 class="h1" style="margin-top:18px">Lokasi saat aplikasi ditutup</h1>
+          <p class="lead">Saat mangkal, KAKI LIMA memakai lokasi <b>walau aplikasi ditutup</b> hanya untuk tahu bila Anda pindah tempat. Lokasi tidak dipakai saat Anda tidak berjualan.</p>
+          <ul class="bul">
+            <li><span class="bi"><svg class="i"><use href="#i-pin"/></svg></span><span><b>Tahu bila Anda pindah</b>HP bertanya "Anda pindah tempat?"</span></li>
+            <li><span class="bi"><svg class="i"><use href="#i-battery"/></svg></span><span><b>Hemat baterai</b>Lokasi hanya dicek saat keluar tempat</span></li>
+            <li><span class="bi"><svg class="i"><use href="#i-power"/></svg></span><span><b>Mati saat tidak jualan</b>Berhenti Jualan = lokasi berhenti</span></li>
+          </ul>
+        </div></div>
+        <div class="foot">
+          <button class="btn btn-primary btn-lg btn-block">Lanjut</button>
+          <button class="link">Nanti saja</button>
+        </div>
+        <div data-st="sys"><div class="backdrop"></div><div class="sysdlg">
+          <svg class="i ic"><use href="#i-pin"/></svg>
+          <h4>Akses lokasi untuk aplikasi ini</h4>
+          <div class="opt on"><i></i>Izinkan sepanjang waktu</div>
+          <div class="opt"><i></i>Izinkan hanya saat aplikasi digunakan</div>
+          <div class="opt"><i></i>Jangan izinkan</div>
+        </div><div class="syscap">Sebelum layar ini app menampilkan petunjuk: "Pilih <b>Izinkan sepanjang waktu</b>"</div></div>
+      </div></div>
+      <div class="pc-note"><b>Wajib sebelum dialog sistem</b> (Play Console, D2-06); teksnya sama dengan deklarasi. Muncul sekali saat pertama memilih Mangkal; "Nanti saja" = BR-LOK-10 (dialog H18 saat app dibuka). Bisa dinyalakan lagi dari H24.</div>
+    </div>
+
+    <!-- H21 -->
+    <div class="pc" id="h21">
+      <div class="pc-cap"><span class="code">H21</span>Notifikasi sistem</div>
+      <div class="states"><button data-s="perm">Keliling (permanen)</button><button data-s="ik">Masih berjualan? · Keliling</button><button data-s="im">Masih berjualan? · Mangkal</button><button data-s="ber">Berhenti dari notifikasi</button></div>
+      <div class="device"><div class="screen" style="background:#21160F">
+        <div class="sysbar dark"><span>17.00</span><span class="icons"><svg><use href="#s-wifi"/></svg><svg><use href="#s-sig"/></svg><svg><use href="#s-bat"/></svg></span></div>
+        <div class="shade" data-st="perm ik im">
+          <div class="qs"><span class="on"></span><span class="on"></span><span></span><span class="on"></span></div>
+          <div class="hu" data-st="ik">
+            <div class="app"><span class="lg"><svg class="i"><use href="#i-gerobak"/></svg></span>KAKI LIMA Pedagang · sekarang</div>
+            <h4>Masih berjualan?</h4>
+            <p>Lokasi Anda belum terkirim. Sesi berakhir pukul 17.10.</p>
+            <div class="acts two"><button>Masih jualan</button><button>Berhenti</button></div>
+          </div>
+          <div class="hu" data-st="im">
+            <div class="app"><span class="lg"><svg class="i"><use href="#i-gerobak"/></svg></span>KAKI LIMA Pedagang · sekarang</div>
+            <h4>Masih berjualan?</h4>
+            <p>Sesi di Depan SDN 3 Sukajadi berakhir pukul 22.00.</p>
+            <div class="acts two"><button>Masih jualan</button><button>Berhenti</button></div>
+          </div>
+          <div class="hu perm" data-st="perm ik">
+            <div class="app"><span class="lg"><svg class="i"><use href="#i-gerobak"/></svg></span>KAKI LIMA Pedagang </div>
+            <h4>Sedang keliling</h4>
+            <p>Lokasi terkirim ke pembeli.</p>
+            <div class="acts two" style="grid-template-columns:1fr"><button>Berhenti</button></div>
+          </div>
+        </div>
+        <div data-st="ber" style="position:absolute;inset:0;background:var(--c-bg)">
+          <div class="s-hero"><div class="hi">Selamat sore, Pak Darto</div><h1>Bakso Pak Darto</h1><span class="chip hijau">Sedang Berjualan</span><img class="ilus" src="../assets/ilustrasi-gerobak.svg" alt=""></div>
+          <div class="backdrop"></div><div class="dialog"><h3>Berhenti jualan?</h3><p>Anda menekan Berhenti dari notifikasi. Pembeli tidak melihat Anda lagi di peta.</p>
+            <div class="acts"><button class="btn btn-ghost">Belum</button><button class="btn btn-ink"><svg class="i sm"><use href="#i-power"/></svg>Berhenti</button></div></div>
+        </div>
+      </div></div>
+      <div class="pc-note"><b>Permanen</b> <code>kl_sesi</code> selama Keliling (foreground service), tanpa suara. Aksi Berhenti membuka app + dialog (mudah tersentuh di saku, pertanyaan #13). <b>"Masih berjualan?"</b> <code>kl_lokasi</code> 10 menit sebelum akhir otomatis (KPT-143): Masih jualan → E24 MANUAL (Keliling) / E27 (Mangkal); Berhenti → E28. Dua tombol berbobot sama.</div>
+    </div>
+
+    <!-- H27 -->
+    <div class="pc" id="h27">
+      <div class="pc-cap"><span class="code">H27</span>Lokasi bermasalah</div>
+      <div class="states"><button data-s="gps">GPS mati</button><button data-s="izin">Izin dicabut</button><button data-s="net">Internet putus</button><button data-s="bat">HP membatasi</button></div>
+      <div class="device"><div class="screen">
+        <div class="sysbar"><span>16.50</span><span class="icons"><svg><use href="#s-wifi"/></svg><svg><use href="#s-sig"/></svg><svg><use href="#s-bat"/></svg></span></div>
+        <div class="scroll">
+          <div class="s-hero"><div class="hi">Selamat sore, Pak Darto</div><h1>Bakso Pak Darto</h1><span class="chip hijau">Sedang Berjualan</span><img class="ilus" src="../assets/ilustrasi-gerobak.svg" alt=""></div>
+          <div class="s-body">
+            <div class="card session">
+              <div class="s-title mode"><span class="sdot kuning"></span>Sedang keliling</div>
+              <div class="s-meta">Lokasi terakhir terkirim 16.44 · sejak 16.02</div>
+              <div class="locbar" data-st="gps"><svg class="i"><use href="#i-pin-off"/></svg><div class="tx">GPS HP mati. Pembeli tidak bisa melihat posisi Anda.<br><button class="btn btn-danger-outline">Nyalakan GPS</button></div></div>
+              <div class="locbar" data-st="izin"><svg class="i"><use href="#i-lock"/></svg><div class="tx">Izin lokasi dicabut. Lokasi tidak terkirim.<br><button class="btn btn-danger-outline">Izinkan lagi</button></div></div>
+              <div class="locbar grey" data-st="net"><svg class="i"><use href="#i-wifi-off"/></svg><div class="tx">Tidak ada internet. Lokasi terakhir dikirim saat sinyal kembali.</div></div>
+              <div class="locbar" data-st="bat"><svg class="i"><use href="#i-battery"/></svg><div class="tx">HP membatasi aplikasi. Lokasi bisa terlambat.<br><button class="btn btn-danger-outline">Atur</button></div></div>
+              <div class="seg"><button aria-pressed="true"><svg class="i"><use href="#i-gerobak"/></svg>Keliling</button><button aria-pressed="false"><svg class="i"><use href="#i-pin-lapak"/></svg>Mangkal</button></div>
+              <div class="s-actions"><button class="btn btn-ghost"><svg class="i"><use href="#i-pause"/></svg>Istirahat</button><button class="btn btn-ink" aria-label="Berhenti jualan"><svg class="i"><use href="#i-power"/></svg>Berhenti</button></div>
+            </div>
+          </div>
+        </div>
+        <nav class="bottomnav"><a class="active"><span class="pill"><svg class="i"><use href="#i-home"/></svg></span>Beranda</a><a><span class="pill"><svg class="i"><use href="#i-basket"/></svg></span>Dagangan</a><a><span class="pill"><svg class="i"><use href="#i-bell"/></svg></span>Notifikasi</a><a><span class="pill"><svg class="i"><use href="#i-user"/></svg></span>Akun</a></nav>
+      </div></div>
+      <div class="pc-note">Bar di dalam kartu sesi, <b>satu kalimat + satu tombol</b>. Tidak menghentikan sesi. Bila masalah membuat pin tak terlihat, bar ini <b>menggantikan</b> baris kuning (satu peringatan saja). Internet putus: abu tanpa tombol, hilang sendiri. "Atur" → panduan baterai H14 (PLAN-01).</div>
+    </div>
+
+    <!-- H28 -->
+    <div class="pc" id="h28">
+      <div class="pc-cap"><span class="code">H28</span>Sesi berakhir</div>
+      <div class="states"><button data-s="auto">Tanpa lokasi</button><button data-s="jadwal">Jadwal selesai</button><button data-s="admin">Dihentikan Admin</button></div>
+      <div class="device"><div class="screen">
+        <div class="sysbar"><span>17.12</span><span class="icons"><svg><use href="#s-wifi"/></svg><svg><use href="#s-sig"/></svg><svg><use href="#s-bat"/></svg></span></div>
+        <div class="scroll">
+          <div class="s-hero"><div class="hi">Selamat sore, Pak Darto</div><h1>Bakso Pak Darto</h1><span class="chip abu">Tidak Berjualan</span><img class="ilus" src="../assets/ilustrasi-gerobak.svg" alt=""></div>
+          <div class="s-body">
+            <div class="ended" data-st="auto"><span class="ei"><svg class="i"><use href="#i-clock"/></svg></span><span class="tx"><b>Jualan diakhiri otomatis</b>Sudah lama lokasi tidak terkirim (terakhir 16.10). Tekan Mulai Jualan bila masih berjualan.</span><button class="icon-btn" aria-label="Tutup"><svg class="i"><use href="#i-x"/></svg></button></div>
+            <div class="ended" data-st="jadwal"><span class="ei"><svg class="i"><use href="#i-calendar"/></svg></span><span class="tx"><b>Jualan diakhiri otomatis</b>Jadwal di Depan SDN 3 Sukajadi sudah lewat (21.00).</span><button class="icon-btn" aria-label="Tutup"><svg class="i"><use href="#i-x"/></svg></button></div>
+            <div class="ended" data-st="admin"><span class="ei"><svg class="i"><use href="#i-power"/></svg></span><span class="tx"><b>Jualan dihentikan Admin</b>Hubungi Admin bila ada pertanyaan.<br><button class="here-link" style="margin:0"><svg class="i sm"><use href="#i-chat"/></svg>Chat Admin</button></span><button class="icon-btn" aria-label="Tutup"><svg class="i"><use href="#i-x"/></svg></button></div>
+            <div class="card session">
+              <div class="s-title">Belum berjualan</div>
+              <div class="s-meta">Pembeli belum bisa melihat lapak Anda.</div>
+              <button class="btn btn-success btn-xl btn-block" style="margin-top:16px"><svg class="i lg fill"><use href="#i-play"/></svg>Mulai Jualan</button>
+            </div>
+          </div>
+        </div>
+        <nav class="bottomnav"><a class="active"><span class="pill"><svg class="i"><use href="#i-home"/></svg></span>Beranda</a><a><span class="pill"><svg class="i"><use href="#i-basket"/></svg></span>Dagangan</a><a><span class="pill"><svg class="i"><use href="#i-bell"/></svg></span>Notifikasi<span class="n">1</span></a><a><span class="pill"><svg class="i"><use href="#i-user"/></svg></span>Akun</a></nav>
+      </div></div>
+      <div class="pc-note">Kartu abu di atas kartu sesi setelah J2-01 / Admin Hentikan sesi (KPT-145); bisa ditutup ×. Alasan sederhana tanpa kata "hukuman" (AT2-56). <b>Pertanyaan #10:</b> E21 perlu <code>last_session_end</code>.</div>
+    </div>
+
+  </div>
+</section>
+
+<section class="flow" id="tanya">
+  <h2>Pertanyaan terbuka (rekomendasi desainer)</h2>
+  <p>Rincian di <code>SPEC-PLAN-02-lapak.md</code> § Pertanyaan terbuka. Mockup sudah mengikuti rekomendasi.</p>
+  <div class="qbox"><ol>
+    <li><b>GET pengaturan lapak</b> — H24 butuh nilai awal + URL foto lapak publik (KPT-158). Usul: <code>GET /seller/settings</code>.</li>
+    <li><b>Stok 0 lalu geser Tersedia</b> — usul: lembar "Isi jumlah stok dulu"; server menolak Tersedia saat stok 0.</li>
+    <li><b>Sakelar produk yang disembunyikan Admin</b> — usul: tetap bisa digeser, berlaku saat ditampilkan lagi.</li>
+    <li><b>Peringatan jadwal beda tempat</b> — usul: E50 mengembalikan <code>warnings[]</code>; jelaskan tumpuk lintas tengah malam.</li>
+    <li><b>Titik tempat salah</b> — rilis 1 lewat Admin; opsi "Pindahkan ke lokasi saya sekarang".</li>
+    <li><b>Lama tag "Diubah Admin"</b> — usul: 7 hari atau sampai pedagang mengubah item itu.</li>
+    <li><b>Langkah menit jadwal</b> — usul: 15 menit di app.</li>
+    <li><b>Urutan foto produk</b> — usul: tombol "Jadikan foto utama", tanpa geser.</li>
+    <li><b>"Masih berjualan?" di kotak Notifikasi</b> — usul: tidak ditampilkan.</li>
+    <li><b>Alasan sesi terakhir untuk H28</b> — usul: E21 <code>last_session_end</code>.</li>
+    <li><b>Batas 10 tempat &amp; calon pengganti</b> — usul: E46 <code>meta.max</code>, <code>replace_candidate</code>.</li>
+    <li><b>Lapak tanpa foto lapak</b> (jalur A) — usul: keadaan "Tambah Foto" di H24.</li>
+    <li><b>Berhenti dari notifikasi permanen</b> — membuka app + dialog; tombol di kartu sesi tetap tanpa dialog.</li>
+  </ol></div>
+</section>
+</main>
+</div>
+
+<script>
+(function () {
+  // Ganti keadaan per HP: elemen [data-st] tampil bila daftar keadaannya memuat keadaan aktif
+  document.querySelectorAll('.pc').forEach(function (pc) {
+    var btns = pc.querySelectorAll('.states button');
+    function set(s) {
+      pc.querySelectorAll('[data-st]').forEach(function (el) { el.hidden = el.dataset.st.split(' ').indexOf(s) < 0; });
+      btns.forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.s === s ? 'true' : 'false'); });
+    }
+    btns.forEach(function (b) { b.addEventListener('click', function () { set(b.dataset.s); }); });
+    if (btns.length) set(btns[0].dataset.s);
+  });
+  // Pilihan tunggal (chip, segmen)
+  document.querySelectorAll('.pick').forEach(function (g) {
+    g.addEventListener('click', function (e) {
+      var b = e.target.closest('[aria-pressed]'); if (!b || !g.contains(b)) return;
+      g.querySelectorAll('[aria-pressed]').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+    });
+  });
+  // Chip hari: pilih banyak
+  document.querySelectorAll('.daygrid .day').forEach(function (d) {
+    d.addEventListener('click', function () { d.setAttribute('aria-pressed', d.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'); });
+  });
+  // Lipat "Isian lain"
+  document.querySelectorAll('.acc-h').forEach(function (h) {
+    h.addEventListener('click', function () { var a = h.parentElement; a.dataset.open = a.dataset.open === 'true' ? 'false' : 'true'; });
+  });
+  // Sakelar: ganti nyala/mati; di daftar dagangan ganti label + toast
+  document.querySelectorAll('.toggle').forEach(function (t) {
+    t.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var on = t.getAttribute('aria-checked') !== 'true';
+      t.setAttribute('aria-checked', on ? 'true' : 'false');
+      var prod = t.closest('.prod');
+      if (prod) {
+        var lbl = t.parentElement.querySelector('.lbl'); if (lbl) lbl.textContent = on ? 'Tersedia' : 'Habis';
+        if (!prod.classList.contains('hid')) prod.classList.toggle('habis', !on);
+        var scr = t.closest('.screen'), toast = scr && scr.querySelector('[data-toast]');
+        if (toast && t.dataset.name) {
+          toast.querySelector('[data-toast-text]').textContent = t.dataset.name + ': ' + (on ? 'Tersedia' : 'Habis');
+          toast.hidden = false; clearTimeout(toast._h); toast._h = setTimeout(function () { toast.hidden = true; }, 2200);
+        }
+      }
+    });
+  });
+  // Tema
+  var L = document.getElementById('themeLight'), D = document.getElementById('themeDark');
+  function theme(t) {
+    document.querySelectorAll('.screen, .kc').forEach(function (s) { s.setAttribute('data-theme', t); });
+    L.setAttribute('aria-pressed', t === 'light'); D.setAttribute('aria-pressed', t === 'dark');
+  }
+  L.onclick = function () { theme('light'); }; D.onclick = function () { theme('dark'); };
+})();
+</script>
+</body>
+</html>

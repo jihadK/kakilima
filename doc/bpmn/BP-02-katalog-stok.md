@@ -10,7 +10,7 @@ flowchart TB
         S(("Mulai: buka menu Dagangan"))
         G1{"Aksi?"}
         T4["Geser Tersedia / Habis pada produk"]
-        T1["Tambah / ubah produk: nama, harga, 1 foto (wajib); satuan, deskripsi (opsional)"]
+        T1["Tambah / ubah produk: nama, harga, foto (disarankan, boleh menyusul); satuan, deskripsi (opsional)"]
         G2{"Buka Pengaturan lanjutan?"}
         T2["Nyalakan hitung stok + isi jumlah, atau atur produk tidak ikut Open PO / kuota per hari"]
         T5["Hapus produk, konfirmasi"]
@@ -39,3 +39,6 @@ flowchart TB
 - Status Tersedia/Habis bertahan sampai pedagang mengubahnya (BR-STK-01).
 - Menyalakan *Terima Open PO* untuk lapak (default: semua produk ikut, batas H-1 pukul 20.00) ada di menu *Pengaturan Lapak*, satu tombol.
 - Admin dapat melakukan semua langkah di atas atas nama pedagang (BP-09).
+- *(PLAN-02, 2027-01-01)* **Foto boleh menyusul (KPT-136):** produk tanpa foto tetap disimpan dan tampil ke pembeli dengan ilustrasi pengganti; menu Dagangan menandai "Belum ada foto" + pengingat "Tambah foto agar pembeli tertarik". Foto yang ada disajikan ke pembeli sebagai salinan publik yang diperkecil, tanpa EXIF (KPT-158, PLAN-02 AT2-25).
+- *(PLAN-02)* **Sembunyikan produk oleh Admin (UR-KAT-07, PLAN-02 AT2-08):** Admin memilih alasan `PRODUK_SEMBUNYI`; produk hilang dari pembeli, pedagang tetap melihatnya berlabel "Disembunyikan Admin: {alasan}" dan tidak bisa menampilkannya kembali sendiri. Atribut, bukan status.
+- *(PLAN-02)* Kategori per produk ditunda ke rilis 2 (KPT-137); rilis 1 cukup satu kategori per lapak.

@@ -5,7 +5,8 @@
 //! - `laravel db:seed areas`  → kode wilayah Kemendagri (besar, terpisah; lihat README.md)
 //!
 //! Data uji tidak boleh ditambahkan ke `database`. Pengecualian yang terpisah & opsional (hanya dev/staging,
-//! tidak dipanggil `database`): `demo_cari` dan `demo_cari_volume` (PLAN-03 §10, DB3-3).
+//! tidak dipanggil `database`): `demo_cari`, `demo_sesi`, dan `demo_cari_volume` (PLAN-03 §10, DB3-3;
+//! PLAN-02 §10).
 use laravel::db::seeder;
 
 mod admins;
@@ -18,7 +19,7 @@ mod settings;
 pub use admins::admins;
 pub use areas::areas;
 pub use categories::categories;
-pub use demo_cari::{demo_cari, demo_cari_volume};
+pub use demo_cari::{demo_cari, demo_cari_volume, demo_sesi};
 pub use reason_options::reason_options;
 pub use settings::settings;
 

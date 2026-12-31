@@ -234,7 +234,7 @@ async fn the_master_seeders_can_run_twice(app: Application) -> laravel::Result<(
     seeders::admins().await?;
 
     app.assert_database_count("tbm_categories", 20).await;
-    app.assert_database_count("tbm_reason_options", 19).await;
+    app.assert_database_count("tbm_reason_options", 24).await;
     app.assert_database_count("tbs_settings", 39).await;
     app.assert_database_count("tbm_admins", 1).await;
     app.assert_database_has(

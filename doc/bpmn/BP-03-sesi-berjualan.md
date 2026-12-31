@@ -122,3 +122,9 @@ flowchart TB
 - *(v1.3)* Setiap Mulai Jualan, sakelar "Bisa antar sekarang" kembali ke pengaturan lapak "Melayani antar" (BR-PSN-03).
 - *(v1.3)* Parameter `lokasi.pindah_sembunyi_menit` dan `sesi.mangkal_maks_jam` sudah disetujui (R21).
 - Tempat mangkal tersimpan + jadwal (opsional) ditampilkan ke pembeli sebagai "Biasanya di sini" (BP-04).
+- *(PLAN-02, 2027-01-01)* **Keliling sementara (KPT-140):** bila mode awal Mangkal tetapi tidak ada tempat tersimpan dalam radius, sesi langsung berjalan sebagai Keliling (pin tampil, lokasi dikirim) sambil lembar "Jualan di sini?" ditampilkan; tidak dijawab / ditutup = tetap Keliling. Mulai Jualan tetap 1 ketukan (STATUS_FLOW §3.1 M0).
+- *(PLAN-02)* **Pengingat sebelum auto selesai (KPT-143):** 10 menit sebelum sesi berakhir otomatis, pedagang menerima "Masih berjualan?" dengan [Masih jualan] [Berhenti]; tanpa jawaban sesi diakhiri sistem. Akhir otomatis Mangkal berjadwal = akhir jadwal + `sesi.auto_selesai_menit` (KPT-141); jadwal boleh melewati tengah malam (KPT-142).
+- *(PLAN-02)* **Kembali ke radius = tidak pindah (AT2-43):** bila setelah keluar radius pedagang kembali ke dalam radius sebelum menjawab, pertanyaan "Anda pindah tempat?" ditarik otomatis tanpa event jawaban.
+- *(PLAN-02)* **Info "Pembeli belum bisa melihat Anda" (KPT-144):** kartu sesi menampilkan baris kuning beserta cara memperbaikinya (Keliling: "Saya di sini sekarang"; Mangkal: jawab "Anda pindah tempat?"). Informasi untuk pedagang sendiri, bukan penanda usang bagi pembeli.
+- *(PLAN-02)* Saat Istirahat mode Keliling, HP tetap mengirim lokasi; pin tetap tampil berlabel Istirahat (KPT-149).
+- *(PLAN-02)* Admin dapat **Hentikan sesi** tanpa menonaktifkan lapak (KPT-145, BP-09); riwayat event sesi disimpan 90 hari, lokasi berkala tidak dicatat (KPT-146).

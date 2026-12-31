@@ -25,7 +25,7 @@ Kamu adalah Flutter engineer untuk **KAKI LIMA**. Baca `CLAUDE.md` (termasuk bag
 - **Pedagang awam teknologi**: aksi harian 1 ketukan, isian minimal (PR-01..05).
 - **Lokasi latar, geofence, foreground service, izin `USE_FULL_SCREEN_INTENT`, dan kanal `kl_pesanan_baru` / `kl_lokasi` / `kl_sesi` hanya di app Pedagang.** App Pembeli tidak meminta izin lokasi latar.
 - Lokasi pedagang dikirim hanya saat "sedang berjualan", dengan interval & jarak minimal sesuai parameter; hemat baterai; tangani izin ditolak/dimatikan.
-- **Peta pembeli**: pin keliling vs mangkal berbeda, refresh berkala, label "update X menit lalu", filter kategori & kata kunci.
+- **Peta pembeli**: pin keliling vs mangkal berbeda, refresh berkala 15 dtk (tanpa penanda waktu update — KPT-128; lokasi usang disembunyikan server), filter kategori & kata kunci.
 - **Foto produk**: kamera/galeri, kompres sebelum upload.
 - **Status pesanan**: label & warna sesuai `doc/bpmn/STATUS_FLOW.md`; diperbarui lewat push FCM + pull-to-refresh.
 - Semua layar punya state loading, kosong, error, dan offline.

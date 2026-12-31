@@ -2,12 +2,13 @@
 
 | | |
 |---|---|
-| Status | **Draf — menunggu keputusan pemilik KP2-01..KP2-16 (§12)** |
-| Versi | 1.0 (2026-12-31) |
-| Ukuran | **> L bila satu paket** → diusulkan dipecah: **PLAN-02a Katalog, tempat & menu Dagangan (M)** dan **PLAN-02b Sesi & lokasi (L)** (§0.3, KP2-01) |
+| Status | **Disetujui (KPT-135..150, 158)** — KP2-01..KP2-16 diputuskan pemilik 2027-01-01 sesuai rekomendasi analis (§12) + keputusan foto lapak publik (KPT-158). Belum mulai implementasi |
+| Versi | **1.1 (2027-01-01)** |
+| Riwayat | 1.1 (2027-01-01): KP2-01..16 DIPUTUSKAN (KPT-135..150); semua "usulan KP2-xx" menjadi keputusan final dengan rujukan KPT; cabang "bila KP2-02 ditolak" dihapus; **foto publik** (KPT-158): AT2-25..AT2-28, L5a, kolom publik §5.1, E51b, J2-05, RK2-12/13, U2-19, U2-56..U2-59, D2-11, D2-12, PT2-01/02 (§12.1), dampak E30/E31 PLAN-03; STATUS_FLOW v1.4, BP-02/03/09, UR-KAT-01 diperbarui; AT2-09 dikoreksi sesuai kode (`services/images.rs` belum mengubah ukuran) · 1.0 (2026-12-31): draf awal |
+| Ukuran | Dipecah (KPT-135): **PLAN-02a Katalog, tempat & menu Dagangan (M)** dan **PLAN-02b Sesi & lokasi (L)** (§0.3) |
 | Ketergantungan | PLAN-01 (selesai sebagian: `tbm_seller_profiles`, `tbm_seller_spots`, `tbs_settings` 39 parameter, `tbm_areas`, layanan foto `services/images.rs`, portal Admin W01–W12, FCM & kanal Android); **token login app Pedagang (KPT-119, tunggu s/d 11 Jan 2027)** untuk semua endpoint `/seller/*` |
-| Dipakai oleh | **PLAN-03 Tahap B** (antarmuka C3-01..C3-05, §5.4), PLAN-04 (BERJUALAN, `delivery_available_now`, katalog, posisi saat ubah status), PLAN-07 (riwayat sesi sebagai bukti) |
-| Acuan | [USER_REQUIREMENTS.md](USER_REQUIREMENTS.md) v1.4 (PR-01..05, UR-KAT, UR-LOK, BR-LOK, BR-STK, BR-PSN-03/04, BR-WKT, NFR-01/03/04/05/06/12) · [USER_STORY.md](USER_STORY.md) D1, D2, D5 · [ROADMAP.md](ROADMAP.md) §1.3–1.5 · [PLAN-01](PLAN-01-fondasi.md) v1.5 (§5, §6, §7, §7.3, AT-10, AT-13..17, AT-27) · [PLAN-03](PLAN-03-cari.md) v1.1 §5.2 · [BP-02](../bpmn/BP-02-katalog-stok.md) · [BP-03](../bpmn/BP-03-sesi-berjualan.md) · [BP-09](../bpmn/BP-09-admin.md) · [STATUS_FLOW](../bpmn/STATUS_FLOW.md) §3, §3.1 · [DECISION_LOG](../update-logs/DECISION_LOG.md) KPT-012..014, 017..021, 024, 026, 039, 040, 119, 121..134 · [DESIGN_SYSTEM](../uiux/DESIGN_SYSTEM.md) v2.2 §6 · mockup `20-plan01-app-pedagang.html` · `web/kakilima/openapi/openapi.yaml` 0.3.1 |
+| Dipakai oleh | **PLAN-03 Tahap B** (antarmuka C3-01..C3-05, §5.4), PLAN-03 Tahap A (URL foto lapak & tempat E30/E31, KPT-158), PLAN-04 (BERJUALAN, `delivery_available_now`, katalog, posisi saat ubah status), PLAN-07 (riwayat sesi sebagai bukti) |
+| Acuan | [USER_REQUIREMENTS.md](USER_REQUIREMENTS.md) v1.4 (PR-01..05, UR-KAT, UR-LOK, BR-LOK, BR-STK, BR-PSN-03/04, BR-WKT, NFR-01/03/04/05/06/12) · [USER_STORY.md](USER_STORY.md) D1, D2, D5 · [ROADMAP.md](ROADMAP.md) §1.3–1.5 · [PLAN-01](PLAN-01-fondasi.md) v1.5 (§5, §6, §7, §7.3, AT-10, AT-13..17, AT-27) · [PLAN-03](PLAN-03-cari.md) v1.1 §5.2 · [BP-02](../bpmn/BP-02-katalog-stok.md) · [BP-03](../bpmn/BP-03-sesi-berjualan.md) · [BP-09](../bpmn/BP-09-admin.md) · [STATUS_FLOW](../bpmn/STATUS_FLOW.md) §3, §3.1 · [DECISION_LOG](../update-logs/DECISION_LOG.md) KPT-012..014, 017..021, 024, 026, 039, 040, 119, 121..134, **135..150, 158** · [DESIGN_SYSTEM](../uiux/DESIGN_SYSTEM.md) v2.2 §6 · mockup `20-plan01-app-pedagang.html` · `web/kakilima/openapi/openapi.yaml` 0.3.1 |
 | Pelaksana | kl-uiux-expert → kl-api (spec dulu) → kl-db → kl-api → kl-web (portal) / kl-mobile (app Pedagang + `kakilima_core`) → kl-qa → kl-tech-writer → kl-devops |
 
 **Penomoran (tidak bentrok dengan PLAN-03 E30–E39 / H30–H39):** endpoint **E21–E29** (sesi) dan **E40–E51** (katalog, tempat, pengaturan); usulan PLAN-04 mulai **E60**. Layar HP **H16–H29**, portal **W13–W15**, aturan turunan **AT2-xx**, uji **U2-xx**, deploy **D2-xx**, risiko **RK2-xx**, keputusan pemilik **KP2-xx**, tugas terjadwal **J2-xx**.
@@ -33,22 +34,23 @@ Pedagang (atau Admin atas namanya) mengisi **dagangan** (nama, harga, foto) dan 
 | Kanal `kl_lokasi`, `kl_sesi` | Ya (dibuat app) | Dipakai |
 | Endpoint pedagang bertoken | Tidak (KPT-119) | E21–E29, E40–E51 (spec & kode; aktif setelah token) |
 
-### 0.3 Evaluasi ukuran & usulan pemecahan (KP2-01)
+### 0.3 Evaluasi ukuran & pemecahan (diputuskan KPT-135)
 
 PLAN-02 menurut ROADMAP berukuran L tetapi berisiko melebihi. Perkiraan analis: katalog + tempat + pengaturan + portal ≈ 1,5–2 minggu; sesi + lokasi latar + geofence + foreground service + job + uji perangkat ≈ 3–4 minggu. Bagian sesi juga membawa risiko di luar kendali tim (deklarasi Play Console, HP yang mematikan app di latar).
 
 | Paket | Isi | Ukuran | Bisa sebelum token? | Membuka |
 |---|---|---|---|---|
-| **PLAN-02a Katalog, tempat & menu Dagangan** | Katalog + Tersedia/Habis + foto, hitung stok (pengaturan), tempat mangkal + jadwal (CRUD), Pengaturan Lapak (antar, ongkir, radius, `show_contact`, foto lapak), menu Dagangan & baris ringkas Beranda, **portal Admin W13–W15** (pendampingan BP-09), sembunyikan produk | M | **Sebagian besar ya** (portal + migration + domain) | PLAN-03 Tahap B: E32 katalog, kata kunci produk, jadwal "Biasanya di sini" (C3-04, C3-05) |
+| **PLAN-02a Katalog, tempat & menu Dagangan** | Katalog + Tersedia/Habis + foto, hitung stok (pengaturan), tempat mangkal + jadwal (CRUD), Pengaturan Lapak (antar, ongkir, radius, `show_contact`, ganti foto lapak), **salinan publik foto lapak/produk/tempat + salin foto lama (KPT-158, AT2-25..28)**, menu Dagangan & baris ringkas Beranda, **portal Admin W13–W15** (pendampingan BP-09), sembunyikan produk | M | **Sebagian besar ya** (portal + migration + domain) | PLAN-03 Tahap B: E32 katalog, kata kunci produk, jadwal "Biasanya di sini" (C3-04, C3-05); **foto lapak & tempat di E30/E31** (Tahap A sudah berjalan, KPT-158) |
 | **PLAN-02b Sesi & lokasi** | Mulai/Istirahat/Lanjut/Berhenti, mode Keliling \| Mangkal, "Jualan di sini?" / "Mangkal di sini?", kirim lokasi, geofence + "Anda pindah tempat?", visibilitas, auto selesai, zona dari posisi pertama, "Bisa antar sekarang", kartu sesi, notifikasi `kl_lokasi`/`kl_sesi`, Admin hentikan sesi | L | Migration, domain, job, prototipe HP tanpa server: ya; endpoint: tidak | PLAN-03 Tahap B: pin LIVE, BR-LOK-02/08, filter mode & antar (C3-01..C3-03); PLAN-04 |
 
-**Rekomendasi:** pecah menjadi dua paket **dalam satu dokumen ini** (bagian bertanda **[02a]** / **[02b]**), dengan status terpisah di ROADMAP. 02a dan 02b boleh berjalan paralel (backend 02a + prototipe lokasi HP 02b), tetapi **02b tidak boleh menunggu 02a selesai** karena jalur kritis M2 ada di 02b.
+**Keputusan (KPT-135):** pecah menjadi dua paket **dalam satu dokumen ini** (bagian bertanda **[02a]** / **[02b]**), dengan status terpisah di ROADMAP. 02a dan 02b boleh berjalan paralel (backend 02a + prototipe lokasi HP 02b), tetapi **02b tidak boleh menunggu 02a selesai** karena jalur kritis M2 ada di 02b.
 
-### 0.4 Yang bisa dikerjakan sebelum token login (KPT-119)
+### 0.4 Yang bisa dikerjakan sebelum token login (KPT-119; cakupan disetujui KPT-150)
 
 | Bagian | Bisa sekarang? | Catatan |
 |---|---|---|
-| Keputusan §12 (KP2) | Ya | |
+| Keputusan §12 (KP2) | **Selesai** | KPT-135..150, 158 (2027-01-01) |
+| **Salinan publik foto (AT2-25..28)** + perintah salin foto lapak/tempat yang sudah ada | **Ya, dianjurkan paling awal** | Tidak butuh token (unggah lewat portal Admin); langsung mengisi `stall_photo_url` / `spots[].photo_url` E30/E31 PLAN-03 Tahap A |
 | Mockup H07 (isi), H16–H29, W13–W15 | Ya | kl-uiux-expert |
 | Spec `openapi.yaml` E21–E29, E40–E51 | Ya | Versi minor berikutnya; urutan dengan PLAN-03 (0.4.0) diatur kl-api |
 | Migration §5 + seeder alasan `PRODUK_SEMBUNYI` | Ya | kl-db |
@@ -66,7 +68,7 @@ PLAN-02 menurut ROADMAP berukuran L tetapi berisiko melebihi. Perkiraan analis: 
 
 ```mermaid
 flowchart LR
-    K["KP2 dijawab"] --> SPEC["kl-api: spec E21-E29, E40-E51"]
+    K["KP2 diputuskan<br/>(KPT-135..150, 158)"] --> SPEC["kl-api: spec E21-E29, E40-E51"]
     K --> UX["kl-uiux: mockup H07, H16-H29, W13-W15"]
     SPEC --> DB["kl-db: migration §5"]
     DB --> DOM["kl-api: domain + job + uji"]
@@ -110,22 +112,23 @@ Pembeli hanya akan memakai KAKI LIMA bila peta berisi pedagang yang benar-benar 
 
 | # | Item | Paket |
 |---|---|---|
-| L1 | Katalog: tambah/ubah/hapus produk (nama, harga, foto; satuan & deskripsi opsional), urutan, geser **Tersedia/Habis** | 02a |
+| L1 | Katalog: tambah/ubah/hapus produk (nama, harga; foto disarankan, boleh menyusul — KPT-136; satuan & deskripsi opsional), urutan, geser **Tersedia/Habis** | 02a |
 | L2 | Hitung stok per produk di "Isian lain" (mati default): isi jumlah, 0 → Habis otomatis. **Pemotongan saat pesanan diterima = PLAN-04**. Fitur pertama yang dipotong bila terlambat (RM-2, KPT-013) | 02a |
 | L3 | Menu bawah **Dagangan** + baris ringkas "4 tersedia · 1 habis — Ubah" di Beranda | 02a |
 | L4 | Tempat mangkal: daftar, ubah nama/patokan/foto, jadikan utama, hapus; **jadwal per tempat** (manual, T10) | 02a |
-| L5 | Pengaturan Lapak: melayani antar, ongkir, radius antar, tombol telepon/WA (`show_contact`), ganti foto lapak | 02a |
+| L5 | Pengaturan Lapak: melayani antar, ongkir, radius antar, tombol telepon/WA (`show_contact`), ganti foto lapak (KPT-138) | 02a |
+| L5a | **Foto publik (KPT-158):** salinan publik diperkecil untuk foto lapak, produk, dan tempat, terpisah dari folder privat (foto KTP & asli foto lapak); salin foto lapak/tempat yang sudah ada; E30/E31 PLAN-03 mengisi URL foto (AT2-25..28) | 02a |
 | L6 | Portal Admin: katalog (termasuk **sembunyikan produk**), tempat & jadwal, pengaturan lapak atas nama pedagang, semua tercatat "oleh Admin" | 02a |
 | L7 | Mulai Jualan (pilih tempat otomatis / "Jualan di sini?"), Istirahat ↔ Lanjut, Berhenti Jualan | 02b |
 | L8 | Mode Keliling \| Mangkal selama sesi, lembar "Mangkal di sini?" | 02b |
 | L9 | Kirim lokasi Keliling (foreground service + notifikasi `kl_sesi`), "Saya di sini sekarang" (UR-LOK-04) | 02b |
 | L10 | Geofence Mangkal + "Anda pindah tempat?" (notifikasi `kl_lokasi` 3 aksi, atau dialog dalam app bila izin latar ditolak) | 02b |
-| L11 | Visibilitas ke pembeli (BR-LOK-02/08) dihitung saat permintaan; info ke pedagang bila pinnya sedang tidak terlihat (KP2-10) | 02b |
-| L12 | Auto selesai sesi (Keliling tanpa lokasi, Mangkal setelah jadwal / batas jam) + pengingat sebelumnya (KP2-09) | 02b |
+| L11 | Visibilitas ke pembeli (BR-LOK-02/08) dihitung saat permintaan; info ke pedagang bila pinnya sedang tidak terlihat (KPT-144) | 02b |
+| L12 | Auto selesai sesi (Keliling tanpa lokasi, Mangkal setelah jadwal / batas jam) + pengingat sebelumnya (KPT-143) | 02b |
 | L13 | Zona waktu lapak dari posisi pertama Mulai Jualan (selama bukan koreksi Admin) | 02b |
 | L14 | Sakelar "Bisa antar sekarang" di kartu sesi, reset setiap Mulai Jualan | 02b |
-| L15 | Efek nonaktif Admin / akun nonaktif: sesi dihentikan; Admin bisa **Hentikan sesi** (KP2-11) | 02b |
-| L16 | Riwayat sesi berposisi untuk bukti (BR-AMN-09), tanpa riwayat jejak lokasi | 02b |
+| L15 | Efek nonaktif Admin / akun nonaktif: sesi dihentikan; Admin bisa **Hentikan sesi** (KPT-145) | 02b |
+| L16 | Riwayat sesi berposisi untuk bukti (BR-AMN-09), 90 hari, tanpa riwayat jejak lokasi (KPT-146) | 02b |
 
 ### 2.2 Di luar lingkup
 
@@ -136,7 +139,7 @@ Pembeli hanya akan memakai KAKI LIMA bila peta berisi pedagang yang benar-benar 
 | Tambah barang request ke katalog | PLAN-06 |
 | Laporan barang laris, ringkasan omzet | PLAN-08 |
 | Peta sebaran pedagang di portal, cari produk lintas lapak | PLAN-08 |
-| Kategori per produk (UR-KAT-01 opsional) | Rilis 2 bila KP2-03 disetujui |
+| Kategori per produk (UR-KAT-01 opsional) | Rilis 2 (KPT-137) |
 | Usulan jadwal otomatis dari riwayat | Rilis 2 (T10) |
 | Siaran lokasi live via Reverb | Tidak di rilis 1 untuk pembeli (KPT-129, polling); app Pedagang tidak butuh live |
 | Notifikasi pembeli "favorit mulai berjualan" | Rilis 2 (UR-CARI-06) |
@@ -175,7 +178,7 @@ Pembeli hanya akan memakai KAKI LIMA bila peta berisi pedagang yang benar-benar 
 
 | ID | Aturan |
 |---|---|
-| AT2-01 | **Isian produk.** Wajib: **nama** (2–60 huruf) dan **harga** (bilangan bulat Rupiah **Rp100–Rp10.000.000**, kelipatan Rp100 tidak diwajibkan). **Foto:** wajib menurut UR-KAT-01 — **usulan KP2-02: boleh menyusul** (produk tanpa foto tetap tampil dengan ilustrasi pengganti PLAN-03 AT3-20 + pengingat "Tambah foto agar pembeli tertarik" di H22). Opsional, disembunyikan di "Isian lain (boleh dikosongkan)": satuan (≤ 20 huruf, mis. "porsi", "ikat", "kg"), deskripsi (≤ 300 huruf), foto tambahan (total maks. **5**), hitung stok |
+| AT2-01 | **Isian produk.** Wajib: **nama** (2–60 huruf) dan **harga** (bilangan bulat Rupiah **Rp100–Rp10.000.000**, kelipatan Rp100 tidak diwajibkan). **Foto: disarankan, boleh menyusul (KPT-136**, UR-KAT-01 diubah): produk tanpa foto tetap tersimpan dan tampil dengan ilustrasi pengganti PLAN-03 AT3-20 + pengingat "Tambah foto agar pembeli tertarik" di H22. Kategori per produk tidak ada di rilis 1 (KPT-137). Opsional, disembunyikan di "Isian lain (boleh dikosongkan)": satuan (≤ 20 huruf, mis. "porsi", "ikat", "kg"), deskripsi (≤ 300 huruf), foto tambahan (total maks. **5**), hitung stok |
 | AT2-02 | **Nama produk tidak harus unik** dalam satu lapak (pedagang bisa punya "Es teh" dan "Es teh" ukuran besar); app memberi peringatan lunak "Nama ini sudah ada" tanpa menolak |
 | AT2-03 | **Batas jumlah:** maks. **200 produk aktif** per lapak (sama dengan batas E32 PLAN-03). Ke-201 → 422 "Dagangan sudah 200. Hapus yang tidak dijual lagi." Konfigurasi teknis, bukan parameter |
 | AT2-04 | **Tersedia/Habis** (`is_available`) satu geser dari H22, berlaku seketika (pembeli melihat setelah cache PLAN-03 ≤ 15 detik). Produk baru default **Tersedia**. Status bertahan melewati sesi (tidak direset saat Mulai/Berhenti Jualan) |
@@ -183,19 +186,23 @@ Pembeli hanya akan memakai KAKI LIMA bila peta berisi pedagang yang benar-benar 
 | AT2-06 | **Hitung stok (opsional, mati default):** sakelar per produk + jumlah (bilangan bulat 0–9.999). Mengisi jumlah 0 → produk otomatis Habis; mengubah jumlah dari 0 ke > 0 → otomatis Tersedia. Menggeser Habis secara manual tetap boleh walau stok > 0. Angka hanya terlihat pedagang & Admin (KPT-127). Pemotongan/pengembalian stok dari pesanan di PLAN-04 (STATUS_FLOW O5/O12/O16) |
 | AT2-07 | **Hapus produk** = hapus lunak (`deleted_at`), konfirmasi satu dialog. Riwayat pesanan PLAN-04 memakai salinan nama & harga sehingga tidak terpengaruh. Perubahan harga hanya berlaku untuk pesanan baru (PLAN-04 menyalin harga saat pesanan dibuat) |
 | AT2-08 | **Disembunyikan Admin** (UR-KAT-07): Admin memilih alasan grup `PRODUK_SEMBUNYI` + catatan opsional. Produk hilang dari pembeli (E32 & kata kunci). Pedagang tetap melihatnya di H22 berlabel "Disembunyikan Admin: {alasan}" + tombol WhatsApp Admin; pedagang **tidak bisa** menampilkannya kembali, tetapi boleh mengubah isinya. Admin dapat "Tampilkan lagi". Bukan status baru (atribut `hidden_by_admin_at`) |
-| AT2-09 | **Foto** (produk, tempat, lapak): kamera atau galeri (AT-23), JPG/PNG/WEBP ≤ 5 MB, server mengompres (sisi terpanjang 1.080 px) + thumbnail 320 px, membuang EXIF (memakai `services/images.rs` yang sama dengan PLAN-01) |
+| AT2-09 | **Foto unggahan** (produk, tempat, lapak): kamera atau galeri (AT-23), JPG/PNG/WEBP ≤ 5 MB. Server memeriksa jenis file dan membuang EXIF (`services/images.rs`, sama dengan PLAN-01), lalu membuat **salinan publik** menurut AT2-25..28. *(v1.1: koreksi — `services/images.rs` saat ini hanya membuang metadata JPG/PNG tanpa mengubah ukuran; portal memperkecil di browser. Ukuran 1.080/320 px versi 1.0 diganti 640/160 px AT2-25 dan pembuatannya di server, lihat §11.1)* |
 | AT2-10 | **Tempat mangkal** dibuat dari (a) W04/W14 oleh Admin (pilih di peta), (b) lembar "Mangkal di sini?" / "Jualan di sini?" dari GPS (02b), atau (c) H25 "Tambah tempat dari lokasi saya sekarang". Nama terisi otomatis (AT2-14), patokan & foto opsional (BR-LOK-11) |
 | AT2-11 | **Tidak ada tempat kembar:** membuat tempat baru dalam `lokasi.mangkal_radius_m` dari tempat tersimpan → memakai tempat yang sudah ada (respons memberi tahu "Memakai tempat: Depan SDN 3"). Admin di W14 mendapat peringatan, boleh tetap menyimpan |
-| AT2-12 | **Batas tempat:** maks. **10 tempat aktif** per lapak (PLAN-03 menampilkan 5 teratas). Bila penuh saat pedagang menyimpan tempat baru dari GPS, tempat **bukan utama, tanpa jadwal, dan paling lama tidak dipakai** otomatis dihapus lunak + toast "Tempat lama {nama} dihapus". Bila semua berjadwal/utama → 422 dengan saran hapus di H25 *(usulan **KP2-05**)* |
-| AT2-13 | **Jadwal** per tempat: baris (hari 1–7 ISO, Senin = 1; jam mulai; jam selesai) dalam **jam setempat lapak** (BR-WKT-02); beberapa baris per tempat boleh (mis. Sen–Jum 06.00–10.00 dan Sab 07.00–12.00). Jam selesai ≤ jam mulai berarti **melewati tengah malam** (mis. 18.00–02.00 selesai keesokan hari), lama maks. 24 jam *(usulan **KP2-08**)*. Baris yang bertumpuk pada hari & tempat yang sama ditolak. Satu lapak boleh punya jadwal di beberapa tempat pada hari yang sama asal jamnya tidak bertumpuk (peringatan, bukan penolakan) |
-| AT2-14 | **Nama tempat otomatis** (UR-LOK-03): app memakai geocoder bawaan HP (Android `Geocoder`, gratis) untuk nama jalan/tempat; bila gagal, server memberi nama kelurahan terdekat dari `tbm_areas` ("Dekat Sukajadi"); bila keduanya gagal "Tempat jualan {n}". Server juga mengisi `area_code` dari kelurahan/kecamatan terdekat. Tanpa API geocoding berbayar di server *(usulan **KP2-14**)* |
+| AT2-12 | **Batas tempat:** maks. **10 tempat aktif** per lapak (PLAN-03 menampilkan 5 teratas). Bila penuh saat pedagang menyimpan tempat baru dari GPS, tempat **bukan utama, tanpa jadwal, dan paling lama tidak dipakai** otomatis dihapus lunak + toast "Tempat lama {nama} dihapus". Bila semua berjadwal/utama → 422 dengan saran hapus di H25 *(KPT-139)* |
+| AT2-13 | **Jadwal** per tempat: baris (hari 1–7 ISO, Senin = 1; jam mulai; jam selesai) dalam **jam setempat lapak** (BR-WKT-02); beberapa baris per tempat boleh (mis. Sen–Jum 06.00–10.00 dan Sab 07.00–12.00). Jam selesai ≤ jam mulai berarti **melewati tengah malam** (mis. 18.00–02.00 selesai keesokan hari), lama maks. 24 jam *(KPT-142)*. Baris yang bertumpuk pada hari & tempat yang sama ditolak. Satu lapak boleh punya jadwal di beberapa tempat pada hari yang sama asal jamnya tidak bertumpuk (peringatan, bukan penolakan) |
+| AT2-14 | **Nama tempat otomatis** (UR-LOK-03): app memakai geocoder bawaan HP (Android `Geocoder`, gratis) untuk nama jalan/tempat; bila gagal, server memberi nama kelurahan terdekat dari `tbm_areas` ("Dekat Sukajadi"); bila keduanya gagal "Tempat jualan {n}". Server juga mengisi `area_code` dari kelurahan/kecamatan terdekat. Tanpa API geocoding berbayar di server *(KPT-148)* |
 | AT2-15 | **Tempat utama** (`is_primary`): satu per lapak; dipakai sebagai pilihan bila dua tempat sama dekat dan sebagai acuan zona saat belum pernah Mulai Jualan. Menghapus tempat utama → tempat dengan `last_used_at` terbaru menjadi utama |
 | AT2-16 | **Hapus tempat** = hapus lunak (jadwalnya ikut tidak berlaku). Tempat yang **sedang dipakai** sesi Mangkal tidak bisa dihapus (409 "Tempat ini sedang Anda pakai. Ganti tempat dulu.") |
 | AT2-20 | **Antar:** sakelar "Saya bisa mengantar" (`delivery_enabled`, mati default). Bila nyala: ongkir Rp0–Rp50.000 (default Rp0, tarif tetap per pesanan, BR-PSN-04) dan radius 0,5–10 km step 0,5 (kosong = `pesanan.radius_antar_default_km`). Mengubah sakelar ini **saat sesi berjalan** langsung menyalin nilainya ke `delivery_available_now` |
 | AT2-21 | **Tombol telepon/WA** (`show_contact`, default nyala): teks sakelar "Tampilkan tombol telepon & WhatsApp di halaman lapak" + keterangan "Pembeli yang sudah masuk bisa menelepon / WA Anda dari halaman lapak" (C3-03). Berlaku seketika |
 | AT2-22 | *(diisi 02b)* `delivery_available_now` direset ke `delivery_enabled` setiap Mulai Jualan (AT-17) |
-| AT2-23 | **Data lapak yang boleh diubah pedagang sendiri:** foto lapak dan isian AT2-20/21. **Nama usaha, kategori, tipe lapak** diubah lewat Admin (tombol "Minta ubah lewat Admin" → WhatsApp Admin) *(usulan **KP2-04**)*. Zona waktu tidak pernah diubah pedagang |
-| AT2-24 | **Semua perubahan oleh Admin** (katalog, tempat, jadwal, pengaturan) dicatat `tbh_audit_logs` dengan pelaku Admin dan tampil di app sebagai "Diubah Admin" pada item terkait (UR-ADM-03). Pedagang menerima satu notifikasi ringkas per 10 menit (§8, *usulan **KP2-13***) |
+| AT2-23 | **Data lapak yang boleh diubah pedagang sendiri:** foto lapak dan isian AT2-20/21. **Nama usaha, kategori, tipe lapak** diubah lewat Admin (tombol "Minta ubah lewat Admin" → WhatsApp Admin) *(KPT-138)*. Zona waktu tidak pernah diubah pedagang |
+| AT2-24 | **Semua perubahan oleh Admin** (katalog, tempat, jadwal, pengaturan) dicatat `tbh_audit_logs` dengan pelaku Admin dan tampil di app sebagai "Diubah Admin" pada item terkait (UR-ADM-03). Pedagang menerima satu notifikasi ringkas per 10 menit (§8, *KPT-147*) |
+| AT2-25 | **Salinan publik foto lapak (KPT-158).** Setiap foto lapak yang tersimpan (unggah W04/W05/W15, ganti foto lapak dari H24/E51b) menghasilkan **dua salinan publik** di server: **sedang** sisi terpanjang **640 px** (Detail Lapak E31) dan **kecil** sisi terpanjang **160 px** (kartu & daftar E30). Salinan di-*encode* ulang dari piksel (bukan disalin byte demi byte) sebagai **JPEG** kualitas ± 80, sRGB, tanpa EXIF/XMP/ICC/komentar, tidak diperbesar bila asli lebih kecil, rasio dipertahankan (tanpa potong). Nama file acak (bukan id lapak, mencegah tebak URL), mis. `media/stall/{acak32}_640.jpg` dan `…_160.jpg`. **Asli foto lapak tetap di folder privat** `sellers/stall` (bukti verifikasi, hanya Admin W05) bersama foto KTP `sellers/ktp` yang **tidak pernah** mendapat salinan publik |
+| AT2-26 | **Foto produk & tempat publik dengan pola yang sama (KPT-158, C3-05).** Foto produk (`tbm_product_photos`) dan foto tempat mangkal disimpan **hanya** sebagai salinan publik 640 px + 160 px (AT2-25; tidak ada asli privat karena bukan data identitas). E32 PLAN-03 `photo_urls[]` = URL 640 px urut `sort_order`; daftar produk H22/W13 memakai 160 px; E31 `spots[].photo_url` = URL 640 px. Produk tanpa foto → `photo_urls: []` (KPT-136) |
+| AT2-27 | **Lokasi publik terpisah.** Salinan publik hanya ditulis ke disk/prefiks publik (`media/…`: `media/stall/`, `media/products/`, `media/spots/`); folder privat (`storage/app/private`, termasuk `sellers/ktp`, `sellers/stall`) **tidak pernah** dilayani langsung. URL dibentuk server dari path publik (dasar URL dari konfigurasi, D2-11); respons API tidak pernah memuat path privat. Gagal membuat salinan → unggahan ditolak 422 `errors.photo` "Foto tidak bisa dibaca. Coba foto lain." (tidak ada foto setengah jadi) |
+| AT2-28 | **Ganti, hapus & foto yang sudah ada.** Saat foto lapak diganti / foto produk-tempat dihapus: baris DB menunjuk file baru dalam transaksi, **salinan publik lama dihapus** oleh job antrian ± 5 menit setelahnya (memberi waktu cache E30/E31 ≤ 15 + 10 detik habis; URL baru berbeda sehingga tidak perlu purge cache). Asli privat foto lapak lama ikut dihapus (data minimal; jejak perubahan ada di `tbh_audit_logs`). Hapus lunak produk/tempat tidak menghapus file; file dibuang bersama penghapusan permanen (bila ada). **Foto lapak & tempat yang sudah tersimpan sebelum fitur ini** dibuatkan salinan lewat perintah satu kali `media:buat-salinan` (idempoten: melewati yang sudah punya salinan, mencatat yang gagal tanpa berhenti; asli privat foto **tempat** dihapus setelah salinannya berhasil sesuai AT2-26, asli foto **lapak** tetap privat) — dijalankan setelah migration kolom baru (D2-12). Selama belum ada salinan, URL = null dan app memakai ilustrasi (AT3-20) |
 
 ### 3.3 [02b] Sesi, mode & lokasi
 
@@ -205,10 +212,10 @@ Pembeli hanya akan memakai KAKI LIMA bila peta berisi pedagang yang benar-benar 
 | AT2-31 | **Mulai Jualan (S1)** hanya bila `verification_status = TERVERIFIKASI` dan akun tidak dinonaktifkan; selain itu 403 `BELUM_BISA_JUALAN` dengan pesan sesuai status (Menunggu: "Lapak Anda masih diperiksa Admin."; Nonaktif: alasan + "Hubungi Admin"). App mengirim posisi saat ini (izin lokasi "saat dipakai" wajib; bila ditolak: layar H19 menjelaskan, tanpa posisi tidak bisa mulai — S1 "izin lokasi aktif") |
 | AT2-32 | **Mode awal (M0)** = `last_selling_mode` lapak; sesi pertama dari tipe lapak (KELILING → Keliling; MANGKAL/KEDUANYA → Mangkal) (BR-LOK-09). Mode awal Mangkal: pilih tempat tersimpan **dalam `lokasi.mangkal_radius_m`** dari posisi; bila lebih dari satu: (1) jadwalnya mencakup sekarang, (2) terdekat, (3) utama |
 | AT2-33 | **Zona waktu dari posisi pertama:** pada setiap S1, bila `timezone_source = OTOMATIS`, server menentukan zona dari posisi (kecamatan terdekat yang punya koordinat di `tbm_areas` dalam 50 km → zona provinsinya; tidak ketemu → zona tetap). Bila berbeda dari yang tersimpan → diperbarui, dicatat audit `seller.timezone_auto`; jadwal yang sudah tersimpan tetap dibaca sebagai jam setempat zona baru (BR-WKT-06). `timezone_source = ADMIN` tidak pernah ditimpa |
-| AT2-34 | **"Jualan di sini?" (H16):** bila mode awal Mangkal tetapi tidak ada tempat dalam radius, sesi **tetap dimulai** sebagai **Keliling sementara** (pin langsung tampil, lokasi dikirim) dan app menampilkan lembar [Ya, mangkal di sini] / [Saya keliling]. "Ya" → M1 dengan tempat baru; "Saya keliling" atau lembar ditutup → tetap Keliling. Mulai Jualan tetap 1 ketukan dan pedagang tidak pernah "belum mulai" karena lupa menjawab *(usulan **KP2-06**)* |
+| AT2-34 | **"Jualan di sini?" (H16):** bila mode awal Mangkal tetapi tidak ada tempat dalam radius, sesi **tetap dimulai** sebagai **Keliling sementara** (pin langsung tampil, lokasi dikirim) dan app menampilkan lembar [Ya, mangkal di sini] / [Saya keliling]. "Ya" → M1 dengan tempat baru; "Saya keliling" atau lembar ditutup → tetap Keliling. Mulai Jualan tetap 1 ketukan dan pedagang tidak pernah "belum mulai" karena lupa menjawab *(KPT-140; STATUS_FLOW §3.1 M0 v1.4)* |
 | AT2-35 | **Satu sesi aktif per lapak.** S1 saat sudah BERJUALAN/ISTIRAHAT (mis. ketukan ganda, HP kedua, ulang kirim) → 200 dengan sesi yang sedang berjalan (idempoten, NFR-04). S4 membuat baris sesi tertutup, **menghapus baris posisi live**, mengosongkan mode, menyimpan `last_selling_mode` (M4) |
-| AT2-36 | **S4 oleh sistem/Admin:** V6 (pedagang dinonaktifkan), penonaktifan akun (AT-08), **Hentikan sesi** oleh Admin di W05 (*usulan **KP2-11***), dan auto selesai (AT2-52..54) menutup sesi dalam transaksi yang sama dengan perubahan `selling_status`. App mengetahuinya dari push / respons berikutnya dan menghentikan foreground service & geofence. Pesanan aktif (PLAN-04) tidak dibatalkan |
-| AT2-37 | **Istirahat (S2) / Lanjut (S3):** mode & tempat tetap. Keliling **tetap mengirim lokasi** selama Istirahat agar pin tetap tampil berlabel Istirahat (STATUS_FLOW S2 "tetap tampil") *(usulan **KP2-15**)*. Kontrol segmen & sakelar antar disembunyikan saat Istirahat |
+| AT2-36 | **S4 oleh sistem/Admin:** V6 (pedagang dinonaktifkan), penonaktifan akun (AT-08), **Hentikan sesi** oleh Admin di W05 tanpa menonaktifkan lapak (*KPT-145*; S4 pelaku Admin, STATUS_FLOW §3 v1.4; audit `session.admin_stop` + push `SESI_DIHENTIKAN_ADMIN`), dan auto selesai (AT2-52..54) menutup sesi dalam transaksi yang sama dengan perubahan `selling_status`. App mengetahuinya dari push / respons berikutnya dan menghentikan foreground service & geofence. Pesanan aktif (PLAN-04) tidak dibatalkan |
+| AT2-37 | **Istirahat (S2) / Lanjut (S3):** mode & tempat tetap. Keliling **tetap mengirim lokasi** selama Istirahat agar pin tetap tampil berlabel Istirahat (STATUS_FLOW S2 "tetap tampil") *(KPT-149)*. Kontrol segmen & sakelar antar disembunyikan saat Istirahat |
 | AT2-38 | **Ganti ke Mangkal (M1):** app mengambil posisi sekali; tempat tersimpan dalam radius → langsung dipakai (toast "Mangkal di {nama}"); tidak ada → lembar **"Mangkal di sini?"** (H17) dan mode **belum berubah** sampai "Ya, mangkal di sini" (Batal = tetap Keliling). Posisi live Mangkal = **koordinat tempat**, bukan GPS mentah (BR-LOK-06). `last_used_at` tempat diperbarui |
 | AT2-39 | **Ganti ke Keliling (M2):** geofence dilepas, `current_spot_id` dan `left_spot_at` dikosongkan, posisi = GPS saat itu, foreground service mulai |
 | AT2-40 | **Kirim lokasi Keliling:** app mengirim tiap `lokasi.interval_kirim_detik` atau setelah berpindah ≥ `lokasi.jarak_kirim_meter` (nilai dari E10), hanya saat sesi; posisi dengan akurasi > 100 m tidak dikirim kecuali tidak ada yang lebih baik selama 2 menit. Server menerima paling sering 1 kali / 10 detik per lapak (lebih sering diabaikan tanpa error), mengabaikan titik yang lebih lama dari yang tersimpan, dan menolak `recorded_at` > 2 menit di depan jam server. **Hanya titik terakhir yang disimpan** (tanpa riwayat jejak, NFR-06). Offline: app menyimpan **titik terakhir saja** dan mengirimnya saat sinyal kembali |
@@ -219,13 +226,13 @@ Pembeli hanya akan memakai KAKI LIMA bila peta berisi pedagang yang benar-benar 
 | AT2-45 | **Izin latar ditolak (BR-LOK-10):** geofence tidak dipasang; posisi dicek saat app dibuka (dan saat pesanan masuk, PLAN-04) lewat E24 `trigger = APP_DIBUKA`; bila di luar radius server mengisi `left_spot_at` dan app menampilkan **dialog** 3 pilihan yang sama. Izin latar diminta **sekali** saat pertama memilih Mangkal dengan layar penjelasan H20; bila ditolak tidak diminta lagi otomatis (bisa dari H24 "Nyalakan lokasi latar") |
 | AT2-46 | **Tempat dari jawaban/lembar** mengikuti AT2-11..14 (tanpa kembar, batas 10, nama otomatis) |
 | AT2-50 | **Visibilitas ke pembeli** dihitung saat permintaan pembeli (PLAN-03 AT3-02), **tanpa job penyembunyian**: Keliling tampil bila `location_at ≥ now − lokasi.sembunyi_menit`; Mangkal tampil bila `left_spot_at` kosong atau `≥ now − lokasi.pindah_sembunyi_menit`. Tidak ada status baru, tidak ada hukuman, tidak memengaruhi tingkat penyelesaian (BR-LOK-08) |
-| AT2-51 | **Info untuk pedagang (PR-05):** E21 mengirim `visible_to_buyers` + alasan; kartu sesi menampilkan baris kuning "Pembeli belum bisa melihat Anda — lokasi belum terkirim. Ketuk Saya di sini sekarang" (Keliling) atau "— jawab dulu: Anda pindah tempat?" (Mangkal) *(usulan **KP2-10**)* |
+| AT2-51 | **Info untuk pedagang (PR-05):** E21 mengirim `visible_to_buyers` + alasan; kartu sesi menampilkan baris kuning "Pembeli belum bisa melihat Anda — lokasi belum terkirim. Ketuk Saya di sini sekarang" (Keliling) atau "— jawab dulu: Anda pindah tempat?" (Mangkal) *(KPT-144)* |
 | AT2-52 | **Tenggat auto selesai disimpan** (`auto_end_at`, AT-10) dan diperbarui pada setiap kejadian yang relevan; job J2-01 tiap menit menutup sesi yang `auto_end_at < now`. **Keliling:** `auto_end_at = location_at + sesi.auto_selesai_menit` (diperbarui setiap lokasi diterima; nilai parameter dibaca saat itu). Istirahat tidak menghentikan hitungan ini (AT2-37) |
-| AT2-53 | **Mangkal berjadwal:** saat tempat dipilih (M0/M1/M3), bila ada baris jadwal tempat itu yang mencakup **sekarang** (jam lapak, termasuk lintas tengah malam), `auto_end_at = akhir baris itu + sesi.auto_selesai_menit` — angka "60 menit" BR-LOK-03 memakai parameter yang sudah ada `sesi.auto_selesai_menit` (default 60) *(usulan **KP2-07**, tanpa parameter baru)*. Bila jadwal ada tetapi tidak mencakup sekarang (datang di luar jam), diperlakukan seperti tanpa jadwal |
+| AT2-53 | **Mangkal berjadwal:** saat tempat dipilih (M0/M1/M3), bila ada baris jadwal tempat itu yang mencakup **sekarang** (jam lapak, termasuk lintas tengah malam), `auto_end_at = akhir baris itu + sesi.auto_selesai_menit` — angka "60 menit" BR-LOK-03 memakai parameter yang sudah ada `sesi.auto_selesai_menit` (default 60) *(KPT-141, tanpa parameter baru)*. Bila jadwal ada tetapi tidak mencakup sekarang (datang di luar jam), diperlakukan seperti tanpa jadwal |
 | AT2-54 | **Mangkal tanpa jadwal:** `auto_end_at = waktu mode Mangkal dipilih + sesi.mangkal_maks_jam`. Ganti tempat (M3) atau ke Keliling menghitung ulang |
-| AT2-55 | **Pengingat sebelum auto selesai** (PR-05): 10 menit sebelum `auto_end_at` server mengirim push `SESI_AKAN_BERAKHIR` di kanal `kl_lokasi` dengan aksi [Masih jualan] [Berhenti]. *Masih jualan* = app mengirim posisi (Keliling) atau memperpanjang (Mangkal: dihitung ulang seperti AT2-53/54 dari saat itu). Tanpa jawaban → J2-01 menutup sesi dan mengirim `SESI_DIAKHIRI_OTOMATIS` *(usulan **KP2-09**)* |
+| AT2-55 | **Pengingat sebelum auto selesai** (PR-05): 10 menit sebelum `auto_end_at` server mengirim push `SESI_AKAN_BERAKHIR` di kanal `kl_lokasi` dengan aksi [Masih jualan] [Berhenti]. *Masih jualan* = app mengirim posisi (Keliling) atau memperpanjang (Mangkal: dihitung ulang seperti AT2-53/54 dari saat itu). Tanpa jawaban → J2-01 menutup sesi dan mengirim `SESI_DIAKHIRI_OTOMATIS` *(KPT-143)* |
 | AT2-56 | Auto selesai **tidak** memengaruhi pesanan, tingkat penyelesaian, atau status verifikasi; pedagang cukup menekan Mulai Jualan lagi |
-| AT2-60 | **Riwayat sesi (bukti BR-AMN-09):** event `MULAI`, `ISTIRAHAT`, `LANJUT`, `BERHENTI`, `GANTI_MODE`, `TEMPAT_DIPILIH`, `KELUAR_RADIUS`, `KEMBALI_RADIUS`, `JAWAB_PINDAH`, `BISA_ANTAR`, `AUTO_SELESAI`, `ADMIN_HENTIKAN` disimpan dengan waktu, pelaku, nilai lama/baru, dan posisi saat itu. **Pengiriman lokasi berkala tidak dicatat sebagai event.** Retensi **90 hari** lalu dihapus terjadwal *(usulan **KP2-12**)* |
+| AT2-60 | **Riwayat sesi (bukti BR-AMN-09):** event `MULAI`, `ISTIRAHAT`, `LANJUT`, `BERHENTI`, `GANTI_MODE`, `TEMPAT_DIPILIH`, `KELUAR_RADIUS`, `KEMBALI_RADIUS`, `JAWAB_PINDAH`, `BISA_ANTAR`, `AUTO_SELESAI`, `ADMIN_HENTIKAN` disimpan dengan waktu, pelaku, nilai lama/baru, dan posisi saat itu. **Pengiriman lokasi berkala tidak dicatat sebagai event.** Retensi **90 hari** lalu dihapus terjadwal; jejak lokasi berkala Keliling tidak disimpan sama sekali *(KPT-146)* |
 | AT2-61 | **Privasi:** posisi live hanya keluar lewat endpoint publik PLAN-03 untuk presence LIVE; event berposisi hanya terlihat Admin (W05) dan PLAN-07; pedagang melihat riwayat sesinya sendiri tanpa peta jejak (tidak di rilis 1) |
 | AT2-62 | **Dua HP satu akun pedagang** (diperbolehkan, KPT-027): sesi milik lapak, bukan perangkat; perintah dari HP mana pun berlaku; lokasi terbaru menang. App menampilkan "Lapak ini juga sedang dibuka di HP lain" bila menerima posisi dari `device` berbeda dalam 2 menit (informasi, tidak memblokir) |
 | AT2-63 | **Nonaktif saat sesi:** setelah V6/AT-08 setiap endpoint sesi menjawab 403 (`BELUM_BISA_JUALAN` / `AKUN_DINONAKTIFKAN`); app menghentikan layanan lokasi saat menerima 403 atau push `PEDAGANG_DINONAKTIFKAN` |
@@ -242,7 +249,7 @@ Pembeli hanya akan memakai KAKI LIMA bila peta berisi pedagang yang benar-benar 
 | `sesi.mangkal_maks_jam` | 12 jam | AT2-54 | Sama |
 | `pesanan.radius_antar_default_km` | 2 km | AT2-20 | Server & app |
 
-Konfigurasi teknis baru (`.env`, bukan parameter W09): batas produk 200, tempat 10, foto per produk 5, minimal jeda lokasi 10 detik, jeda pengingat 10 menit, retensi event 90 hari, jeda notifikasi perubahan Admin 10 menit.
+Konfigurasi teknis baru (`.env`, bukan parameter W09): batas produk 200, tempat 10, foto per produk 5, minimal jeda lokasi 10 detik, jeda pengingat 10 menit, retensi event 90 hari, jeda notifikasi perubahan Admin 10 menit, ukuran salinan foto publik 640/160 px, kualitas JPEG ± 80, jeda hapus salinan lama 5 menit.
 
 ---
 
@@ -250,7 +257,7 @@ Konfigurasi teknis baru (`.env`, bukan parameter W09): batas produk 200, tempat 
 
 ### 4.1 Status
 
-**Tidak ada status baru.** Memakai STATUS_FLOW §3 (`OFFLINE` / `BERJUALAN` / `ISTIRAHAT`, transisi S1–S4) dan §3.1 (mode, M0–M4) apa adanya. Yang ditambahkan plan ini hanya **atribut & penyimpanan**: `end_reason` sesi, `left_spot_at`, `auto_end_at`, `is_available`, `hidden_by_admin_at` — semuanya bukan status. Keputusan yang mengubah tafsiran STATUS_FLOW (KP2-06 Keliling sementara pada M0, KP2-11 Admin hentikan sesi sebagai S4 pelaku Admin) akan dicatat di STATUS_FLOW §3/§3.1 setelah disetujui.
+**Tidak ada status baru.** Memakai STATUS_FLOW §3 (`OFFLINE` / `BERJUALAN` / `ISTIRAHAT`, transisi S1–S4) dan §3.1 (mode, M0–M4) apa adanya. Yang ditambahkan plan ini hanya **atribut & penyimpanan**: `end_reason` sesi, `left_spot_at`, `auto_end_at`, `is_available`, `hidden_by_admin_at` — semuanya bukan status. Keputusan yang mengubah tafsiran STATUS_FLOW (KPT-140 Keliling sementara pada M0, KPT-145 Admin hentikan sesi sebagai S4 pelaku Admin) **sudah dicatat** di STATUS_FLOW v1.4 §3/§3.1, beserta nama tabel `tbr_selling_sessions` / `tbr_seller_live_positions` / `tbh_selling_session_events`.
 
 | Transisi STATUS_FLOW | Endpoint / pemicu PLAN-02 | `end_reason` (S4) |
 |---|---|---|
@@ -318,7 +325,7 @@ flowchart LR
 
 ### 4.5 BPMN
 
-BP-02, BP-03, BP-09 tetap berlaku. Setelah KP2 diputuskan, kl-system-analyst menambah catatan (tanpa mengubah alur): BP-03 — Keliling sementara saat "Jualan di sini?" belum dijawab (KP2-06), pengingat sebelum auto selesai (KP2-09), kembali ke radius = tidak pindah (AT2-43), info "pembeli belum bisa melihat Anda" (KP2-10); BP-02 — foto boleh menyusul (KP2-02), sembunyikan produk oleh Admin; BP-09 — Admin hentikan sesi (KP2-11), notifikasi ringkas perubahan oleh Admin (KP2-13).
+BP-02, BP-03, BP-09 tetap berlaku; alur tidak berubah. **Catatan sudah ditambahkan (2027-01-01):** BP-03 — Keliling sementara saat "Jualan di sini?" belum dijawab (KPT-140), pengingat sebelum auto selesai (KPT-143), kembali ke radius = tidak pindah (AT2-43), info "pembeli belum bisa melihat Anda" (KPT-144), Istirahat Keliling tetap kirim lokasi (KPT-149); BP-02 — foto boleh menyusul (KPT-136; label tugas T1 "1 foto (wajib)" disesuaikan), salinan publik foto (KPT-158), sembunyikan produk oleh Admin; BP-09 — Admin hentikan sesi (KPT-145), notifikasi ringkas perubahan oleh Admin (KPT-147).
 
 ---
 
@@ -353,7 +360,16 @@ Bukan migration. Tipe mengikuti PLAN-01 §5.0. Tanpa PostGIS, tanpa superuser.
 
 Index: `(seller_profile_id, sort_order) WHERE deleted_at IS NULL`. Pencarian nama produk PLAN-03 cukup `ILIKE` pada kandidat lapak hasil bounding box; trigram tidak wajib (C3-05).
 
-**`tbm_product_photos`**: `id`, `product_id` FK, `path`, `thumb_path`, `sort_order` smallint, `created_at`. Maks. 5 per produk (dicek service). Index `(product_id, sort_order)`. Hapus foto = hapus baris + file (bukan lunak; tidak dirujuk riwayat).
+**`tbm_product_photos`**: `id`, `product_id` FK, `path` (salinan publik 640 px), `thumb_path` (salinan publik 160 px), `sort_order` smallint, `created_at`. Kedua path di disk/prefiks publik `media/products/` (AT2-26); tidak ada asli privat. Maks. 5 per produk (dicek service). Index `(product_id, sort_order)`. Hapus foto = hapus baris + file publik lewat job AT2-28 (bukan lunak; tidak dirujuk riwayat).
+
+**Foto publik lapak & tempat (KPT-158, AT2-25..28)** — kolom baru, semua `varchar(255) null`, path relatif terhadap disk publik:
+
+| Tabel | Kolom baru | Catatan |
+|---|---|---|
+| `tbm_seller_profiles` | `stall_photo_public_path` (640 px), `stall_photo_thumb_path` (160 px) | `stall_photo_path` yang ada (NOT NULL, disk privat `sellers/stall`) **tidak berubah**; `ktp_photo_path` tidak pernah mendapat kolom publik. Null = belum ada salinan (sebelum `media:buat-salinan`) → E30/E31 `stall_photo_url: null` |
+| `tbm_seller_spots` | `photo_public_path` (640 px), `photo_thumb_path` (160 px) | `photo_path` yang ada (privat) dikosongkan setelah salinan berhasil (AT2-28); unggahan baru tidak lagi mengisi `photo_path` |
+
+Tidak ada index baru. Penghapusan file lama dicatat sebagai job antrian (database), bukan tabel baru.
 
 **`tbm_seller_spot_schedules`** (C3-04)
 
@@ -450,7 +466,8 @@ erDiagram
 | C3-02 | `selling_status` berubah sungguhan | `tbm_seller_profiles.selling_status` diubah dalam transaksi yang sama dengan sesi oleh E22, E25–E28, J2-01, V6, AT-08, W05 | 02b | Sumber kebenaran tetap kolom profil (STATUS_FLOW §3) |
 | C3-03 | `delivery_available_now` reset tiap Mulai; `show_contact` bisa diubah | E22 (reset), E29 (sakelar), E51/W15 (`delivery_enabled`, `show_contact`; AT2-20 menyalin saat sesi) | 02a + 02b | Teks sakelar sesuai C3-03 (AT2-21) |
 | C3-04 | Jadwal per tempat (hari 1–7, mulai, selesai jam lokal, beberapa baris, tempat hapus lunak) | `tbm_seller_spot_schedules` | 02a | **Tambahan:** `end_time <= start_time` = lewat tengah malam (AT2-13); ringkasan "Sen–Jum 18.00–02.00" tetap per `day_of_week` mulai. "Hari ini / is_now" dihitung di zona lapak |
-| C3-05 | Produk: nama, harga `numeric(12,0)`, satuan, deskripsi, foto ≥ 1 urut, Tersedia/Habis, urutan, `hidden_by_admin_at`, hapus lunak | `tbm_products` + `tbm_product_photos` | 02a | **Bila KP2-02 disetujui**, foto bisa 0 → PLAN-03 E32 `photo_urls: []` dan app memakai ilustrasi (AT3-20 sudah menanganinya). `stock_qty` tidak boleh keluar di E32 (KPT-127) |
+| C3-05 | Produk: nama, harga `numeric(12,0)`, satuan, deskripsi, foto ≥ 1 urut, Tersedia/Habis, urutan, `hidden_by_admin_at`, hapus lunak | `tbm_products` + `tbm_product_photos` | 02a | **Foto boleh 0 (KPT-136)** → PLAN-03 E32 `photo_urls: []` dan app memakai ilustrasi (AT3-20 sudah menanganinya). `photo_urls[]` = salinan publik 640 px (AT2-26, KPT-158). `stock_qty` tidak boleh keluar di E32 (KPT-127) |
+| (tambahan) | Foto lapak & tempat untuk pembeli (E30 `stall_photo_url`, E31 `stall_photo_url` & `spots[].photo_url`) | Kolom publik §5.1 (KPT-158) | 02a | E30 → URL 160 px, E31 → URL 640 px, `spots[].photo_url` → 640 px; null bila belum ada salinan. Kontrak spec 0.4.0 tidak berubah (field sudah nullable); hanya `services/browse.rs` `stall_photo_url()` dan `photo_url: None` diganti membaca kolom publik |
 
 Dengan ini PLAN-03 Tahap B bisa dibangun **begitu migration 02a/02b ada**: data katalog & jadwal diisi Admin lewat W13/W14 (sebelum token), data sesi lewat `sesi:simulasi`/seeder dev.
 
@@ -472,10 +489,10 @@ Semua halaman di bawah `/admin/sellers/{seller}/…`, sesi cookie Admin, aksi ub
 
 | # | Halaman | Path | Isi | Paket |
 |---|---|---|---|---|
-| W05 *(diubah)* | Detail pedagang | `/admin/sellers/{seller}` | Kartu **Sesi sekarang**: status + mode + tempat, "lokasi diterima {n} menit lalu", **terlihat pembeli: Ya/Tidak (alasan)**, akhir otomatis pukul …; tombol **Hentikan sesi** (dialog konfirmasi, KP2-11). Tautan ke W13/W14/W15. Ringkasan 10 sesi terakhir (mulai, selesai, alasan selesai). Tombol **Isi katalog** di halaman sukses W04 menjadi aktif (→ W13) | 02a/02b |
+| W05 *(diubah)* | Detail pedagang | `/admin/sellers/{seller}` | Kartu **Sesi sekarang**: status + mode + tempat, "lokasi diterima {n} menit lalu", **terlihat pembeli: Ya/Tidak (alasan)**, akhir otomatis pukul …; tombol **Hentikan sesi** (dialog konfirmasi, KPT-145). Tautan ke W13/W14/W15. Ringkasan 10 sesi terakhir (mulai, selesai, alasan selesai). Tombol **Isi katalog** di halaman sukses W04 menjadi aktif (→ W13) | 02a/02b |
 | W13 | Katalog lapak | `…/products` | Tabel: foto kecil, nama, harga, satuan, Tersedia/Habis (sakelar), stok (bila hitung stok), "Disembunyikan Admin" (badge), urutan (geser). Tambah/ubah dalam panel samping (isian sama dengan H23, unggah banyak foto). Aksi **Sembunyikan** (alasan `PRODUK_SEMBUNYI` + catatan) / **Tampilkan lagi**; Hapus (konfirmasi) | 02a |
 | W14 | Tempat mangkal & jadwal | `…/spots` | Daftar tempat (utama ditandai, terakhir dipakai, jadwal ringkas); tambah/ubah: peta pilih titik (komponen peta yang sama dengan W04), nama, alamat, patokan, foto, daerah (pilih `tbm_areas` / teks bebas), **jadwal** (baris: hari-hari [chip Sen..Min], jam mulai–selesai, label "lewat tengah malam" otomatis). Peringatan tempat kembar (AT2-11). Hapus | 02a |
-| W15 | Pengaturan lapak | `…/settings` | Melayani antar, ongkir, radius; tombol telepon/WA; foto lapak; nama usaha, kategori, tipe lapak (KP2-04: hanya Admin); zona waktu (sudah ada di W04/W05) | 02a |
+| W15 | Pengaturan lapak | `…/settings` | Melayani antar, ongkir, radius; tombol telepon/WA; foto lapak (pratinjau salinan publik 640 px yang dilihat pembeli; asli privat tetap di W05); nama usaha, kategori, tipe lapak (KPT-138: hanya Admin); zona waktu (sudah ada di W04/W05) | 02a |
 | W03 *(diubah)* | Daftar pedagang | `/admin/sellers` | Kolom/filter **"Sedang berjualan"** (badge STATUS_FLOW §6) | 02b |
 | W02 *(diubah)* | Dashboard | `/admin` | Kartu "Sedang berjualan sekarang: n"; cincin "pedagang aktif minggu ini" (lapak dengan ≥ 1 sesi dalam 7 hari zona Admin) mulai berisi angka | 02b |
 
@@ -630,13 +647,13 @@ Item E40
   "updated_by_admin": false
 }
 ```
-`hidden_by_admin` = `{ "reason": "Foto tidak pantas", "note": "…", "at": "…" }` bila disembunyikan. E40 tanpa paginasi (maks. 200), meta `{ count, available, unavailable }`.
+`photos[].url` = salinan publik 640 px, `thumb_url` = 160 px (AT2-26); `photos: []` bila belum ada foto (KPT-136). `hidden_by_admin` = `{ "reason": "Foto tidak pantas", "note": "…", "at": "…" }` bila disembunyikan. E40 tanpa paginasi (maks. 200), meta `{ count, available, unavailable }`.
 
 E41/E42 multipart: `name`, `price`, `unit`, `description`, `photos[]` (baru), E42 tambahan `remove_photo_ids[]`, `photo_order[]`, `track_stock`, `stock_qty`. E43 `{ "is_available": false }`. E45 `{ "ids": [903, 901, 902] }` (harus memuat semua produk aktif milik lapak; selain itu 422).
 
 | HTTP | Kode | Contoh pesan |
 |---|---|---|
-| 422 | `DATA_TIDAK_VALID` | `errors.name` "Nama dagangan 2–60 huruf." · `errors.price` "Harga Rp100 sampai Rp10.000.000." · `errors.photos` "Tambahkan 1 foto." (hanya bila KP2-02 ditolak) · `errors.stock_qty` "Isi jumlah stok 0–9.999." |
+| 422 | `DATA_TIDAK_VALID` | `errors.name` "Nama dagangan 2–60 huruf." · `errors.price` "Harga Rp100 sampai Rp10.000.000." · `errors.photos` "Foto tidak bisa dibaca. Coba foto lain." (AT2-27; tanpa foto tidak pernah error, KPT-136) · `errors.stock_qty` "Isi jumlah stok 0–9.999." |
 | 422 | `BATAS_TERCAPAI` | "Dagangan sudah 200. Hapus yang tidak dijual lagi." / "Foto paling banyak 5." |
 | 413 | `FILE_TERLALU_BESAR` | (umum) |
 | 404 | `TIDAK_DITEMUKAN` | produk milik lapak lain / terhapus |
@@ -658,7 +675,7 @@ E47 multipart: `name` (opsional; kosong → nama otomatis), `landmark`, `lat`, `
 
 ### E51 Pengaturan Lapak
 
-`PATCH /seller/settings` `{ "delivery_enabled": true, "delivery_fee": 5000, "delivery_radius_km": 2.0, "show_contact": false }` (semua opsional) → 200 data pengaturan; `delivery_radius_km: null` = pakai parameter. 422: `errors.delivery_fee` "Ongkir Rp0–Rp50.000.", `errors.delivery_radius_km` "Radius 0,5–10 km, kelipatan 0,5." Foto lapak: `POST /seller/settings/stall-photo` (multipart `photo`, wajib ada; lapak selalu punya foto). Nama usaha/kategori/tipe tidak ada di endpoint ini (KP2-04).
+`PATCH /seller/settings` `{ "delivery_enabled": true, "delivery_fee": 5000, "delivery_radius_km": 2.0, "show_contact": false }` (semua opsional) → 200 data pengaturan; `delivery_radius_km: null` = pakai parameter. 422: `errors.delivery_fee` "Ongkir Rp0–Rp50.000.", `errors.delivery_radius_km` "Radius 0,5–10 km, kelipatan 0,5." Foto lapak (E51b, KPT-138): `POST /seller/settings/stall-photo` (multipart `photo`, wajib ada; lapak selalu punya foto) → menyimpan asli privat + salinan publik 640/160 px (AT2-25), menjadwalkan hapus yang lama (AT2-28); respons 200 = data pengaturan E51 (skema `SellerSettingsResponse` di spec) dengan `stall_photo_url` = salinan publik **640 px** (pratinjau H24); 422 `errors.photo` "Foto lapak wajib diisi." (tidak ada file) / "Foto tidak bisa dibaca. Coba foto lain." (AT2-27); 413 `FILE_TERLALU_BESAR`. Nama usaha/kategori/tipe tidak ada di endpoint ini (KPT-138).
 
 ### 7.3 Perubahan endpoint yang sudah ada
 
@@ -667,7 +684,8 @@ E47 multipart: `name` (opsional; kosong → nama otomatis), `landmark`, `lat`, `
 | E04 `/me` | Tidak berubah (Beranda memakai E21). `seller.selling_status` kini bisa BERJUALAN/ISTIRAHAT |
 | E10 | Tidak berubah (parameter publik `lokasi.*` sudah ada) |
 | E16 reason-options | Grup `PRODUK_SEMBUNYI` (dipakai portal; app tidak memanggil) |
-| PLAN-03 E30–E32 | Membaca tabel §5 (C3) — tidak ada perubahan kontrak PLAN-03 |
+| PLAN-03 E30–E32 | Membaca tabel §5 (C3) — tidak ada perubahan kontrak PLAN-03 (spec 0.4.0). **Perilaku berubah (KPT-158):** E30 `stall_photo_url` (160 px) dan E31 `stall_photo_url` (640 px) & `spots[].photo_url` (640 px) **tidak lagi selalu null** — terisi URL salinan publik bila ada, null bila belum. Kode: `src/services/browse.rs` fungsi `stall_photo_url()` (kini selalu `None`) dan `photo_url: None` pada tempat; uji `tests/api_browse.rs` yang mengharapkan `"photo_url": null` / `"stall_photo_url": null` perlu data seeder dengan/tanpa salinan |
+| E07/E08 & W04/W05 (PLAN-01) | Unggah foto lapak & tempat oleh Admin/pendaftaran ikut membuat salinan publik AT2-25/26; foto KTP tidak berubah (tetap privat saja) |
 
 ---
 
@@ -677,12 +695,12 @@ E47 multipart: `name` (opsional; kosong → nama otomatis), `landmark`, `lat`, `
 |---|---|---|---|---|---|---|
 | — (notifikasi lokal, bukan FCM) | Geofence keluar (AT2-42) | `kl_lokasi` | Heads-up lokal dibuat app | "Anda pindah tempat?" / "Anda keluar dari {nama tempat}." | [Mangkal di Sini] [Keliling] [Berhenti Jualan] berbobot sama → E25 di latar | 02b |
 | — (notifikasi permanen) | Foreground service Keliling | `kl_sesi` | Lokal, tanpa suara | "Sedang keliling" / "Lokasi terkirim ke pembeli." | Ketuk → Beranda; aksi [Berhenti] (konfirmasi di app) | 02b |
-| `SESI_AKAN_BERAKHIR` | J2-02, 10 mnt sebelum `auto_end_at` (KP2-09) | `kl_lokasi` | FCM data prioritas tinggi; app membangun notifikasi beraksi | "Masih berjualan?" / Keliling: "Lokasi Anda belum terkirim. Sesi berakhir pukul {HH.mm}." Mangkal: "Sesi di {tempat} berakhir pukul {HH.mm}." | [Masih jualan] → E24 `MANUAL` / E27; [Berhenti] → E28 | 02b |
+| `SESI_AKAN_BERAKHIR` | J2-02, 10 mnt sebelum `auto_end_at` (KPT-143) | `kl_lokasi` | FCM data prioritas tinggi; app membangun notifikasi beraksi | "Masih berjualan?" / Keliling: "Lokasi Anda belum terkirim. Sesi berakhir pukul {HH.mm}." Mangkal: "Sesi di {tempat} berakhir pukul {HH.mm}." | [Masih jualan] → E24 `MANUAL` / E27; [Berhenti] → E28 | 02b |
 | `SESI_DIAKHIRI_OTOMATIS` | J2-01 | `kl_umum` | Biasa | "Sesi jualan diakhiri" / "Sudah lama tanpa kabar lokasi. Tekan Mulai Jualan bila masih berjualan." | Beranda | 02b |
-| `SESI_DIHENTIKAN_ADMIN` | W05 Hentikan sesi (KP2-11) | `kl_umum` | Biasa | "Sesi jualan dihentikan Admin" / "Hubungi Admin bila ada pertanyaan." | Beranda | 02b |
+| `SESI_DIHENTIKAN_ADMIN` | W05 Hentikan sesi (KPT-145) | `kl_umum` | Biasa | "Sesi jualan dihentikan Admin" / "Hubungi Admin bila ada pertanyaan." | Beranda | 02b |
 | `PEDAGANG_DINONAKTIFKAN` *(sudah ada)* | V6 | `kl_umum` | Biasa | (PLAN-01) — app kini juga menghentikan layanan lokasi | | 02b |
 | `PRODUK_DISEMBUNYIKAN` | W13 Sembunyikan | `kl_umum` | Biasa | "Dagangan disembunyikan Admin" / "{produk}: {alasan}." | H22 | 02a |
-| `LAPAK_DIPERBARUI_ADMIN` | W13–W15 (digabung per 10 menit, KP2-13) | `kl_umum` | Biasa | "Lapak Anda diperbarui Admin" / "Admin mengubah {dagangan / tempat mangkal / pengaturan}." | H22 / H25 / H24 | 02a |
+| `LAPAK_DIPERBARUI_ADMIN` | W13–W15 (digabung per 10 menit, KPT-147) | `kl_umum` | Biasa | "Lapak Anda diperbarui Admin" / "Admin mengubah {dagangan / tempat mangkal / pengaturan}." | H22 / H25 / H24 | 02a |
 
 Semua push mengikuti PLAN-01 §7.3 (disimpan di `tbr_notifications` app `MERCHANT`, dikirim job antrian). Tidak ada push ke pembeli di PLAN-02 (notifikasi favorit = rilis 2). Notifikasi lokal (`kl_lokasi` geofence, `kl_sesi`) tidak lewat server dan tidak disimpan di kotak notifikasi.
 
@@ -692,7 +710,8 @@ Semua push mengikuti PLAN-01 §7.3 (disimpan di `tbr_notifications` app `MERCHAN
 |---|---|---|---|
 | J2-01 | `sesi:auto-selesai` — tutup sesi `auto_end_at < now` (S4 SISTEM, `end_reason` sesuai mode/jadwal), push | Tiap menit | Ya: `UPDATE … WHERE ended_at IS NULL` + kunci baris; sesi yang sudah ditutup dilewati |
 | J2-02 | `sesi:pengingat` — `auto_end_at − 10 mnt ≤ now` dan `reminded_at` kosong → push, isi `reminded_at` | Tiap menit | Ya |
-| J2-03 | `sesi:bersih-riwayat` — hapus `tbh_selling_session_events` > 90 hari, kosongkan `start_lat/lng` sesi > 90 hari (KP2-12) | Harian 03.00 UTC | Ya |
+| J2-03 | `sesi:bersih-riwayat` — hapus `tbh_selling_session_events` > 90 hari, kosongkan `start_lat/lng` sesi > 90 hari (KPT-146) |
+| J2-05 | `media:hapus-lama` — hapus file salinan publik (dan asli privat foto lapak) yang sudah tidak dirujuk, ± 5 menit setelah diganti/dihapus (AT2-28). Job antrian tertunda, bukan cron | Saat diganti + 5 mnt | Ya: file yang sudah tidak ada dilewati; file yang masih dirujuk tidak dihapus | Harian 03.00 UTC | Ya |
 | J2-04 | `sesi:periksa-yatim` — baris live tanpa sesi aktif / profil NONAKTIF → bersihkan & catat (penjaga konsistensi) | Tiap 15 menit | Ya |
 
 Tidak ada job penyembunyian lokasi (AT2-50). Bila cron mati, sesi tidak berakhir tetapi pin tetap tersembunyi tepat waktu karena dihitung saat permintaan.
@@ -712,9 +731,9 @@ Mengikuti DESIGN_SYSTEM v2.2 §6 (kartu sesi, kontrol segmen, sheet "Mangkal di 
 | H19 | Penjelasan izin lokasi saat dipakai | 1 kalimat + gambar: "Agar pembeli bisa menemukan gerobak Anda", tombol "Izinkan lokasi" | 02b | Sebelum Mulai Jualan pertama; ditolak → pesan + tombol ke pengaturan HP |
 | H20 | Penjelasan lokasi latar (prominent disclosure) | Wajib sebelum dialog sistem: "Saat mangkal, KAKI LIMA memakai lokasi **walau aplikasi ditutup** hanya untuk tahu bila Anda pindah tempat. Lokasi tidak dipakai saat Anda tidak berjualan." [Lanjut] [Nanti saja] | 02b | Teks juga untuk Play Console (D2-06). "Nanti saja" = BR-LOK-10 |
 | H21 | Notifikasi permanen Keliling | `kl_sesi` | 02b | |
-| H22 | Dagangan | Daftar produk (foto kecil/ilustrasi, nama, harga) dengan **sakelar Tersedia/Habis besar** di kanan; Habis abu-abu; label "Disembunyikan Admin" + WhatsApp Admin; penanda "Belum ada foto"; tombol besar "+ Tambah dagangan"; tahan & geser untuk urutan | 02a | Kosong: ilustrasi + "Belum ada dagangan. Tambah satu, atau minta bantuan Admin" + WhatsApp Admin |
+| H22 | Dagangan | Daftar produk (foto 160 px/ilustrasi, nama, harga) dengan **sakelar Tersedia/Habis besar** di kanan; Habis abu-abu; label "Disembunyikan Admin" + WhatsApp Admin; penanda "Belum ada foto"; tombol besar "+ Tambah dagangan"; tahan & geser untuk urutan | 02a | Kosong: ilustrasi + "Belum ada dagangan. Tambah satu, atau minta bantuan Admin" + WhatsApp Admin |
 | H23 | Tambah / ubah dagangan | Atas: foto (Ambil foto / Galeri), **Nama**, **Harga** (keyboard angka, format Rp otomatis); "Isian lain (boleh dikosongkan)": satuan (chip saran porsi/bungkus/ikat/kg), deskripsi, foto tambahan, **hitung stok** (sakelar + jumlah); tombol besar "Simpan"; Hapus di bawah (merah, konfirmasi) | 02a | Tiga isian utama di satu layar agar tambah produk tetap cepat; isian lain tertutup (PR-02) |
-| H24 | Pengaturan Lapak | Foto lapak (ganti); "Saya bisa mengantar" (sakelar) → ongkir (Rp), radius (chip 1 / 2 / 3 / 5 km + "lainnya"); "Tampilkan tombol telepon & WhatsApp" + keterangan C3-03; "Tempat mangkal saya" → H25; "Lokasi latar: nyala/mati" + tombol nyalakan; "Ubah nama usaha / jenis dagangan → hubungi Admin" | 02a | |
+| H24 | Pengaturan Lapak | Foto lapak (ganti; pratinjau = foto yang dilihat pembeli); "Saya bisa mengantar" (sakelar) → ongkir (Rp), radius (chip 1 / 2 / 3 / 5 km + "lainnya"); "Tampilkan tombol telepon & WhatsApp" + keterangan C3-03; "Tempat mangkal saya" → H25; "Lokasi latar: nyala/mati" + tombol nyalakan; "Ubah nama usaha / jenis dagangan → hubungi Admin" | 02a | |
 | H25 | Tempat mangkal saya | Daftar (nama, patokan, jadwal ringkas, tanda Utama/Sedang dipakai); "+ Tambah dari lokasi saya sekarang"; ketuk → H26 | 02a | |
 | H26 | Ubah tempat & jadwal | Nama, patokan, foto; **Jadwal**: kartu per baris "Hari: [Sen][Sel]…[Min]" chip + "Jam: 16.00 – 21.00" (pemilih jam besar), "+ Tambah jadwal"; "Jadikan tempat utama"; Hapus | 02a | Label otomatis "selesai besok pagi" untuk lintas tengah malam |
 | H27 | Keadaan lokasi bermasalah | GPS mati / izin dicabut di tengah sesi / internet putus: bar di kartu sesi dengan satu tombol perbaikan | 02b | Tidak menghentikan sesi |
@@ -744,25 +763,30 @@ Untuk kl-mobile: dependensi baru di app Pedagang (lokasi foreground, foreground 
 | Lokasi | Dampak | Pemilik |
 |---|---|---|
 | `web/kakilima/openapi/openapi.yaml` | Tag `Lapak`, `Sesi Jualan`; E21–E29, E40–E51; skema `SellerHome`, `SellingSession`, `SellerProduct`, `ProductPhoto`, `SellerSpotDetail`, `SpotScheduleInput`, `SellerSettings`; kode error baru §7.1; versi minor berikutnya | kl-api |
-| `database/migrations/` | Tabel §5.1–5.2, kolom `last_selling_mode`; seed alasan `PRODUK_SEMBUNYI` | kl-db |
+| `database/migrations/` | Tabel §5.1–5.2, kolom `last_selling_mode`, kolom foto publik `tbm_seller_profiles` & `tbm_seller_spots` (§5.1, KPT-158); seed alasan `PRODUK_SEMBUNYI` | kl-db |
 | `src/domain/` | Modul baru §5.5; `seller.rs` `Transition::forces_offline` (V6) harus juga menutup sesi & menghapus baris live | kl-api |
 | `src/services/sellers.rs` | V6 (nonaktif) memanggil penutupan sesi dalam transaksi yang sama; W04 "Isi katalog" | kl-api |
 | `src/http/handlers/admin/user_status.rs` | Nonaktif akun (AT-08) juga menutup sesi bila akun punya lapak | kl-api / kl-web |
 | `src/http/handlers/admin/` + `resources/js/pages/` | W13–W15 baru; W05, W03, W02 diubah; route ubah data lapak yang belum ada (§6 catatan) | kl-web |
 | `src/routes/api.rs` | Grup `/seller/*` bertoken scope `pedagang` — **menunggu token (KPT-119)** | kl-api |
-| `src/services/images.rs` | Dipakai untuk foto produk, tempat, lapak (banyak foto per permintaan) | kl-api |
+| `src/services/images.rs` | Dipakai untuk foto produk, tempat, lapak (banyak foto per permintaan). **Perlu fungsi baru (KPT-158):** decode → perkecil 640/160 px → encode JPEG tanpa metadata → simpan ke disk publik (`store_public`), di samping `store_private` yang ada. Saat ini modul **tidak punya decoder gambar** (komentar modul: "photos are not re-encoded here") dan hanya menerima JPG/PNG — butuh crate pengolah gambar (mis. `image`, Rust murni, tanpa library sistem) yang dipilih kl-api; WEBP masuk (AT2-09) ikut didukung lewat decoder yang sama | kl-api |
+| `src/services/browse.rs` (PLAN-03 Tahap A) | `stall_photo_url()` (kini selalu `None`) dan `photo_url: None` tempat → membaca kolom publik §5.1 + dasar URL publik; `tests/api_browse.rs` disesuaikan | kl-api |
+| `src/http/handlers/admin/sellers.rs`, `seller_files.rs` | Unggah foto lapak/tempat oleh Admin juga membuat salinan publik; foto KTP tetap `store_private("sellers/ktp")` saja | kl-api / kl-web |
+| Console | Perintah satu kali `media:buat-salinan` (AT2-28) dan job `media:hapus-lama` (J2-05) | kl-api |
+| `src/app.rs` / konfigurasi storage | Disk publik baru (lokal: `storage/app/public/media`; produksi: S3-compatible prefiks `media/`) + dasar URL publik | kl-api / kl-devops |
 | `src/domain/params.rs` | **Tidak berubah** (tetap 39 parameter); konfigurasi teknis baru di `src/config/` + `.env.example` | kl-api / kl-devops |
 | Console / scheduler | J2-01..J2-04, `sesi:simulasi` (dev) | kl-api |
 | `mobile/kakilima-mob-merchan` | Tab Dagangan, H07 isi, H16–H28, layanan lokasi & geofence, handler notifikasi latar, manifest izin (`ACCESS_FINE_LOCATION`, `ACCESS_BACKGROUND_LOCATION`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_LOCATION`) | kl-mobile |
 | `mobile/kakilima-mob-core` | Generate ulang klien; konstanta kode alasan; widget foto & sakelar bersama | kl-mobile |
 | `mobile/kakilima-mob-cust` | Tidak ada (pembeli memakai PLAN-03) | — |
-| PLAN-03 | Tidak perlu diubah: C3-01..C3-05 dipenuhi (§5.4). Catatan C3-04 lintas tengah malam & C3-05 foto boleh kosong (bila KP2-02) diteruskan ke kl-api saat Tahap B | kl-system-analyst |
+| PLAN-03 | Kontrak tidak berubah: C3-01..C3-05 dipenuhi (§5.4). **Sudah dicatat di PLAN-03 v1.2:** C3-04 lintas tengah malam (KPT-142), C3-05 foto boleh kosong (KPT-136), foto lapak/tempat/produk dari salinan publik (KPT-158) | kl-system-analyst |
 | PLAN-01 | AT-14/AT-17 dipakai apa adanya; W04 tombol "Isi katalog" aktif | — |
-| `doc/bpmn/STATUS_FLOW.md` | Tidak ada status baru; setelah KP2-06/KP2-11 diputuskan: catatan M0 (Keliling sementara) & S4 pelaku Admin "Hentikan sesi", nama tabel `tbr_selling_sessions`/`tbh_selling_session_events` | kl-system-analyst |
-| `doc/bpmn/BP-02`, `BP-03`, `BP-09` | Catatan §4.5 setelah KP2 | kl-system-analyst |
-| `USER_REQUIREMENTS.md` | Bila KP2-02 disetujui: UR-KAT-01 "1 foto wajib" → "foto disarankan, boleh menyusul" | kl-system-analyst |
-| `ROADMAP.md` | Baris PLAN-02 → PLAN-02a (M) / PLAN-02b (L) bila KP2-01 disetujui; status | kl-tech-writer |
-| `doc/uiux/DESIGN_SYSTEM.md` | Komponen baru: kartu produk dengan sakelar, form produk, pemilih jadwal, baris "belum terlihat pembeli", H19/H20 | kl-uiux-expert |
+| `doc/bpmn/STATUS_FLOW.md` | **Selesai (v1.4):** tidak ada status baru; catatan M0 Keliling sementara (KPT-140) & S4 pelaku Admin "Hentikan sesi" (KPT-145), nama tabel `tbr_selling_sessions`/`tbr_seller_live_positions`/`tbh_selling_session_events` | kl-system-analyst |
+| `doc/bpmn/BP-02`, `BP-03`, `BP-09` | **Selesai:** catatan §4.5 | kl-system-analyst |
+| `USER_REQUIREMENTS.md` | **Selesai:** UR-KAT-01 "1 foto wajib" → "foto disarankan, boleh menyusul" (KPT-136), kategori produk rilis 2 (KPT-137) | kl-system-analyst |
+| `ROADMAP.md` | Baris PLAN-02 → PLAN-02a (M) / PLAN-02b (L) (KPT-135); status | kl-tech-writer |
+| `doc/uiux/DESIGN_SYSTEM.md` | Komponen baru: kartu produk dengan sakelar, form produk, pemilih jadwal, baris "belum terlihat pembeli", H19/H20; ukuran foto 160/640 px untuk kartu & detail | kl-uiux-expert |
+| `deploy/` (Nginx), konfigurasi S3 | Lokasi publik `/media/` (D2-11) | kl-devops |
 
 ### 11.2 Risiko
 
@@ -773,37 +797,49 @@ Untuk kl-mobile: dependensi baru di app Pedagang (lokasi foreground, foreground 
 | RK2-03 | Deklarasi lokasi latar Play Console ditolak / tertunda | Tinggi — menunda rilis app Pedagang | Hanya untuk geofence Mangkal; app tetap berfungsi tanpa izin (BR-LOK-10) sehingga bisa rilis dengan izin dicabut sementara; bahan deklarasi disiapkan awal (D2-06) |
 | RK2-04 | GPS melompat → "Anda pindah tempat?" palsu | Sedang — pedagang terganggu | Radius min 100 m (X5), syarat jarak > radius + akurasi (AT2-42), kembali ke radius = batal (AT2-43) |
 | RK2-05 | Beban tulis lokasi (10.000 Keliling × 30 dtk ≈ 330 tulis/detik) di server kecil (RK-20) | Sedang | Tabel sempit tanpa index lat/lng (HOT update), batas 1/10 dtk, satu baris per lapak; ukur U2-62; skala pilot jauh di bawah angka itu |
-| RK2-06 | Pedagang lupa Berhenti Jualan → tampil padahal sudah pulang | Sedang | Keliling: sembunyi 10 mnt + auto selesai 60 mnt; Mangkal: auto selesai jadwal / 12 jam + pengingat; Admin dapat menghentikan (KP2-11) |
+| RK2-06 | Pedagang lupa Berhenti Jualan → tampil padahal sudah pulang | Sedang | Keliling: sembunyi 10 mnt + auto selesai 60 mnt; Mangkal: auto selesai jadwal / 12 jam + pengingat; Admin dapat menghentikan (KPT-145) |
 | RK2-07 | Zona salah dari posisi dekat batas provinsi | Rendah | AT2-33 + koreksi Admin mengunci (RK-13 PLAN-01) |
-| RK2-08 | Katalog kosong karena pedagang awam enggan mengisi | Sedang | Admin mengisi (W13), foto boleh menyusul (KP2-02), tambah produk 3 isian |
-| RK2-09 | Ukuran melebihi rencana | Sedang | Pecah 02a/02b (KP2-01); hitung stok fitur pertama yang dipotong (RM-2) |
+| RK2-08 | Katalog kosong karena pedagang awam enggan mengisi | Sedang | Admin mengisi (W13), foto boleh menyusul (KPT-136), tambah produk 3 isian |
+| RK2-09 | Ukuran melebihi rencana | Sedang | Pecah 02a/02b (KPT-135); hitung stok fitur pertama yang dipotong (RM-2) |
 | RK2-10 | Framework 0.x: scheduler/queue belum teruji di beban nyata | Sedang | Job idempoten; visibilitas tidak bergantung job (AT2-50); J2-04 penjaga; cadangan Axum murni (KPT-035) |
 | RK2-11 | Dua HP satu akun mengirim posisi bergantian | Rendah | AT2-62 |
+| RK2-12 | Folder privat (foto KTP) ikut terbuka karena salah konfigurasi Nginx/S3 (KPT-158) | **Tinggi** — kebocoran data identitas | Disk publik terpisah fisik/prefiks (AT2-27), Nginx hanya `alias` ke folder `media` publik, S3 publik-read hanya prefiks `media/`; uji U2-19 & D2-11 (URL privat → 404/403) wajib lulus sebelum uji coba |
+| RK2-13 | Pengolahan gambar di server memakan RAM/CPU (foto 5 MB, 12 MP) di server kecil | Sedang | Decode satu foto per permintaan, batas piksel (mis. ≤ 40 MP, selebihnya 422), ukur RAM saat U2-02 / `media:buat-salinan` |
 
 ---
 
-## 12. Keputusan yang dibutuhkan dari pemilik produk
+## 12. Keputusan pemilik produk — **DIPUTUSKAN 2027-01-01**
 
-| # | Pertanyaan | Pilihan | Rekomendasi analis |
+*(v1.1)* Pemilik menyetujui **semua rekomendasi KP2-01..KP2-16** pada 2027-01-01, dicatat di [DECISION_LOG](../update-logs/DECISION_LOG.md) sebagai KPT-135..KPT-150, ditambah keputusan foto lapak publik **KPT-158**. Kolom "Diputuskan" = rekomendasi analis yang disetujui.
+
+| # | Pertanyaan | Pilihan yang ada | Diputuskan | KPT | Diterapkan di |
+|---|---|---|---|---|---|
+| KP2-01 | PLAN-02 dipecah menjadi **PLAN-02a Katalog, tempat & menu Dagangan (M)** dan **PLAN-02b Sesi & lokasi (L)**, satu dokumen, status terpisah di ROADMAP? | Pecah / satu paket L+ | **Pecah** — 02a bisa jalan sebelum token lewat portal Admin dan langsung mengisi PLAN-03 Tahap B; risiko lokasi latar terkurung di 02b | KPT-135 | §0.3, ROADMAP |
+| KP2-02 | Foto produk wajib saat menyimpan (UR-KAT-01)? | (a) Wajib 1 foto; (b) Boleh menyusul — tampil ilustrasi + pengingat "Tambah foto" | **(b) Boleh menyusul** — PR-02 & PR-03; UR-KAT-01 diubah | KPT-136 | AT2-01, E41, U2-01, UR-KAT-01, BP-02 |
+| KP2-03 | Kategori per produk (opsional di UR-KAT-01) di rilis 1? | Ya / rilis 2 | **Rilis 2** — satu kategori per lapak (KPT-029) cukup | KPT-137 | §2.2, AT2-01, UR-KAT-01 |
+| KP2-04 | Pedagang boleh mengubah sendiri nama usaha, kategori, tipe lapak? | (a) Semua sendiri; (b) Foto lapak & antar/kontak sendiri, nama/kategori/tipe lewat Admin | **(b)** — identitas lapak terverifikasi tetap diperiksa Admin | KPT-138 | AT2-23, E51, W15, U2-18 |
+| KP2-05 | Batas tempat mangkal 10 per lapak; bila penuh, tempat lama tak terpakai (bukan utama, tanpa jadwal) dihapus otomatis? | Ya / tolak & minta pedagang menghapus | **Ya** — PR-05 | KPT-139 | AT2-12, U2-11 |
+| KP2-06 | "Jualan di sini?" belum dijawab / ditutup → sesi tetap berjalan sebagai **Keliling sementara**? | Ya / sesi belum dimulai sampai dijawab | **Ya** — Mulai Jualan tetap 1 ketukan | KPT-140 | AT2-34, STATUS_FLOW §3.1 M0, BP-03, U2-23 |
+| KP2-07 | Angka "60 menit setelah jadwal selesai" (BR-LOK-03) memakai parameter `sesi.auto_selesai_menit` yang sudah ada? | Ya / parameter baru | **Ya** — tanpa parameter baru | KPT-141 | AT2-53, U2-39 |
+| KP2-08 | Jadwal boleh melewati tengah malam (mis. nasi goreng 18.00–02.00)? | Ya / tidak | **Ya**, lama maks. 24 jam | KPT-142 | AT2-13, §5.1, C3-04, U2-12 |
+| KP2-09 | Kirim pengingat "Masih berjualan?" 10 menit sebelum sesi berakhir otomatis? | Ya / tidak | **Ya** | KPT-143 | AT2-55, J2-02, U2-33 |
+| KP2-10 | Beri tahu pedagang saat pinnya sedang **tidak terlihat** pembeli? | Ya / tidak | **Ya** — untuk pedagang sendiri, bukan penanda usang (R3 tetap) | KPT-144 | AT2-51, E21, H07 |
+| KP2-11 | Admin boleh **Hentikan sesi** pedagang tanpa menonaktifkan lapak? | Ya / hanya lewat nonaktif | **Ya** — S4 pelaku Admin, audit, notifikasi | KPT-145 | AT2-36, W05, §8, STATUS_FLOW §3, BP-09, U2-29 |
+| KP2-12 | Simpan riwayat sesi berposisi selama **90 hari** lalu dihapus; jejak lokasi Keliling tidak disimpan sama sekali? | 90 hari / 30 / 180 | **90 hari** | KPT-146 | AT2-60, J2-03, U2-42 |
+| KP2-13 | Kirim notifikasi ke pedagang saat Admin mengubah lapaknya (digabung paling sering 1 per 10 menit)? | Ya / tidak | **Ya** | KPT-147 | AT2-24, §8, BP-09, U2-17 |
+| KP2-14 | Nama tempat otomatis dari geocoder bawaan HP + cadangan nama kelurahan; **tanpa** geocoding berbayar? | Ya / pakai Google Geocoding API server | **Ya** | KPT-148 | AT2-14 |
+| KP2-15 | Saat Istirahat mode Keliling, HP tetap mengirim lokasi? | Ya / berhenti kirim | **Ya** — sesuai S2 "tetap tampil" | KPT-149 | AT2-37, BP-03, U2-27 |
+| KP2-16 | Sebelum token login ada: kerjakan migration, domain, job, portal Admin, UI app dengan data palsu, dan prototipe lokasi di HP; **tanpa** jalan pintas login di server? | Setuju / tunggu token | **Setuju** | KPT-150 | §0.4 |
+| (foto) | Foto lapak untuk pembeli? | Selalu null / salinan publik diperkecil | **Salinan publik diperkecil (thumbnail), terpisah dari folder privat foto KTP**; dikerjakan di 02a bersama ganti foto lapak; E30/E31 mengisi URL dari salinan itu. Foto produk & tempat ikut pola yang sama | KPT-158 | AT2-09, AT2-25..28, §5.1, E51b, J2-05, U2-19, U2-56, D2-11, D2-12, PLAN-03 E30/E31 |
+
+Asumsi teknis (tidak perlu keputusan pemilik, boleh dikoreksi tim): batas 200 produk / 5 foto / 10 tempat sebagai konfigurasi; harga Rp100–Rp10.000.000; ongkir maks. Rp50.000; tabel posisi live terpisah tanpa index lat/lng; visibilitas tanpa job; penomoran E21–E29/E40–E51, H16–H29, W13–W15. *(v1.1, KPT-158)* Ukuran salinan 640/160 px, format **JPEG** (WebP keluaran boleh dipertimbangkan kl-api bila crate yang dipilih mendukung encode WebP tanpa library sistem — tidak wajib), nama file acak, jeda hapus 5 menit, asli privat foto lapak lama ikut dihapus saat diganti.
+
+### 12.1 Pertanyaan terbuka tersisa (untuk tim, bukan pemilik)
+
+| # | Pertanyaan | Asumsi sementara | Pemilik |
 |---|---|---|---|
-| KP2-01 | PLAN-02 dipecah menjadi **PLAN-02a Katalog, tempat & menu Dagangan (M)** dan **PLAN-02b Sesi & lokasi (L)**, satu dokumen, status terpisah di ROADMAP? | Pecah / satu paket L+ | **Pecah** — 02a bisa jalan sebelum token lewat portal Admin dan langsung mengisi PLAN-03 Tahap B; risiko lokasi latar terkurung di 02b |
-| KP2-02 | Foto produk wajib saat menyimpan (UR-KAT-01)? | (a) Wajib 1 foto; (b) Boleh menyusul — tampil ilustrasi + pengingat "Tambah foto" | **(b)** — PR-02 & PR-03: Admin/pedagang bisa mengisi katalog cepat dulu; mengubah UR-KAT-01 |
-| KP2-03 | Kategori per produk (opsional di UR-KAT-01) di rilis 1? | Ya / rilis 2 | **Rilis 2** — satu kategori per lapak (KPT-029) cukup untuk pencarian; mengurangi isian |
-| KP2-04 | Pedagang boleh mengubah sendiri nama usaha, kategori, tipe lapak? | (a) Semua sendiri; (b) Foto lapak & antar/kontak sendiri, nama/kategori/tipe lewat Admin | **(b)** — mencegah lapak terverifikasi berganti identitas tanpa pemeriksaan; jarang diubah |
-| KP2-05 | Batas tempat mangkal 10 per lapak; bila penuh, tempat lama tak terpakai (bukan utama, tanpa jadwal) dihapus otomatis? | Ya / tolak & minta pedagang menghapus | **Ya** — pedagang tidak terhenti di tengah Mulai Jualan (PR-05) |
-| KP2-06 | "Jualan di sini?" belum dijawab / ditutup → sesi tetap berjalan sebagai **Keliling sementara**? | Ya / sesi belum dimulai sampai dijawab | **Ya** — Mulai Jualan tetap 1 ketukan, pedagang langsung tampil |
-| KP2-07 | Angka "60 menit setelah jadwal selesai" (BR-LOK-03) memakai parameter `sesi.auto_selesai_menit` yang sudah ada? | Ya / parameter baru | **Ya** — tidak menambah parameter; nilainya memang sama (60) |
-| KP2-08 | Jadwal boleh melewati tengah malam (mis. nasi goreng 18.00–02.00)? | Ya / tidak | **Ya** — banyak pedagang malam |
-| KP2-09 | Kirim pengingat "Masih berjualan?" 10 menit sebelum sesi berakhir otomatis? | Ya / tidak | **Ya** — PR-05: diingatkan, bukan langsung diakhiri |
-| KP2-10 | Beri tahu pedagang saat pinnya sedang **tidak terlihat** pembeli (lokasi belum terkirim / belum menjawab pindah tempat)? | Ya / tidak | **Ya** — informasi untuk dirinya sendiri, bukan penanda usang bagi pembeli (R3 tetap) |
-| KP2-11 | Admin boleh **Hentikan sesi** pedagang tanpa menonaktifkan lapak (mis. pedagang menelepon lupa berhenti)? | Ya / hanya lewat nonaktif | **Ya** — termasuk S4 pelaku Admin di STATUS_FLOW, tercatat audit, pedagang mendapat notifikasi |
-| KP2-12 | Simpan riwayat sesi berposisi (bukti sengketa) selama **90 hari** lalu dihapus; jejak lokasi Keliling tidak disimpan sama sekali? | 90 hari / 30 / 180 | **90 hari** — cukup untuk sanggahan (24 jam) & penanganan Admin (PLAN-07), sesuai NFR-06 |
-| KP2-13 | Kirim notifikasi ke pedagang saat Admin mengubah lapaknya (digabung paling sering 1 per 10 menit)? | Ya / tidak | **Ya** — BP-09 M0; pedagang tidak kaget dagangannya berubah |
-| KP2-14 | Nama tempat otomatis dari geocoder bawaan HP + cadangan nama kelurahan; **tanpa** layanan geocoding berbayar di server? | Ya / pakai Google Geocoding API server | **Ya** — tanpa biaya & kunci tambahan; nama bisa diubah |
-| KP2-15 | Saat Istirahat mode Keliling, HP tetap mengirim lokasi (pin tetap tampil berlabel Istirahat)? | Ya / berhenti kirim (pin hilang setelah 10 menit) | **Ya** — sesuai S2 "tetap tampil" |
-| KP2-16 | Sebelum token login ada: kerjakan migration, domain, job, portal Admin, UI app dengan data palsu, dan prototipe lokasi di HP; **tanpa** jalan pintas login di server? | Setuju / tunggu token | **Setuju** (§0.4) |
-
-Asumsi teknis (tidak perlu keputusan pemilik, boleh dikoreksi tim): batas 200 produk / 5 foto / 10 tempat sebagai konfigurasi; harga Rp100–Rp10.000.000; ongkir maks. Rp50.000; tabel posisi live terpisah tanpa index lat/lng; visibilitas tanpa job; penomoran E21–E29/E40–E51, H16–H29, W13–W15.
+| PT2-01 | Crate pengolah gambar untuk decode/resize/encode di server (belum ada di proyek) | Rust murni (mis. `image`), tanpa library sistem agar build & deploy tetap sederhana | kl-api |
+| PT2-02 | Produksi: bucket S3 terpisah untuk publik vs privat, atau satu bucket dengan kebijakan publik-read per prefiks `media/` | **Bucket terpisah** lebih aman (RK2-12); satu bucket + prefiks boleh bila penyedia membatasi jumlah bucket | kl-devops |
 
 ---
 
@@ -815,8 +851,8 @@ Asumsi teknis (tidak perlu keputusan pemilik, boleh dikoreksi tim): batas 200 pr
 
 | # | Skenario | Hasil yang diharapkan |
 |---|---|---|
-| U2-01 | Tambah produk nama + harga + 1 foto; tanpa foto (KP2-02 b); nama 1 huruf; harga 50 / 10.000.001 / "abc" | 201 / 201 + "Belum ada foto" / 422 / 422 |
-| U2-02 | Unggah 6 foto; foto 6 MB; foto ber-EXIF lokasi | 422 `BATAS_TERCAPAI` / 413 / tersimpan tanpa EXIF, dikompres + thumbnail |
+| U2-01 | Tambah produk nama + harga + 1 foto; tanpa foto (KPT-136); nama 1 huruf; harga 50 / 10.000.001 / "abc" | 201 / 201 + "Belum ada foto", E32 `photo_urls: []` / 422 / 422 |
+| U2-02 | Unggah 6 foto; foto 6 MB; foto ber-EXIF lokasi; file bukan gambar berekstensi .jpg | 422 `BATAS_TERCAPAI` / 413 / salinan 640 & 160 px tanpa EXIF / 422 `errors.photos` |
 | U2-03 | Produk ke-201 | 422 `BATAS_TERCAPAI` |
 | U2-04 | Geser Habis lalu Tersedia; Berhenti & Mulai Jualan lagi | Status bertahan; terlihat di E32 PLAN-03 setelah ≤ 15 detik |
 | U2-05 | Hitung stok nyala, isi 0 → isi 5; geser Habis saat stok 5 | Habis otomatis → Tersedia otomatis; Habis manual tetap boleh |
@@ -837,7 +873,17 @@ Asumsi teknis (tidak perlu keputusan pemilik, boleh dikoreksi tim): batas 200 pr
 | U2-15 | Pengaturan: ongkir 60.000; radius 0,3 / 2,5 / null; `show_contact` mati | 422 / 422, 200, 200 (pakai parameter); PLAN-03 E31 `contact_available false` |
 | U2-16 | Matikan "Saya bisa mengantar" saat sesi dengan "Bisa antar sekarang" nyala | `delivery_available_now` ikut mati seketika |
 | U2-17 | Portal W13–W15 oleh Admin | Tercatat `tbh_audit_logs`; app menandai "Diubah Admin"; satu push gabungan per 10 menit |
-| U2-18 | Pedagang mencoba ubah nama usaha lewat API (KP2-04 b) | Tidak ada field; H24 mengarah ke WhatsApp Admin |
+| U2-18 | Pedagang mencoba ubah nama usaha lewat API (KPT-138) | Tidak ada field; H24 mengarah ke WhatsApp Admin |
+
+**[02a] Foto publik (KPT-158)**
+
+| # | Skenario | Hasil |
+|---|---|---|
+| U2-19 | Admin/pedagang mengunggah foto lapak JPG 4000×3000 ber-EXIF GPS; PNG 500×300; WEBP. Lalu buka E30 & E31 | Terbentuk salinan publik 640×480 & 160×120 (PNG 500×300 → 500×300 & 160×96, tidak diperbesar), JPEG, **tanpa EXIF/GPS** (cek dengan alat baca metadata); E30 `stall_photo_url` = URL 160 px, E31 `stall_photo_url` = URL 640 px, keduanya bisa diunduh tanpa login; asli tetap di `sellers/stall` privat |
+| U2-56 | **Keamanan folder privat:** tebak/akses langsung path privat (`/storage/…/sellers/ktp/…`, `/media/../private/…`, path asli `sellers/stall/…`, URL S3 tanpa prefiks `media/`); cari path privat di semua respons API publik | Semua 404/403; tidak ada respons publik yang memuat `ktp_photo_path`, `stall_photo_path`, atau path privat lain; listing folder `/media/` mati |
+| U2-57 | Ganti foto lapak (H24/E51b) & hapus foto produk | URL baru di E30/E31/E32 setelah cache habis; URL lama masih terbuka ≤ 5 menit lalu 404 (J2-05); asli privat lama terhapus; audit tercatat |
+| U2-58 | Jalankan `media:buat-salinan` pada data PLAN-01 (lapak & tempat yang sudah ada, 1 file rusak); jalankan lagi | Semua lapak/tempat punya salinan kecuali yang rusak (tercatat, perintah tidak berhenti); jalan kedua tidak membuat salinan ganda; asli privat tempat dikosongkan, asli lapak tetap |
+| U2-59 | Lapak belum punya salinan (sebelum perintah) | E30/E31 `stall_photo_url: null` → app menampilkan ilustrasi gerobak (PLAN-03 AT3-20) |
 
 **[02b] Sesi & mode**
 
@@ -897,10 +943,12 @@ Prasyarat tetap PLAN-01 D00: server lama hanya uji coba internal dengan data dum
 | D2-01 | Migration §5.1 (02a) dan §5.2 (02b) — boleh dideploy terpisah sesuai paket; tanpa PostGIS, tanpa superuser; seed alasan `PRODUK_SEMBUNYI` idempoten |
 | D2-02 | `.env` / `.env.example` (tanpa nilai rahasia): `CATALOG_MAX_PRODUCTS=200`, `CATALOG_MAX_PHOTOS=5`, `SPOTS_MAX_ACTIVE=10`, `LOCATION_MIN_INTERVAL_SECONDS=10`, `SESSION_REMINDER_MINUTES=10`, `SESSION_EVENT_RETENTION_DAYS=90`, `ADMIN_CHANGE_NOTIFY_MINUTES=10` (nama akhir mengikuti kl-api). Parameter W09 tetap 39 |
 | D2-03 | Cron `schedule:run` tiap menit sudah ada (PLAN-01 D06); pastikan J2-01..J2-04 terdaftar dan tercatat jalan; worker antrian aktif untuk push |
-| D2-04 | Penyimpanan foto publik: folder produk & tempat (lokal dev, S3-compatible produksi), batas Nginx `client_max_body_size` cukup untuk 5 foto per permintaan (≥ 26m untuk E41/E42, atau batasi per foto di app) — sesuaikan D07 PLAN-01 |
+| D2-04 | Penyimpanan foto publik: folder `media/` lapak, produk & tempat (lokal dev, S3-compatible produksi; lihat D2-11), batas Nginx `client_max_body_size` cukup untuk 5 foto per permintaan (≥ 26m untuk E41/E42, atau batasi per foto di app) — sesuaikan D07 PLAN-01 |
 | D2-05 | Nginx/aplikasi: body E24 tidak dicatat; batas laju E24 sesuai §7 |
 | D2-06 | **Play Console app Pedagang:** deklarasi **lokasi latar** (teks H20 + video demo geofence Mangkal + alasan inti: tahu pedagang pindah tempat), deklarasi **foreground service tipe `location`** (Android 14+), formulir Data Safety (lokasi tepat, dikirim ke server, ditampilkan ke pembeli saat berjualan, tidak dijual); kebijakan privasi memuat penjelasan lokasi pedagang |
 | D2-07 | Manifest app Pedagang: `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION`, `ACCESS_BACKGROUND_LOCATION`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_LOCATION`, `POST_NOTIFICATIONS`; app Pembeli **tidak** mendapat izin latar |
 | D2-08 | `sesi:simulasi` dan seeder DU2 hanya dev/staging, tidak terdaftar di seed produksi |
 | D2-09 | Uji pasca-deploy: Mulai/Berhenti dari HP flavor dev lewat HTTPS, J2-01 menutup sesi uji, RAM & beban tulis setelah U2-62, 3 aplikasi lain tetap normal |
 | D2-10 | Rollback: migration 02b dapat di-rollback di staging; di produksi aktifkan fitur sesi hanya setelah app Pedagang versi pendukung terbit (`APP_MIN_VERSION_MERCHANT`) |
+| D2-11 | **Foto publik terpisah dari privat (KPT-158):** lokal/server sendiri — Nginx `location /media/ { alias …/storage/app/public/media/; }` **hanya** untuk folder itu, tanpa `autoindex`, `Cache-Control: public, max-age=31536000, immutable` (nama file acak & berganti saat diganti), hanya `GET/HEAD`; **tidak ada** location yang menunjuk `storage/app/private` atau `storage/` secara umum. Produksi S3-compatible — publik-read **hanya** untuk prefiks `media/` (lebih aman: bucket publik terpisah, PT2-02); objek privat (`sellers/ktp`, `sellers/stall`) tanpa ACL publik dan hanya dibaca aplikasi. `.env.example` (tanpa nilai rahasia): `MEDIA_PUBLIC_DISK`, `MEDIA_PUBLIC_URL`, `MEDIA_THUMB_SIZES=640,160` (nama akhir mengikuti kl-api). Verifikasi U2-56 di belakang Nginx sungguhan sebelum uji coba |
+| D2-12 | **Urutan rilis foto:** migration kolom publik §5.1 → deploy kode → jalankan sekali `media:buat-salinan` (aman diulang) → cek log yang gagal → baru aktifkan pengisian URL di E30/E31. Rollback: kolom publik boleh dikosongkan (E30/E31 kembali null, app memakai ilustrasi) tanpa menyentuh foto privat |
