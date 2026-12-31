@@ -2,10 +2,11 @@
 
 | | |
 |---|---|
-| Status | **Draf — menunggu keputusan pemilik KP3-01..KP3-14 (§12)** |
-| Versi | 1.0 (2026-12-31) |
+| Status | **Disetujui** — KP3-01..KP3-14 diputuskan pemilik 2026-12-31 sesuai rekomendasi analis (KPT-121..KPT-134, §12). Belum mulai implementasi |
+| Versi | **1.1 (2026-12-31)** |
+| Riwayat | 1.1 (2026-12-31): KP3-01..14 DIPUTUSKAN (KPT-121..134), label "menunggu pemilik" dihapus dari §3.2 dst., KP3-12 mengonfirmasi posisi pedagang keliling tetap persis, rujukan ke [PLAN-02](PLAN-02-lapak.md) untuk antarmuka C3-01..C3-05, catatan BUG-005 · 1.0 (2026-12-31): draf awal |
 | Ukuran | M (Tahap A ≈ S; Tahap B menunggu PLAN-02) |
-| Ketergantungan | PLAN-01 (selesai sebagian: endpoint publik, batas laju tamu, `tbm_seller_spots`, `tbm_areas`); **PLAN-02 Lapak** (sesi, lokasi live, jadwal, katalog — belum direncanakan); token login (KPT-119) hanya untuk E33 |
+| Ketergantungan | PLAN-01 (selesai sebagian: endpoint publik, batas laju tamu, `tbm_seller_spots`, `tbm_areas`); **[PLAN-02 Lapak](PLAN-02-lapak.md)** (sesi, lokasi live, jadwal, katalog — direncanakan 2026-12-31, memuat C3-01..C3-05 di PLAN-02 §5.4); token login (KPT-119) hanya untuk E33 |
 | Acuan | [USER_REQUIREMENTS.md](USER_REQUIREMENTS.md) v1.4 · [USER_STORY.md](USER_STORY.md) · [ROADMAP.md](ROADMAP.md) §1.3–1.5 · [PLAN-01](PLAN-01-fondasi.md) v1.5 (§5, §7.1, §7.1a, §5.4, §12.3) · [BP-04](../bpmn/BP-04-cari-pedagang.md) · [STATUS_FLOW](../bpmn/STATUS_FLOW.md) §3 · [DECISION_LOG](../update-logs/DECISION_LOG.md) KPT-107, 108, 117, 118, 119 · [DESIGN_SYSTEM](../uiux/DESIGN_SYSTEM.md) §6, §12.4 · mockup `21-plan01-app-pembeli.html` · `web/kakilima/openapi/openapi.yaml` 0.3.1 |
 | Pelaksana | kl-uiux-expert → kl-api (spec dulu) → kl-db → kl-api → kl-mobile (app Pembeli + `kakilima_core`) → kl-qa → kl-tech-writer → kl-devops |
 
@@ -40,7 +41,7 @@ Pembeli (tamu maupun sudah masuk) membuka app Pembeli dan langsung melihat **pet
 
 | Bagian | Bisa sekarang? | Catatan |
 |---|---|---|
-| Keputusan pemilik §12 (KP3) | **Ya** | Paling cepat memberi kepastian; beberapa memengaruhi PLAN-02 |
+| Keputusan pemilik §12 (KP3) | **Selesai** | Diputuskan 2026-12-31 (KPT-121..134) |
 | Mockup H06 (isi), H30, H32, H33 + bentuk pin "Biasanya di sini" & Istirahat | **Ya** | kl-uiux-expert; data contoh boleh fiktif |
 | Kontrak API E30–E33 di `openapi.yaml` (versi 0.4.0) | **Ya** | Bentuk respons di §7 tidak bergantung nama kolom PLAN-02; field yang datanya belum ada diberi nilai kosong/`null` yang sah |
 | **Tahap A backend**: E30 & E31 dengan data PLAN-01 saja — pedagang TERVERIFIKASI yang punya tempat mangkal tersimpan tampil sebagai **"Biasanya di sini"** (presence `USUAL`); kata kunci pada nama lapak & kategori; filter kategori, radius, cara jualan (berdasar tipe lapak) | **Ya** | Memberi hasil nyata: Admin sudah bisa mendaftarkan pedagang + titik mangkal di W04, jadi peta pembeli langsung berisi |
@@ -65,7 +66,7 @@ Pembeli (tamu maupun sudah masuk) membuka app Pembeli dan langsung melihat **pet
 
 ```mermaid
 flowchart LR
-    K["KP3 dijawab pemilik"] --> P2["kl-system-analyst menulis PLAN-02<br/>(segera, memuat antarmuka C3-01..C3-05)"]
+    K["KP3 diputuskan 2026-12-31"] --> P2["kl-system-analyst menulis PLAN-02<br/>(selesai 2026-12-31, memuat antarmuka C3-01..C3-05)"]
     K --> UX["kl-uiux: mockup PLAN-03"]
     K --> SPEC["kl-api: spec 0.4.0 E30-E33"]
     SPEC --> A["Tahap A: E30/E31 data PLAN-01<br/>+ app Pembeli peta, cari, Detail Lapak"]
@@ -78,8 +79,8 @@ flowchart LR
     C --> M2
 ```
 
-Rekomendasi analis (KP3-13):
-1. **PLAN-02 direncanakan sekarang juga, sebelum implementasi PLAN-03 Tahap B.** PLAN-02 berukuran L dan menjadi jalur kritis M2; perencanaannya tidak perlu menunggu PLAN-03. PLAN-02 wajib memenuhi antarmuka data §5.2 (C3-01..C3-05) agar PLAN-03 tidak perlu diubah ulang.
+Urutan kerja (**DIPUTUSKAN KP3-13, KPT-133**):
+1. **PLAN-02 direncanakan sekarang juga, sebelum implementasi PLAN-03 Tahap B.** PLAN-02 berukuran L dan menjadi jalur kritis M2; perencanaannya tidak perlu menunggu PLAN-03. PLAN-02 wajib memenuhi antarmuka data §5.2 (C3-01..C3-05) agar PLAN-03 tidak perlu diubah ulang. *(v1.1: sudah ditulis — [PLAN-02-lapak.md](PLAN-02-lapak.md) §5.4 memetakan C3-01..C3-05.)*
 2. **PLAN-03 Tahap A dikerjakan paralel** dengan perencanaan & awal implementasi PLAN-02 (sesuai ROADMAP §1.1 "PLAN-02 dan PLAN-03 boleh paralel sebagian"). Hasilnya: peta pembeli berisi data nyata dari pedagang yang didaftarkan Admin, dan layar pembeli sudah teruji sebelum sesi jualan ada.
 3. Tahap B dimulai begitu migration + API sesi PLAN-02 tersedia (tidak perlu menunggu seluruh UI app Pedagang PLAN-02 selesai; data sesi bisa disuntik lewat seeder dev).
 4. Tahap C mengikuti token login; bila token resmi tidak terbit sampai 11 Jan 2027, token buatan sendiri (KPT-119) juga membuka Tahap C.
@@ -106,7 +107,9 @@ Pembeli perlu tahu **siapa berjualan di dekatnya sekarang, menjual apa, dan di m
 | NFR-02, 05, 06 | Kinerja, HP kelas bawah, privasi | §5.4, AT3-17..AT3-19 |
 | BP-04 | Proses cari pedagang | §4 |
 
-**Catatan T5–T7:** ROADMAP §1.3 mewajibkan T5–T7 dijawab sebelum PLAN-03. Ketiganya **sudah diputuskan 2026-11-20 (R22)**: T5 "x% pesanan selesai" tampil setelah ≥ `amn.tampil_penyelesaian_min_pesanan` (10) pesanan diterima, sebelumnya "Pedagang baru"; T6 tombol telepon/WA tampil di Detail Lapak sebelum ada pesanan, bisa dimatikan pedagang, default tampil; T7 satu ilustrasi gerobak umum di rilis 1. Plan ini memakainya apa adanya (AT3-14, AT3-15, AT3-20). Usulan untuk kl-tech-writer: catatan ROADMAP §1.3 baris PLAN-03 diberi keterangan "T5–T7 selesai (R22)".
+**Catatan T5–T7:** ROADMAP §1.3 mewajibkan T5–T7 dijawab sebelum PLAN-03. Ketiganya **sudah diputuskan 2026-11-20 (R22)**: T5 "x% pesanan selesai" tampil setelah ≥ `amn.tampil_penyelesaian_min_pesanan` (10) pesanan diterima, sebelumnya "Pedagang baru"; T6 tombol telepon/WA tampil di Detail Lapak sebelum ada pesanan, bisa dimatikan pedagang, default tampil; T7 satu ilustrasi gerobak umum di rilis 1. Plan ini memakainya apa adanya (AT3-14, AT3-15, AT3-20). *(v1.1)* Catatan ROADMAP §1.3 baris PLAN-03 sudah diberi keterangan "T5–T7 sudah diputuskan 2026-11-20 (R22)".
+
+**Catatan BUG-005 (v1.1):** perbaikan BUG-005 (varian teks pesan WhatsApp saat `kontak.wa_admin` kosong) **tidak relevan** untuk PLAN-03 — itu pesan tautan aplikasi jalur A di PLAN-01 §8.1 dan dicatat di sana. Teks WhatsApp PLAN-03 (E33, KPT-130) tidak memuat kontak Admin.
 
 ---
 
@@ -160,34 +163,34 @@ Pembeli perlu tahu **siapa berjualan di dekatnya sekarang, menjual apa, dan di m
 | BR-WKT-04 | Label zona untuk pembeli beda zona | AT3-12 |
 | BR-AMN-03 | Pembeli diblokir tetap bisa melihat peta & katalog | Tidak ada pemeriksaan blokir di E30–E32 |
 
-### 3.2 Aturan turunan PLAN-03 (usulan analis — yang bersifat bisnis ditandai KP3 dan menunggu pemilik)
+### 3.2 Aturan turunan PLAN-03 (aturan bisnis bertanda KP3 sudah diputuskan pemilik 2026-12-31; sisanya keputusan analis yang dapat dikoreksi tim)
 
 | ID | Aturan |
 |---|---|
 | AT3-01 | **Lapak yang boleh tampil** di E30–E33: `verification_status = TERVERIFIKASI`, profil tidak dihapus, akun pemilik tidak dinonaktifkan (`tbm_users.deactivated_at IS NULL`, AT-08), kategori boleh nonaktif (AT-09). Selain itu E31–E33 menjawab **404 `TIDAK_DITEMUKAN`** (tidak membedakan "ada tapi disembunyikan") |
 | AT3-02 | **Presence** (dihitung, **bukan status** — STATUS_FLOW tidak berubah): `LIVE` bila `selling_status ∈ {BERJUALAN, ISTIRAHAT}` **dan** posisi segar: mode KELILING → `location_at ≥ now − lokasi.sembunyi_menit`; mode MANGKAL → `left_spot_at IS NULL` **atau** `left_spot_at ≥ now − lokasi.pindah_sembunyi_menit`. Selain itu `USUAL` (bila punya tempat tersimpan dalam radius) atau tidak tampil. Parameter dibaca **saat permintaan** (parameter perilaku tampilan, AT-10 kalimat kedua) |
-| AT3-03 | **Lapak yang tersembunyi oleh BR-LOK-02/08** diperlakukan sama dengan **Tidak Berjualan** untuk pembeli: pin live hilang; bila punya tempat tersimpan dalam radius tampil sebagai "Biasanya di sini"; Detail Lapak menampilkan "Tidak sedang berjualan". Tidak ada penanda "lokasi usang" *(menunggu **KP3-02**)* |
-| AT3-04 | **Lapak tidak berjualan** (OFFLINE atau AT3-03) yang punya tempat mangkal tersimpan tampil di peta & daftar sebagai **"Biasanya di sini"** dengan pin redup, **setelah** semua lapak yang sedang berjualan *(menunggu **KP3-01**)*. Yang tidak punya tempat tersimpan tidak tampil di E30 (tetap bisa dibuka lewat E31 bila id diketahui) |
+| AT3-03 | **Lapak yang tersembunyi oleh BR-LOK-02/08** diperlakukan sama dengan **Tidak Berjualan** untuk pembeli: pin live hilang; bila punya tempat tersimpan dalam radius tampil sebagai "Biasanya di sini"; Detail Lapak menampilkan "Tidak sedang berjualan". Tidak ada penanda "lokasi usang" *(KP3-02, KPT-122)* |
+| AT3-04 | **Lapak tidak berjualan** (OFFLINE atau AT3-03) yang punya tempat mangkal tersimpan tampil di peta & daftar sebagai **"Biasanya di sini"** dengan pin redup, **setelah** semua lapak yang sedang berjualan *(KP3-01, KPT-121)*. Yang tidak punya tempat tersimpan tidak tampil di E30 (tetap bisa dibuka lewat E31 bila id diketahui) |
 | AT3-05 | **Satu baris per lapak.** `LIVE` memakai posisi live (Keliling: posisi terakhir; Mangkal: koordinat tempat yang sedang dipakai). `USUAL` memakai **tempat tersimpan terdekat** dengan pusat pencarian (jadwal hari ini didahulukan bila jaraknya sama ±50 m). Detail Lapak menampilkan **semua** tempat tersimpan (maks. 5, urut: jadwal cocok hari ini → utama → `last_used_at` terbaru) |
-| AT3-06 | **Pusat & radius.** Pusat = lokasi HP (izin "saat dipakai") atau titik pusat daerah H15. Radius pilihan **1 / 3 / 5 km**, awal `cari.radius_default_km` (3); server membatasi ke maks. **2 × `cari.radius_default_km`** (PLAN-01 §7.1a) tanpa error — nilai yang dipakai dikembalikan di `meta.radius_km` *(menunggu **KP3-06**)* |
+| AT3-06 | **Pusat & radius.** Pusat = lokasi HP (izin "saat dipakai") atau titik pusat daerah H15. Radius pilihan **1 / 3 / 5 km**, awal `cari.radius_default_km` (3); server membatasi ke maks. **2 × `cari.radius_default_km`** (PLAN-01 §7.1a) tanpa error — nilai yang dipakai dikembalikan di `meta.radius_km` *(KP3-06, KPT-126)* |
 | AT3-07 | **Urutan:** `LIVE` lebih dulu, lalu `USUAL`; di dalam tiap kelompok urut jarak naik; jarak sama → `business_name` (UR-CARI-04). Peta dan daftar memakai hasil yang sama |
 | AT3-08 | **Batas hasil:** maks. **50** lapak per permintaan (§7.1a). Tanpa paginasi halaman: peta butuh semua pin sekaligus dan data bergerak membuat paginasi offset tidak konsisten. Bila lebih dari 50, `meta.has_more = true` dan app menampilkan "Menampilkan 50 terdekat — perkecil radius atau tambah kata kunci" |
-| AT3-09 | **Kata kunci:** 2–40 huruf setelah dirapikan (huruf kecil, spasi ganda → satu, tanpa tanda baca di tepi). Cocok bila terkandung (`ILIKE %q%`) di **nama lapak**, **nama kategori**, atau **nama produk** yang tidak dihapus & tidak disembunyikan Admin (produk: Tahap B). Kata kunci **tidak** dicocokkan ke nama tempat/daerah di rilis 1 (pencarian sudah berpusat lokasi) *(menunggu **KP3-11**)*. Produk yang cocok dikembalikan sebagai `matched_products` (maks. 3 nama) agar pembeli tahu alasannya ("Ada: Bakso urat") |
-| AT3-10 | **"Bisa diantar"** (penanda di kartu & filter) = presence `LIVE` **dan** `selling_status = BERJUALAN` (bukan Istirahat) **dan** `delivery_enabled` **dan** `delivery_available_now` **dan** jarak ≤ `delivery_radius_km` (null → `pesanan.radius_antar_default_km`). Lapak `USUAL` tidak pernah "bisa diantar". Jarak memakai pusat yang dibulatkan (AT3-17) sehingga hanya petunjuk; PLAN-04 memvalidasi ulang dengan titik antar sebenarnya *(menunggu **KP3-05**)* |
-| AT3-11 | **Filter cara jualan** (Semua / Keliling / Mangkal): `LIVE` disaring berdasar **mode saat ini**; `USUAL` berdasar **tipe lapak** (`KEDUANYA` cocok dengan keduanya) — tafsiran BP-04 v1.2 *(menunggu **KP3-03**)* |
+| AT3-09 | **Kata kunci:** 2–40 huruf setelah dirapikan (huruf kecil, spasi ganda → satu, tanpa tanda baca di tepi). Cocok bila terkandung (`ILIKE %q%`) di **nama lapak**, **nama kategori**, atau **nama produk** yang tidak dihapus & tidak disembunyikan Admin (produk: Tahap B). Kata kunci **tidak** dicocokkan ke nama tempat/daerah di rilis 1 (pencarian sudah berpusat lokasi) *(KP3-11, KPT-131)*. Produk yang cocok dikembalikan sebagai `matched_products` (maks. 3 nama) agar pembeli tahu alasannya ("Ada: Bakso urat") |
+| AT3-10 | **"Bisa diantar"** (penanda di kartu & filter) = presence `LIVE` **dan** `selling_status = BERJUALAN` (bukan Istirahat) **dan** `delivery_enabled` **dan** `delivery_available_now` **dan** jarak ≤ `delivery_radius_km` (null → `pesanan.radius_antar_default_km`). Lapak `USUAL` tidak pernah "bisa diantar". Jarak memakai pusat yang dibulatkan (AT3-17) sehingga hanya petunjuk; PLAN-04 memvalidasi ulang dengan titik antar sebenarnya *(KP3-05, KPT-125)* |
+| AT3-11 | **Filter cara jualan** (Semua / Keliling / Mangkal): `LIVE` disaring berdasar **mode saat ini**; `USUAL` berdasar **tipe lapak** (`KEDUANYA` cocok dengan keduanya) — tafsiran BP-04 v1.2 *(KP3-03, KPT-123)* |
 | AT3-12 | **Jadwal "Biasanya di sini"** dikirim dalam jam setempat lapak + `timezone` + `timezone_label`; app menampilkan label zona hanya bila zona HP berbeda (BR-WKT-04). Ringkas per hari ("Sen–Jum 16.00–21.00", hari ini ditebalkan). Tanpa jadwal: **"Jadwal tidak tetap"** |
 | AT3-13 | **Istirahat:** tetap tampil (STATUS_FLOW S2) dengan chip "Istirahat" dan teks "Belum menerima pesanan"; pin memakai bentuk mode + tanda istirahat (kl-uiux) |
 | AT3-14 | **Tingkat penyelesaian:** bila pesanan diterima sepanjang waktu < `amn.tampil_penyelesaian_min_pesanan` → "Pedagang baru"; selain itu "x% pesanan selesai · dari n pesanan" (BR-AMN-06). Sampai PLAN-04 selesai, semua lapak "Pedagang baru" (`completion.is_new = true`) |
-| AT3-15 | **Kontak:** E30–E32 **tidak pernah** memuat nomor HP (siapa pun pemanggilnya), hanya `contact_available` (= `show_contact`). Nomor hanya lewat **E33** (token scope `pembeli`). Tamu mengetuk Telepon/WA → lembar "Masuk dulu" → setelah login kembali ke Detail Lapak dan aksi dilanjutkan (AT-20, KPT-118). `show_contact = false` → tombol tidak tampil |
+| AT3-15 | **Kontak:** E30–E32 **tidak pernah** memuat nomor HP (siapa pun pemanggilnya), hanya `contact_available` (= `show_contact`). Nomor hanya lewat **E33** (token scope `pembeli`). Tamu mengetuk Telepon/WA → lembar "Masuk dulu" → setelah login kembali ke Detail Lapak dan aksi dilanjutkan (AT-20, KPT-118). `show_contact = false` → tombol tidak tampil. Selama token login belum ada (KPT-119), tombol Telepon/WA **disembunyikan** dan otomatis tampil di Tahap C *(KP3-14, KPT-134)* |
 | AT3-16 | **Tamu vs masuk:** E30–E32 memberi respons **identik** untuk tamu dan pembeli yang masuk (token diabaikan), sehingga bisa di-cache bersama. Batas laju memakai **bucket jelajah tamu** yang sama dengan E09/E10/E19 (D-26) untuk semua pemanggil |
-| AT3-17 | **Privasi pembeli:** server **membulatkan pusat pencarian ke 3 desimal** (± 110 m) sebelum menghitung & menyimpan cache, dan **tidak menyimpan / mencatat ke log** koordinat pembeli (query string E30/E31 dikecualikan dari log akses Nginx & aplikasi, atau log tanpa query). Jarak ditampilkan dibulatkan: < 1 km kelipatan 50 m ("± 150 m", minimum "< 100 m"), ≥ 1 km satu desimal ("1,2 km") *(menunggu **KP3-12**)* |
-| AT3-18 | **Privasi pedagang:** posisi live hanya untuk presence `LIVE`; tidak ada riwayat; ketelitian sama untuk semua pemanggil (PLAN-01 §7.1a butir 6). **Tidak** mengirim waktu posisi terakhir ("diperbarui 2 menit lalu") — konsisten dengan R3 tanpa penanda usang *(menunggu **KP3-08**)* |
-| AT3-19 | **Pembaruan:** saat layar peta / Detail Lapak terbuka di depan, app memanggil ulang setiap `meta.refresh_after_s` (15 detik) **hanya bila ada lapak `LIVE` Keliling** di hasil; berhenti saat app di latar. Geser peta tidak memanggil otomatis — muncul tombol **"Cari di area ini"** (menahan beban & batas laju). Rilis 1 memakai polling untuk semua pembeli; Reverb menyusul bila U89 lulus dan dibutuhkan *(menunggu **KP3-09**)* |
+| AT3-17 | **Privasi pembeli:** server **membulatkan pusat pencarian ke 3 desimal** (± 110 m) sebelum menghitung & menyimpan cache, dan **tidak menyimpan / mencatat ke log** koordinat pembeli (query string E30/E31 dikecualikan dari log akses Nginx & aplikasi, atau log tanpa query). Jarak ditampilkan dibulatkan: < 1 km kelipatan 50 m ("± 150 m", minimum "< 100 m"), ≥ 1 km satu desimal ("1,2 km") *(KP3-12, KPT-132 — sekaligus mengonfirmasi posisi pedagang keliling dikirim persis, PLAN-01 §7.1a butir 6)* |
+| AT3-18 | **Privasi pedagang:** posisi live hanya untuk presence `LIVE`; tidak ada riwayat; ketelitian sama untuk semua pemanggil (PLAN-01 §7.1a butir 6). **Tidak** mengirim waktu posisi terakhir ("diperbarui 2 menit lalu") — konsisten dengan R3 tanpa penanda usang *(KP3-08, KPT-128)* |
+| AT3-19 | **Pembaruan:** saat layar peta / Detail Lapak terbuka di depan, app memanggil ulang setiap `meta.refresh_after_s` (15 detik) **hanya bila ada lapak `LIVE` Keliling** di hasil; berhenti saat app di latar. Geser peta tidak memanggil otomatis — muncul tombol **"Cari di area ini"** (menahan beban & batas laju). Rilis 1 memakai polling untuk semua pembeli; Reverb menyusul bila U89 lulus dan dibutuhkan *(KP3-09, KPT-129)* |
 | AT3-20 | **Foto:** foto lapak (thumbnail) di kartu; bila tidak ada → satu ilustrasi gerobak umum (T7). Foto produk tidak ada → ilustrasi makanan pengganti (DESIGN_SYSTEM §8) |
-| AT3-21 | **Stok angka tidak ditampilkan** ke pembeli walau hitung stok menyala; cukup Tersedia/Habis *(menunggu **KP3-07**)* |
+| AT3-21 | **Stok angka tidak ditampilkan** ke pembeli walau hitung stok menyala; cukup Tersedia/Habis *(KP3-07, KPT-127)* |
 | AT3-22 | **Rute:** intent Google Maps (`google.navigation:` / URL `https://www.google.com/maps/dir/?api=1&destination=lat,lng`) ke posisi live (Keliling: posisi saat tombol diketuk, dengan toast "Pedagang keliling bisa berpindah") atau ke tempat mangkal. Tanpa API server. Google Maps tidak terpasang → buka di browser |
 | AT3-23 | **Daerah pembeli teks bebas (rincian T-01-g / KPT-117 / D-02):** H15 menambah isian opsional "Nama daerah Anda (boleh dikosongkan)" **setelah** daerah resmi dipilih. Disimpan hanya di HP. Baris Beranda: "Sekitar {teks bebas} · Ganti" bila diisi, selain itu "Sekitar {nama daerah resmi} · Ganti". Pusat peta **selalu** daerah resmi. Untuk tempat mangkal pedagang, label daerah = `custom_area_name` bila ada, selain itu nama kelurahan/kecamatan dari `area_code`, selain itu `address` |
-| AT3-24 | **Filter "Terima Open PO"** tidak ditampilkan sampai PLAN-05 (pola AT-27) *(menunggu **KP3-04**)* |
+| AT3-24 | **Filter "Terima Open PO"** tidak ditampilkan sampai PLAN-05 (pola AT-27) *(KP3-04, KPT-124)* |
 | AT3-25 | **Lapak dinonaktifkan / produk disembunyikan Admin** hilang dari hasil paling lambat setelah masa cache (≤ 15 detik). Detail Lapak yang sedang terbuka mendapat 404 pada pembaruan berikutnya → app menampilkan "Lapak ini sedang tidak tersedia" |
 
 ### 3.3 Keputusan visibilitas (ringkas)
@@ -204,7 +207,7 @@ flowchart TB
     E -->|Ya| L
     D -->|Tidak| U
     E -->|Tidak| U
-    U{"Punya tempat tersimpan dalam radius?"} -->|Ya| S["USUAL: pin redup 'Biasanya di sini'<br/>(AT3-03/04, menunggu KP3-01/02)"]
+    U{"Punya tempat tersimpan dalam radius?"} -->|Ya| S["USUAL: pin redup 'Biasanya di sini'<br/>(AT3-03/04, KPT-121/122)"]
     U -->|Tidak| N["Tidak tampil di E30; E31 tetap bisa dibuka"]
 ```
 
@@ -213,7 +216,7 @@ flowchart TB
 ## 4. Alur proses & status
 
 - **Tidak ada status baru.** `presence` (`LIVE` / `USUAL`) adalah nilai turunan untuk tampilan, sama seperti "visibilitas" di STATUS_FLOW §3; bukan status yang disimpan. STATUS_FLOW tidak perlu diubah.
-- BP-04 tetap berlaku. Setelah KP3 dijawab, kl-system-analyst memperbarui catatan BP-04 (filter cara jualan, perlakuan lapak tersembunyi, filter Open PO menyusul, kontak lewat login).
+- BP-04 tetap berlaku. *(v1.1)* Catatan BP-04 sudah diperbarui sesuai KP3 (filter cara jualan, perlakuan lapak tersembunyi, filter Open PO menyusul, kontak lewat login) tanpa mengubah alur.
 
 ```mermaid
 sequenceDiagram
@@ -258,7 +261,7 @@ PLAN-03 **tidak membuat tabel baru**. Usulan kecil:
 
 | # | Dari | Kebutuhan PLAN-03 | Catatan untuk perencana PLAN-02 / kl-db |
 |---|---|---|---|
-| C3-01 | PLAN-02 | Per lapak yang sedang sesi: `selling_mode` (`KELILING`/`MANGKAL`), posisi saat ini (lat, lng), `location_at` (waktu posisi terakhir diterima), `left_spot_at` (null bila tidak keluar radius / sudah dijawab), tempat yang sedang dipakai (`current_spot_id`) | **Usulan kinerja:** simpan posisi live di tabel sempit tersendiri (mis. `tbr_seller_live_locations`, satu baris per sesi aktif, dihapus saat S4) **tanpa** index pada lat/lng, agar pembaruan tiap 30 detik ringan (HOT update) dan pemindaian beberapa ribu baris aktif tetap cepat. Alternatif ROADMAP (kolom di `tbm_seller_profiles` + index) menulis ulang index setiap pembaruan posisi. Keputusan teknis kl-db di PLAN-02 |
+| C3-01 | PLAN-02 | Per lapak yang sedang sesi: `selling_mode` (`KELILING`/`MANGKAL`), posisi saat ini (lat, lng), `location_at` (waktu posisi terakhir diterima), `left_spot_at` (null bila tidak keluar radius / sudah dijawab), tempat yang sedang dipakai (`current_spot_id`) | **Usulan kinerja:** simpan posisi live di tabel sempit tersendiri (mis. `tbr_seller_live_locations`, satu baris per sesi aktif, dihapus saat S4) **tanpa** index pada lat/lng, agar pembaruan tiap 30 detik ringan (HOT update) dan pemindaian beberapa ribu baris aktif tetap cepat. Alternatif ROADMAP (kolom di `tbm_seller_profiles` + index) menulis ulang index setiap pembaruan posisi. *(v1.1)* PLAN-02 §5.2 mengusulkan `tbr_seller_live_positions` (satu baris per sesi aktif, tanpa index lat/lng); keputusan akhir kl-db setelah `EXPLAIN` |
 | C3-02 | PLAN-02 | `selling_status` benar-benar berubah oleh Mulai/Istirahat/Lanjut/Berhenti + auto selesai + nonaktif Admin | Sudah ada kolomnya |
 | C3-03 | PLAN-02 | `delivery_available_now` direset dari `delivery_enabled` setiap Mulai Jualan; `show_contact` bisa diubah di Pengaturan Lapak | Teks sakelar `show_contact` di app Pedagang sebaiknya menjelaskan: "Pembeli yang sudah masuk bisa menelepon / WA Anda dari halaman lapak" |
 | C3-04 | PLAN-02 | Jadwal per tempat: hari (1–7), jam mulai, jam selesai (jam lokal lapak), boleh beberapa baris per tempat; tempat bisa dihapus lunak | `tbm_seller_spot_schedules` |
@@ -513,7 +516,7 @@ Respons 200
   }
 }
 ```
-App membuka dialer (`tel:`) atau `whatsapp_url` sesuai tombol; nomor tidak disimpan di HP selain selama aksi. Batas laju khusus: 30/jam dan 100/hari per akun (konfigurasi teknis), di samping 60/menit per token.
+Teks awal WhatsApp "Halo {nama lapak}, saya lihat lapak Anda di KAKI LIMA." (KP3-10, KPT-130). App membuka dialer (`tel:`) atau `whatsapp_url` sesuai tombol; nomor tidak disimpan di HP selain selama aksi. Batas laju khusus: 30/jam dan 100/hari per akun (konfigurasi teknis), di samping 60/menit per token.
 
 | HTTP | Kode | Pesan |
 |---|---|---|
@@ -578,7 +581,7 @@ DB3-3 + skenario tetap: 1 lapak Keliling live segar, 1 Keliling posisi 11 menit 
 | `doc/bpmn/STATUS_FLOW.md` | Tidak berubah (presence bukan status) | — |
 | `doc/project-plan/ROADMAP.md` | Status PLAN-03, catatan T5–T7 selesai, ketergantungan Tahap A/B/C | kl-tech-writer |
 | `doc/uiux/DESIGN_SYSTEM.md` | Pin USUAL/Istirahat, cluster, lembar daftar, kartu lapak (§6 baris "Belum") | kl-uiux-expert |
-| PLAN-02 (belum ditulis) | Wajib memuat C3-01..C3-05 | kl-system-analyst |
+| [PLAN-02](PLAN-02-lapak.md) *(v1.1: ditulis 2026-12-31)* | Memuat C3-01..C3-05 (PLAN-02 §5.4) | kl-system-analyst |
 | PLAN-04 | Memakai E31 sebagai sumber Detail Lapak + menambah tombol Pesan; C3-06 | kl-system-analyst |
 | **BUG-001** (trusted proxy) | Batas laju per IP E30–E32 tidak berfungsi di belakang Nginx sampai BUG-001 diperbaiki → **wajib tutup sebelum uji coba PLAN-03 di server** | kl-api / kl-devops |
 
@@ -586,7 +589,7 @@ DB3-3 + skenario tetap: 1 lapak Keliling live segar, 1 Keliling posisi 11 menit 
 
 | # | Risiko | Dampak | Mitigasi |
 |---|---|---|---|
-| RK3-01 | PLAN-02 belum direncanakan → Tahap B mundur, M2 terlambat | Tinggi | Rencanakan PLAN-02 segera (§0.5); antarmuka C3 dikunci lebih dulu; Tahap A berjalan paralel |
+| RK3-01 | Implementasi PLAN-02 terlambat → Tahap B mundur, M2 terlambat | Tinggi | *(v1.1)* PLAN-02 sudah direncanakan dengan antarmuka C3 terkunci (PLAN-02 §5.4) dan migration + API sesi lebih dulu; Tahap A berjalan paralel |
 | RK3-02 | Scraping daftar & posisi pedagang lewat E30/E31 (id berurutan) | Sedang | Batas laju tamu, 50 hasil, radius maks., cache, tanpa nomor & riwayat (RK-22). Id berurutan tidak membuka data tambahan karena hanya lapak publik; pantau lonjakan per IP |
 | RK3-03 | Batas laju tidak efektif di server karena BUG-001 | Tinggi | Tutup BUG-001 sebelum deploy uji coba |
 | RK3-04 | CGNAT operator: banyak pembeli satu IP → 429 | Sedang | Batas per `X-Install-Id` lebih ketat dari per IP; nilai IP bisa dinaikkan (D-26); polling hanya bila perlu |
@@ -598,26 +601,26 @@ DB3-3 + skenario tetap: 1 lapak Keliling live segar, 1 Keliling posisi 11 menit 
 
 ---
 
-## 12. Keputusan yang dibutuhkan dari pemilik produk
+## 12. Keputusan pemilik produk — **DIPUTUSKAN 2026-12-31**
 
-T5–T7 sudah diputuskan (R22) dan tidak ditanyakan lagi. Kontak tamu sudah diputuskan (KPT-118). Butir berikut belum ada keputusannya:
+T5–T7 sudah diputuskan (R22) dan tidak ditanyakan lagi. Kontak tamu sudah diputuskan (KPT-118). *(v1.1)* Pemilik menyetujui **semua rekomendasi KP3-01..KP3-14** pada 2026-12-31; dicatat di [DECISION_LOG](../update-logs/DECISION_LOG.md) sebagai KPT-121..KPT-134. Kolom "Keputusan" = rekomendasi analis yang disetujui.
 
-| # | Pertanyaan | Pilihan | Rekomendasi analis |
-|---|---|---|---|
-| KP3-01 | Pedagang yang **tidak sedang berjualan** tapi punya tempat mangkal tersimpan ikut tampil di peta & daftar Beranda? | (a) Ya, pin redup "Biasanya di sini", di bawah yang sedang berjualan; (b) Hanya di Detail Lapak / saat hasil kosong; (c) Pilihan "Tampilkan yang tidak berjualan" | **(a)** — UR-CARI-05 & P3; peta tidak kosong di awal pilot (RM-4) dan Tahap A langsung berguna sebelum PLAN-02 |
-| KP3-02 | Pedagang yang **disembunyikan** BR-LOK-02/08 (lokasi tidak terkirim / belum menjawab "Anda pindah tempat?") diperlakukan bagaimana? | (a) Seperti Tidak Berjualan: tempat tersimpan tetap tampil sebagai "Biasanya di sini"; (b) Hilang sepenuhnya dari peta & daftar sampai lokasi kembali | **(a)** — pembeli tetap tahu tempat biasanya; tidak ada penanda usang (R3) dan tidak menghukum pedagang (PR-05). Posisi live tetap tidak tampil |
-| KP3-03 | Filter Keliling/Mangkal: yang berjualan berdasar mode saat ini, yang tidak berjualan berdasar tipe lapak (Keliling & Mangkal cocok keduanya)? | Ya / hanya mode saat ini | **Ya** (tafsiran BP-04 v1.2) |
-| KP3-04 | Filter "Terima Open PO" disembunyikan sampai PLAN-05? | Sembunyikan / tampil tanpa fungsi | **Sembunyikan** (pola AT-27) |
-| KP3-05 | Filter & penanda "Bisa diantar" hanya untuk pedagang yang **berjualan (bukan istirahat)**, sakelar "Bisa antar sekarang" menyala, dan pembeli dalam radius antar? | Ya / juga tampilkan yang istirahat | **Ya** — sesuai BR-PSN-01/03; yang istirahat tidak bisa dipesan |
-| KP3-06 | Pilihan radius 1 / 3 / 5 km, awal 3 km, batas server 6 km (2 × radius awal)? | Ya / pilihan lain | **Ya** — tiga pilihan cukup; 5 km sesuai NFR-02 |
-| KP3-07 | Bila pedagang menyalakan hitung stok, pembeli melihat angka sisa ("Sisa 3")? | Tidak / Ya | **Tidak** di rilis 1 — cukup Tersedia/Habis (UR-KAT-06); angka bisa membingungkan bila pedagang lupa memperbarui |
-| KP3-08 | Tampilkan kapan lokasi terakhir diperbarui ("2 menit lalu")? | Tidak / Ya | **Tidak** — konsisten R3 (tanpa penanda usang); lokasi > 10 menit memang sudah disembunyikan |
-| KP3-09 | Posisi pedagang keliling di peta pembeli diperbarui dengan polling 15 detik untuk semua pembeli di rilis 1 (WebSocket/Reverb menyusul bila perlu)? | Polling semua / Reverb untuk yang login | **Polling semua** — lebih sederhana, memenuhi NFR-01 (≤ 1 menit), tidak bergantung uji Reverb (T15) |
-| KP3-10 | Pesan WhatsApp ke pedagang terisi otomatis "Halo {nama lapak}, saya lihat lapak Anda di KAKI LIMA."? | Ya / kosong | **Ya** — pedagang langsung tahu asal pembeli |
-| KP3-11 | Kata kunci juga mencari nama tempat mangkal / nama daerah (mis. "SDN 3")? | Tidak di rilis 1 / Ya | **Tidak** — pencarian sudah berpusat lokasi; menambah hasil yang membingungkan |
-| KP3-12 | Lokasi pembeli dibulatkan ± 110 m di server dan tidak disimpan; jarak tampil "± 200 m" / "1,2 km"? | Ya / pakai titik persis | **Ya** — privasi pembeli (NFR-06) tanpa mengurangi kegunaan. Posisi pedagang keliling tetap persis (PLAN-01 §7.1a butir 6, mohon dikonfirmasi sekaligus) |
-| KP3-13 | Urutan kerja: PLAN-02 direncanakan **sekarang**, PLAN-03 Tahap A (peta berisi "Biasanya di sini" dari data Admin) dikerjakan **paralel**, Tahap B setelah data sesi PLAN-02 ada, Tahap C setelah token login? | Setuju / PLAN-03 menunggu PLAN-02 selesai | **Setuju** (§0.5) — hasil nyata paling cepat, sesuai ROADMAP §1.1 |
-| KP3-14 | Selama token login belum ada (KPT-119), tombol Telepon/WA di Detail Lapak disembunyikan (bukan tombol mati)? | Sembunyikan / tampil dengan "segera" | **Sembunyikan** (pola AT-27); otomatis tampil saat Tahap C |
+| # | Pertanyaan | Pilihan yang ada | Keputusan | KPT | Diterapkan di |
+|---|---|---|---|---|---|
+| KP3-01 | Pedagang yang **tidak sedang berjualan** tapi punya tempat mangkal tersimpan ikut tampil di peta & daftar Beranda? | (a) Ya, pin redup "Biasanya di sini", di bawah yang sedang berjualan; (b) Hanya di Detail Lapak / saat hasil kosong; (c) Pilihan "Tampilkan yang tidak berjualan" | **(a)** — UR-CARI-05 & P3; peta tidak kosong di awal pilot (RM-4) dan Tahap A langsung berguna sebelum PLAN-02 | KPT-121 | AT3-04, AT3-07, E30, H06 |
+| KP3-02 | Pedagang yang **disembunyikan** BR-LOK-02/08 diperlakukan bagaimana? | (a) Seperti Tidak Berjualan: tempat tersimpan tetap tampil "Biasanya di sini"; (b) Hilang sepenuhnya | **(a)** — tanpa penanda usang (R3), tidak menghukum pedagang (PR-05); posisi live tetap tidak tampil | KPT-122 | AT3-02, AT3-03, §3.3, U3-01, U3-03 |
+| KP3-03 | Filter Keliling/Mangkal: berjualan → mode saat ini; tidak berjualan → tipe lapak (Keliling & Mangkal cocok keduanya)? | Ya / hanya mode saat ini | **Ya** (tafsiran BP-04 v1.2) | KPT-123 | AT3-11, E30 `mode`, U3-13 |
+| KP3-04 | Filter "Terima Open PO" disembunyikan sampai PLAN-05? | Sembunyikan / tampil tanpa fungsi | **Sembunyikan** (pola AT-27) | KPT-124 | AT3-24, H30, U3-46 |
+| KP3-05 | "Bisa diantar" hanya untuk yang **berjualan (bukan istirahat)**, sakelar "Bisa antar sekarang" menyala, pembeli dalam radius antar? | Ya / juga yang istirahat | **Ya** — BR-PSN-01/03 | KPT-125 | AT3-10, U3-14 |
+| KP3-06 | Radius 1 / 3 / 5 km, awal 3 km, batas server 6 km? | Ya / pilihan lain | **Ya** | KPT-126 | AT3-06, E30, U3-17 |
+| KP3-07 | Pembeli melihat angka sisa stok bila hitung stok menyala? | Tidak / Ya | **Tidak** di rilis 1 — cukup Tersedia/Habis | KPT-127 | AT3-21, E32, U3-21 |
+| KP3-08 | Tampilkan kapan lokasi terakhir diperbarui? | Tidak / Ya | **Tidak** — konsisten R3 | KPT-128 | AT3-18, E30 |
+| KP3-09 | Polling 15 detik untuk semua pembeli di rilis 1 (Reverb menyusul bila perlu)? | Polling semua / Reverb untuk yang login | **Polling semua** — memenuhi NFR-01, tidak bergantung uji Reverb | KPT-129 | AT3-19, U3-41 |
+| KP3-10 | Pesan WhatsApp terisi "Halo {nama lapak}, saya lihat lapak Anda di KAKI LIMA."? | Ya / kosong | **Ya** | KPT-130 | E33 |
+| KP3-11 | Kata kunci juga mencari nama tempat / daerah? | Tidak di rilis 1 / Ya | **Tidak** | KPT-131 | AT3-09 |
+| KP3-12 | Lokasi pembeli dibulatkan ± 110 m dan tidak disimpan; jarak tampil kira-kira? | Ya / titik persis | **Ya**. **Dikonfirmasi sekaligus:** posisi pedagang keliling tetap dikirim persis (PLAN-01 §7.1a butir 6) | KPT-132 | AT3-17, AT3-18, U3-19, U3-34, D3-04 |
+| KP3-13 | Urutan kerja: PLAN-02 direncanakan sekarang, Tahap A paralel, Tahap B setelah data sesi PLAN-02, Tahap C setelah token? | Setuju / PLAN-03 menunggu PLAN-02 | **Setuju** | KPT-133 | §0.5; PLAN-02 ditulis 2026-12-31 |
+| KP3-14 | Selama token login belum ada, tombol Telepon/WA disembunyikan (bukan tombol mati)? | Sembunyikan / tampil "segera" | **Sembunyikan**; otomatis tampil di Tahap C | KPT-134 | AT3-15, RK3-08, U3-46 |
 
 Asumsi teknis (tidak perlu keputusan pemilik, boleh dikoreksi tim): batas 50 hasil tanpa paginasi (AT3-08), cache 15 detik, tanpa parameter sistem baru, id lapak berurutan dipakai apa adanya (RK3-02), penomoran E30+/H30+.
 

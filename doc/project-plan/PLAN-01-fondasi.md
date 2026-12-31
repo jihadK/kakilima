@@ -1187,6 +1187,7 @@ Contoh pesan mendesak (dipakai PLAN-04):
 | Variabel | `{nama}` nama pemilik, `{nama_usaha}`, `{play_store_url}` = tautan Play Store **app Pedagang** (`id.kakilima.merchant`, dari `.env`), `{nomor_hp_lokal}` format `0812-3456-7890`, `{kontak}` (`kontak.wa_admin`, K-13 diputuskan) |
 | Pencatatan | Klik tombol dicatat di `tbh_audit_logs` (`seller.whatsapp_link_opened`, admin, waktu). Tidak ada `message_logs` karena tidak lewat penyedia |
 | Catatan | Tidak berisi kode OTP atau kata sandi. Panjang pesan ≤ 1.000 karakter agar URL wa.me aman di semua browser |
+| `kontak.wa_admin` kosong *(2026-12-31, perbaikan BUG-005, sudah diimplementasi)* | Baris terakhir pesan menjadi **"Butuh bantuan? Balas pesan ini."** (bukan "WhatsApp Admin -."), karena pesan memang dikirim dari WhatsApp Admin sendiri |
 
 ### 8.2 OTP
 

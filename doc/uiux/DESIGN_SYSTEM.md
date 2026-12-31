@@ -1,6 +1,6 @@
 # KAKI LIMA — Design System
 
-**Status:** Draf v2.2 untuk review · 2026-11-18 (v2.1: Beranda Pedagang tanpa tab, layar penuh pesanan baru, Keliling/Mangkal, alamat pesanan diantar · v2.2: kartu sesi lebih ringkas, Lihat Rute, Batalkan pesanan)
+**Status:** Draf v2.3 untuk review · 2026-12-31 (v2.1: Beranda Pedagang tanpa tab, layar penuh pesanan baru, Keliling/Mangkal, alamat pesanan diantar · v2.2: kartu sesi lebih ringkas, Lihat Rute, Batalkan pesanan · v2.3: komponen peta & lapak untuk PLAN-03 — pin 4 jenis, cluster, lembar daftar, kartu lapak, chip filter aktif, kartu "Biasanya di sini", baris dagangan, bar bawah Detail Lapak tanpa Pesan)
 **Pemilik:** kl-uiux-expert
 **Palet warna:** **Disetujui pengguna** (palet v1 "Gerobak Hangat"). Bagian lain masih draf.
 
@@ -9,6 +9,7 @@
 | [mockup/00-tema-v2.html](mockup/00-tema-v2.html) | **Acuan saat ini.** Detail Lapak (pembeli) + Beranda Pedagang + Pesanan baru layar penuh + panel token, ikon, ilustrasi, tombol simulasi |
 | [mockup/00-tema-beranda-pedagang.html](mockup/00-tema-beranda-pedagang.html) | v1, disimpan untuk perbandingan |
 | [mockup/10-tema-web-dashboard.html](mockup/10-tema-web-dashboard.html) | **Web Admin:** Dashboard 1440×900 + panel token web (lihat §12) |
+| [mockup/23-plan03-cari-pembeli.html](mockup/23-plan03-cari-pembeli.html) | **PLAN-03 Cari:** panel komponen pin/cluster/kartu lapak (terang & gelap), H06 peta + lembar daftar, H30, H32, H33, H15. Spesifikasi: [SPEC-PLAN-03-cari.md](SPEC-PLAN-03-cari.md) |
 | [assets/ilustrasi-gerobak.svg](assets/ilustrasi-gerobak.svg) | Ilustrasi gerobak bakso & penjual (dapat dipakai ulang) |
 
 Token di dokumen ini menjadi acuan Flutter `ThemeData` (mobile) dan CSS variables (portal admin). `tokens.css` dibuat setelah v2 disetujui.
@@ -90,6 +91,17 @@ Hijau muda = latar lembut (masih berjalan); Hijau = latar pekat (tuntas). Chip "
 | Kulit | `#C98B5A`, bayangan `#B5764A` | Penjual |
 | Pola titik | `#F2A877` | Pola titik dekoratif (gema dari referensi) |
 
+### 2.5 Warna peta & pin *(v2.3)*
+
+| Token | Terang | Gelap | Kegunaan |
+|---|---|---|---|
+| `--pin-kel` | `#C2410C` | `#EA580C` | Pin Keliling live (ikon putih; cincin putih 3 dp memberi kontras terhadap peta) |
+| `--pin-mkl` | `#7C2D12` | `#9A3412` | Pin Mangkal live |
+| `--pin-rest` | `#D97706` | `#D97706` | Lencana Istirahat (= titik badge Kuning §2.3) |
+| `--pin-ring` | `#FFFFFF` | `#FFFFFF` | Cincin semua pin & lencana |
+| `--pin-usual-bg` / `-line` / `-ic` | `#FFFFFF` / `#8F7766` / `#6B5547` | `#211812` / `#A8978A` / `#E7D5C4` | Pin "Biasanya di sini"; garis ≥ 3:1 terhadap latar peta |
+| `--map-bg` / `-road` / `-road-edge` / `-park` / `-water` / `-label` | `#F3ECE2` / `#FFFFFF` / `#E2D4C3` / `#DCEFD9` / `#BFDDEB` / `#8F7766` | `#1E1915` / `#3A322B` / `#2A231E` / `#1C2B1E` / `#1B2C38` / `#A8978A` | Gaya peta (JSON style Google Maps) selaras palet; dipakai juga di mockup |
+
 ## 3. Tipografi
 
 **Font: Plus Jakarta Sans** (tetap dari v1). Font sans geometris modern yang dekat dengan gaya referensi, berlisensi OFL, dibuat studio Indonesia, dan angka/hurufnya jelas pada ukuran besar. Mengganti font tidak menambah nilai; cukup dibuat lebih tebal dan rapat pada judul hero (`letter-spacing -0.5px`). Cadangan: Roboto / system-ui.
@@ -103,7 +115,7 @@ Hijau muda = latar lembut (masih berjalan); Hijau = latar pekat (tuntas). Chip "
 | `title` | 20 / 28 | 800 | Judul bagian, tombol besar |
 | `body` | 18 / 26 | 400–800 | **Teks dasar app pedagang** |
 | `small` | 16 / 24 | 400–800 | **Teks dasar pembeli & admin**, deskripsi |
-| `caption` | 14 / 20 | 600–700 | Hanya label pendek: nama di thumbnail, "Diperbarui 1 menit lalu", nav |
+| `caption` | 14 / 20 | 600–700 | Hanya label pendek: nama di thumbnail, chip status, "Pedagang baru", nav. *(v2.3: "Diperbarui X menit lalu" tidak ditampilkan ke pembeli — KPT-128)* |
 
 Angka harga & waktu memakai `tabular-nums`. Format: `Rp15.000`, `14.30`, hitung mundur `04.32`.
 
@@ -159,7 +171,18 @@ Angka harga & waktu memakai `tabular-nums`. Format: `Rp15.000`, `14.30`, hitung 
 | Notifikasi heads-up *(v2.1)* | Gaya Android heads-up, kartu putih sudut 22 di atas layar, bayangan kuat. Baris aplikasi (logo + "KAKI LIMA · sekarang"), judul 18px tebal, isi 16px, maksimal 3 tombol aksi sama lebar ≥48dp (label boleh 2 baris), **berbobot sama** (semua bergaris netral, tanpa pilihan yang diutamakan). Contoh: "Anda pindah tempat?" → [Mangkal di Sini] [Keliling] [Berhenti Jualan], muncul saat Mangkal keluar radius `lokasi.mangkal_radius_m` (bawaan 150 m). Tidak dijawab beberapa menit → pin disembunyikan, tanpa hukuman (PR-05) |
 | Toast | Kartu gelap (ink) di atas nav bawah, 2–3 detik, untuk konfirmasi aksi 1 ketukan ("Mangkal di …", "Diterima · Sedang Disiapkan") |
 | Navigasi bawah | 4 item ikon + label, aktif = pill oranye lembut, angka merah di Pesanan |
-| Pin peta, bottom sheet | Belum — menyusul |
+| Pin peta *(v2.3)* | Dibedakan **bentuk**, bukan hanya warna; semua punya cincin putih 3 dp + bayangan agar terbaca di peta terang/gelap & di bawah matahari. Target sentuh ≥ 48 dp (area ketuk diperluas di luar gambar). **Keliling live:** lingkaran 46 dp `--pin-kel` (`#C2410C`, gelap `#EA580C`) + ikon gerobak bergerak putih 24 + halo berdenyut pelan (mati bila *reduce motion*). **Mangkal live:** tetes 44 dp `--pin-mkl` (`#7C2D12`, gelap `#9A3412`) + ikon toko putih, ujung tetes = koordinat. **Istirahat:** bentuk & warna mode tetap (saturasi 75%, tanpa halo) + **lencana jeda** 24 dp kuning `#D97706` bergaris putih di kanan atas. **Biasanya di sini (USUAL):** tetes lebih kecil 36 dp, isi `--c-surface`, garis **putus-putus** 2,5 dp `#8F7766` (gelap `#A8978A`), ikon toko `--c-text-muted`; digambar di bawah pin LIVE (z-index lebih rendah). Lokasi pembeli: titik biru `#2563EB` + halo. Tidak ada penanda "lokasi usang" atau waktu posisi (KPT-122, KPT-128). `semanticLabel`: "{nama}, {Keliling/Mangkal}, {status}" / "{nama}, biasanya di sini" |
+| Pin terpilih *(v2.3)* | Skala 1,18 + label nama di atasnya (kotak ink, teks 14 tebal, ekor segitiga). Hanya satu pin terpilih; ketuk peta kosong = batal |
+| Cluster *(v2.3)* | Pin yang bertumpuk (< 48 dp antar pusat pada zoom saat ini) dikelompokkan. Lingkaran 52 dp putih + angka 18 tebal; **cincin oranye 3 dp + titik oranye** di kanan atas bila berisi ≥ 1 lapak LIVE; **cincin putus-putus abu** (46 dp) bila semuanya USUAL; ≥ 10 → 60 dp. Ketuk = zoom ke batas isinya. `semanticLabel`: "{n} pedagang, {m} sedang berjualan" |
+| Kartu lapak *(v2.3)* | Baris lebar penuh, padding 12/20, pemisah 1 dp. Kiri: thumbnail 76 dp sudut 14 (foto lapak; tanpa foto → ilustrasi gerobak di latar `--hero-grad`; USUAL → saturasi 55%). Kanan, maks. 5 baris: (1) nama 18 tebal 1 baris "…", (2) "{kategori} · **{jarak}**" 15, (3) chip status (§2.3) + tag mode bergaris berikon (hanya LIVE), (4) satu-dua baris info 15 tebal berikon: "Bisa diantar · Ongkir Rp5.000" (hijau, motor), "di {tempat}" (Mangkal), "Belum menerima pesanan" (Istirahat, kuning), "Biasanya di {tempat}" + "Hari ini 06.00–10.00" / "Jadwal tidak tetap" (USUAL), "Ada: Bakso urat, Bakso telur" (oranye tua, hanya bila produk cocok kata kunci), (5) "Pedagang baru" / "x% pesanan selesai" 14 abu (lihat SPEC pertanyaan #2). Seluruh baris satu target ketuk → Detail Lapak |
+| Kartu ringkas pin *(v2.3)* | Kartu melayang sudut 24 di atas navigasi bawah: kartu lapak + tombol **Lihat Lapak** (oranye, 1,6) dan **Rute** (bergaris) 56 dp + × tutup 48 dp. Muncul saat pin diketuk, lembar daftar turun |
+| Lembar daftar (bottom sheet) *(v2.3)* | Putih, sudut atas 28, `--shadow-up`, pegangan 44×5. Tiga tinggi: **intip** ±262 dp (judul + kartu pertama), **setengah**, **penuh** (berhenti di bawah baris chip agar filter terlihat). Judul 20 tebal "{n} pedagang dalam {r} km" + keterangan 15 abu. Kelompok: **Sedang berjualan** {n} lalu **Biasanya di sini** {n} (dipisah garis tebal 8 dp `--c-surface-2` + keterangan 14 abu). Urutan dari server. Kotak info biru bila >50 hasil. Kosong: ilustrasi gerobak 150 + judul + 1–2 tombol |
+| Lembar bawah umum | Sudut atas 28, latar gelap 50%, pegangan; dipakai H02·S, H33, "Mangkal di sini?". Tutup dengan ×, geser ke bawah, atau Kembali |
+| Baris chip peta *(v2.3)* | Geser horizontal di bawah kolom cari. Urutan: chip **Filter** (ikon sliders + angka filter aktif), **chip filter aktif** (isi oranye + ×, satu ketukan menghapus), lalu chip kategori. Chip 48 dp, sudut 14, garis 1,5 `--c-border-strong`, latar putih + bayangan tipis |
+| Tombol "Cari di area ini" *(v2.3)* | Pill 48 dp bergaris oranye 2 dp, teks oranye 16 tebal + ikon cari, di tengah di bawah baris chip; muncul setelah peta digeser, hilang setelah diketuk |
+| Kartu "Biasanya di sini" *(v2.3)* | Garis 1,5 `--c-border`, sudut 20, padding 14: foto tempat 72 dp (tanpa foto → kotak ikon gambar abu), nama tempat 18 tebal, "Patokan: … · {daerah}" 15 abu; kotak jadwal `--c-surface-2` ikon kalender: **"Hari ini 06.00–10.00"** tebal lalu ringkasan "Sen–Jum 06.00–10.00", label zona (pil biru kecil) hanya bila zona HP beda; baris bawah jarak + tombol bergaris kecil **Rute** 48 dp. Tempat yang sedang dipakai: chip hijau muda "Sekarang di sini" + garis 2 dp hijau |
+| Baris dagangan *(v2.3)* | Tinggi ≥ 84 dp: thumbnail 64 sudut 14 (foto / ilustrasi makanan), nama 18 tebal, harga 18 tebal oranye + "/ satuan" 15 abu, chevron. **Habis:** thumbnail abu-abu 55%, teks abu, chip abu "Habis", di bawah semua yang Tersedia. Tanpa angka stok (KPT-127). Ketuk → lembar Detail produk |
+| Bar bawah Detail Lapak *(v2.3, PLAN-03)* | Menggantikan sementara "Bar aksi bawah" (Pesan) sampai PLAN-04. Tiga tombol 60 dp sudut 20: **Telepon** dan **WhatsApp** (bergaris, ikon di atas label 14 tebal) + **Rute** (oranye, ikon navigasi + label 18, lebar 2×). Telepon/WA **disembunyikan** (bukan mati) bila token login belum ada (KPT-134) atau `contact_available = false` → Rute lebar penuh. PLAN-04 menambah tombol Pesan sebagai aksi utama; Rute lalu turun menjadi tombol bergaris |
 
 ## 7. Ikon
 
@@ -201,6 +224,10 @@ Angka harga & waktu memakai `tabular-nums`. Format: `Rp15.000`, `14.30`, hitung 
 | Hero gradasi | `Container(decoration: BoxDecoration(gradient: LinearGradient(...)))` + `SystemUiOverlayStyle` sewarna `--hero-top` | `--hero-grad` |
 | Ilustrasi | `flutter_svg` dari `assets/ilustrasi-gerobak.svg` | `<img>` / sprite |
 | Mode gelap | `darkTheme`; default `ThemeMode.light` untuk pedagang (usulan) | `[data-theme="dark"]` |
+| Warna pin *(v2.3)* `--pin-kel`, `--pin-mkl`, `--pin-rest`, `--pin-usual-*` | `ThemeExtension<KlMapColors>` (terang/gelap) | `--pin-*` (peta sebaran PLAN-08) |
+| Pin peta *(v2.3)* | Widget pin dirender ke `BitmapDescriptor` sekali per jenis × tema × terpilih (cache), bukan per lapak; ikon Lucide dari `kakilima_core` | SVG sprite yang sama |
+| Cluster *(v2.3)* | Paket cluster untuk `google_maps_flutter` (mis. `google_maps_cluster_manager`) atau pengelompokan sederhana berbasis grid piksel di app; ikon cluster dirender seperti pin | — |
+| Lembar daftar *(v2.3)* | `DraggableScrollableSheet` dengan `snapSizes` (intip, setengah, penuh) | — |
 
 ## 10. Perubahan dari v1
 
@@ -222,9 +249,9 @@ Angka harga & waktu memakai `tabular-nums`. Format: `Rp15.000`, `14.30`, hitung 
 
 ## 11. Hal yang menunggu keputusan
 
-1. Ilustrasi per kategori (sayur, gorengan, minuman) atau satu ilustrasi umum untuk semua lapak?
-2. Tombol telepon/WA di Detail Lapak menampakkan nomor pedagang sebelum ada pesanan; UR-PSN-11 hanya mewajibkan di pesanan aktif. Tampilkan atau sembunyikan sampai ada pesanan?
-3. "95% pesanan selesai" tampil ke pembeli — setuju? Mulai ditampilkan setelah berapa pesanan (usul: ≥10)?
+1. ~~Ilustrasi per kategori atau satu ilustrasi umum?~~ **Diputuskan (R22, T7):** satu ilustrasi gerobak umum di rilis 1.
+2. ~~Tombol telepon/WA sebelum ada pesanan?~~ **Diputuskan (R22, T6; KPT-118, KPT-134):** tampil di Detail Lapak, bisa dimatikan pedagang; tamu → "Masuk dulu"; nomor hanya lewat E33; disembunyikan sampai token login ada.
+3. ~~"95% pesanan selesai"?~~ **Diputuskan (R22, T5):** tampil setelah ≥ `amn.tampil_penyelesaian_min_pesanan` (10) pesanan, sebelumnya "Pedagang baru".
 4. Kartu sesi pedagang putih (v2) atau hijau pekat (v1) — mana yang lebih terbaca di bawah sinar matahari?
 5. ~~Label "Berhenti Jualan" vs "Selesai Jualan"?~~ **Diputuskan:** "Mulai Jualan"; "Istirahat" (menjadi "Lanjut" saat istirahat); "Berhenti Jualan" (ringkas: "Berhenti"). Sudah dicatat analyst di USER_REQUIREMENTS v1.2 & BP-03.
 6. Detail Lapak di mockup memesan satu menu per kali (pilih menu → porsi). Keranjang multi-menu perlu layar sendiri — setuju dibuat pada spesifikasi layar berikutnya?
@@ -296,5 +323,5 @@ Hanya untuk: **aksi utama** (satu per area, mis. "Daftarkan Pedagang"), **menu a
 3. **Per status:** batang horizontal, **chip status (teks + titik)** di kiri, angka di kanan, isian = warna titik status (Selesai = hijau pekat). Tidak pernah legenda warna saja.
 4. **Cincin:** 66px, garis 7, persen di tengah, label di bawah; warna: hijau (kualitas), oranye (aktivitas), biru (layanan admin).
 5. **Linimasa:** blok latar lembut keluarga warna status + garis kiri 4px warna pekat + jam di dalam teks; garis "Sekarang" oranye.
-6. **Peta:** pin Keliling = lingkaran oranye + cincin + ikon gerobak; pin Mangkal = pin tetes cokelat kecap + ikon toko (bentuk berbeda, bukan hanya warna). Legenda dengan jumlah. Pin ini juga acuan untuk peta HP.
+6. **Peta:** pin Keliling = lingkaran oranye + cincin + ikon gerobak; pin Mangkal = pin tetes cokelat kecap + ikon toko (bentuk berbeda, bukan hanya warna). *(v2.3)* Istirahat = bentuk mode + lencana jeda kuning; "Biasanya di sini" = tetes kecil putih bergaris putus-putus; cluster = lingkaran putih berangka (cincin oranye bila ada yang berjualan, putus-putus abu bila tidak). Ukuran, warna terang/gelap, dan aturan lengkap di §6 "Pin peta" & "Cluster"; contoh visual di `mockup/23-plan03-cari-pembeli.html` §0. Legenda dengan jumlah (di web). Pin ini acuan bersama HP dan portal (PLAN-08).
 7. Setiap grafik punya teks alternatif (`role="img"` + `aria-label` berisi angka) dan ringkasan angka di kaki kartu.
