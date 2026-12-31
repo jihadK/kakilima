@@ -4,7 +4,7 @@
 use laravel::http::middleware::CacheHeaders;
 use laravel::prelude::*;
 
-use crate::http::handlers::api::{app_config, areas, categories};
+use crate::http::handlers::api::{app_config, areas, categories, nearby_sellers, sellers};
 use crate::http::handlers::health;
 use crate::http::middleware::{guest_browse_install, guest_browse_ip, public_app};
 
@@ -23,6 +23,15 @@ pub fn routes(route: &mut Router) {
                     .get("/categories", categories::index)
                     .middleware(CacheHeaders::new().public().max_age(1.hours()).etag());
                 route.get("/areas", areas::index);
+
+                // PLAN-03 E30/E31 (Tahap A). E32 (catalog) and E33 (contact) come with PLAN-02 and
+                // the login token.
+                route
+                    .middleware(CacheHeaders::new().public().max_age(10.seconds()))
+                    .group(|route| {
+                        route.get("/sellers/nearby", nearby_sellers::index);
+                        route.get("/sellers/{id}", sellers::show);
+                    });
             });
         });
 }

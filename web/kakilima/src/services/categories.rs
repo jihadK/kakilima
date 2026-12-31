@@ -38,13 +38,9 @@ pub async fn active() -> laravel::Result<Vec<PublicCategory>> {
     .select_as::<CategoryRow>()
     .await?;
 
-    let disk = storage::disk(ICON_DISK)?;
     let mut categories = Vec::with_capacity(rows.len());
     for row in rows {
-        let icon_url = match &row.icon_path {
-            Some(path) => disk.url(path).await?,
-            None => url::to(FALLBACK_ICON_PATH),
-        };
+        let icon_url = icon_url(row.icon_path.as_deref()).await?;
         categories.push(PublicCategory {
             id: row.id,
             name: row.name,
@@ -54,4 +50,12 @@ pub async fn active() -> laravel::Result<Vec<PublicCategory>> {
     }
 
     Ok(categories)
+}
+
+/// `icon_url` of a category (E09, and the category inside E30/E31 items).
+pub async fn icon_url(icon_path: Option<&str>) -> laravel::Result<String> {
+    match icon_path {
+        Some(path) => storage::disk(ICON_DISK)?.url(path).await,
+        None => Ok(url::to(FALLBACK_ICON_PATH)),
+    }
 }

@@ -6,6 +6,7 @@
 
 pub mod app;
 pub mod area;
+pub mod browse;
 pub mod geo;
 pub mod name;
 pub mod otp;

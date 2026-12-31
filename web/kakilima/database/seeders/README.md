@@ -1,12 +1,19 @@
 # Seeder KAKI LIMA
 
 Semua seeder di folder ini **idempoten** (upsert) dan hanya berisi **data master**, jadi aman untuk
-produksi. Data uji (PLAN-01 §10.5) belum dibuat dan tidak boleh ditambahkan ke seeder `database`.
+produksi, kecuali `demo_cari*` (data uji dev/staging, lihat bawah). Data uji tidak boleh ditambahkan ke seeder `database`.
 
 | Perintah | Isi | Sumber |
 |---|---|---|
 | `laravel db:seed` | `database` = `categories` → `reason_options` → `settings` → `admins` | PLAN-01 §10.1–§10.4, §6.5, §6.5.1 |
 | `laravel db:seed areas` | Kode wilayah Kemendagri ke `tbm_areas` (± 91.600 baris, ± 10 detik) | Lihat di bawah |
+| `laravel db:seed demo_cari` | **Data uji dev/staging** PLAN-03: 11 lapak skenario (Bandung, Jakarta, Makassar WITA, Jayapura WIT; terverifikasi, 2 tempat, tanpa tempat, NONAKTIF, menunggu, akun nonaktif, kontak disembunyikan, antar 1 km) | PLAN-03 §10 |
+| `laravel db:seed demo_cari_volume` | **Data uji dev/staging** PLAN-03: 10.000 lapak terverifikasi + 13.000 tempat di ± 13 × 16 km Bandung (± 3 detik) | PLAN-03 DB3-3, U3-30 |
+
+Seeder `demo_cari*` **tidak** dipanggil `db:seed` default dan menolak berjalan bila `APP_ENV` bukan
+`local`/`testing`/`staging`. Nomor HP dummy memakai awalan `+62800` (bukan awalan seluler yang terpakai);
+menjalankan ulang tidak menggandakan data. Uji kinerja: `cargo test --test perf_browse -- --ignored --nocapture`
+(memakai DB test, tidak menyentuh DB dev).
 
 Di server (tanpa CLI `laravel`) jalankan biner aplikasi: `./kakilima db:seed --force` dan
 `./kakilima db:seed areas --force`.

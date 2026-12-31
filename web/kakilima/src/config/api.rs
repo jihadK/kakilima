@@ -46,6 +46,16 @@ pub struct Api {
     /// Guest browsing limit per `X-Install-Id` per minute.
     #[env("RATE_LIMIT_JELAJAH_INSTALL_PER_MENIT", default = 30)]
     pub rate_limit_jelajah_install_per_menit: u32,
+
+    /// PLAN-03 D3-02: E30 rows per response, at most 50 (AT3-08; the spec caps it).
+    #[env("SEARCH_MAX_RESULTS", default = 50)]
+    pub search_max_results: u32,
+    /// E30 server cache per rounded centre + filters (§5.4, DB3-2). `0` turns it off.
+    #[env("SEARCH_CACHE_TTL_SECONDS", default = 15)]
+    pub search_cache_ttl_seconds: u32,
+    /// E30 `meta.refresh_after_s` (AT3-19).
+    #[env("SEARCH_REFRESH_SECONDS", default = 15)]
+    pub search_refresh_seconds: u32,
 }
 
 /// An `APP_MIN_VERSION_*` / `APP_LATEST_VERSION_*` value that is not `MAJOR.MINOR.PATCH`.

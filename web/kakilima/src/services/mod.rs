@@ -7,6 +7,7 @@
 pub mod app_config;
 pub mod areas;
 pub mod audit;
+pub mod browse;
 pub mod categories;
 pub mod images;
 pub mod sellers;

@@ -4,17 +4,25 @@ openapi: 3.1.0
 # Ubah file ini DULU, baru handler. Naikkan info.version setiap kontrak berubah.
 # Klien Dart (kakilima_core, openapi-generator dart-dio) & TypeScript di-generate dari file ini;
 # jangan menulis kontrak di tempat lain dan jangan mengedit kode hasil generate.
-# Pemilik: kl-api. Masukan: PLAN-01 v1.5 §7 + §12.3 (D-15, D-21..D-28). Rute portal Admin (Inertia, sesi cookie) BUKAN bagian spec ini.
+# Pemilik: kl-api. Masukan: PLAN-01 v1.5 §7 + §12.3 (D-15, D-21..D-28), PLAN-03 §7 (E30–E33, KP3-01..14 /
+# KPT-121..134). Rute portal Admin (Inertia, sesi cookie) BUKAN bagian spec ini.
 
 info:
   title: KAKI LIMA API
-  version: 0.3.1
+  version: 0.4.0
   summary: REST API /api/v1 untuk app Pembeli ("KAKI LIMA") dan app Pedagang ("KAKI LIMA Pedagang").
   license:
     name: Proprietary
     identifier: LicenseRef-KakiLima-Proprietary
   description: |
-    Kontrak lengkap PLAN-01 (E01–E20) + pemeriksaan kesehatan.
+    Kontrak lengkap PLAN-01 (E01–E20), PLAN-03 Cari (E30–E33, tag `Jelajah`) + pemeriksaan kesehatan.
+
+    **Perubahan 0.4.0 (PLAN-03).** Operasi baru E30 `GET /sellers/nearby`, E31 `GET /sellers/{id}`,
+    E32 `GET /sellers/{id}/products`, E33 `POST /sellers/{id}/contact`; kode error baru 403
+    `KONTAK_TIDAK_TERSEDIA`. Operasi 0.3.1 tidak berubah. Status implementasi: E30 & E31 **Tahap A**
+    (hanya presence `USUAL` dari tempat mangkal tersimpan; `LIVE` menyusul data sesi PLAN-02), E32
+    **Tahap B** (route belum dipasang → 404 sampai katalog PLAN-02 ada; app menyembunyikan bagian
+    Dagangan), E33 **Tahap C** (butuh token, KPT-119; tombol Telepon/WA disembunyikan sampai itu, KP3-14).
 
     **Status implementasi (KPT-119).** Laravel Rust 0.5.0 belum memuat Personal Access Token.
     Penerbitan token & guard menunggu rilis resmi berikutnya (batas 11 Jan 2027). Kontrak di sini
@@ -59,15 +67,15 @@ info:
     Endpoint `/seller/*` hanya scope `pedagang`; endpoint lain di spec ini menerima kedua scope.
     Scope salah → 403 `TIDAK_DIIZINKAN`. Scope wajib per operasi tercantum di `x-token-scopes`.
 
-    **Endpoint publik (§7.1a)**: E01, E02, E09, E10, E19 (dan `/health`) — `security: []`.
+    **Endpoint publik (§7.1a)**: E01, E02, E09, E10, E19, E30, E31, E32 (dan `/health`) — `security: []`.
     Batas laju per operasi tercantum di `x-rate-limit` (§5.4); batas berbasis nomor diambil dari
     parameter sistem grup `otp`, batas IP/token dari konfigurasi teknis (`.env`):
     - E01 & E02: batas publik umum 30 permintaan/menit per IP (D-25) + batas per nomor; E01 juga
       20 permintaan/jam per IP.
-    - E09, E10, E19: batas **jelajah tamu** 60/menit per IP **dan** 30/menit per `X-Install-Id`,
+    - E09, E10, E19, E30, E31, E32: batas **jelajah tamu** 60/menit per IP **dan** 30/menit per `X-Install-Id`,
       2.000/hari per IP (D-26) — E10 dipanggil setiap app dibuka dan banyak pengguna seluler berbagi
       satu IP operator (CGNAT). Nilai IP dapat dinaikkan lewat konfigurasi.
-      Ketiganya berbagi satu hitungan per IP dan satu hitungan per `X-Install-Id`. `X-Install-Id` yang
+      Semuanya berbagi satu hitungan per IP dan satu hitungan per `X-Install-Id`. `X-Install-Id` yang
       tidak ada atau bukan UUID tidak dihitung (hanya batas IP yang berlaku).
     - Hitungan memakai *token bucket* (bawaan framework): jatah bisa dipakai sekaligus lalu pulih
       bertahap, bukan direset serentak di akhir menit. Respons dari endpoint ber-batas membawa header
@@ -100,6 +108,8 @@ tags:
     description: Token push FCM
   - name: Notifikasi
     description: Kotak notifikasi per app
+  - name: Jelajah
+    description: Cari pedagang, Detail Lapak, katalog (boleh tamu) — PLAN-03
 
 paths:
   /health:
@@ -1353,6 +1363,477 @@ paths:
         "500":
           $ref: "#/components/responses/ServerError"
 
+  /sellers/nearby:
+    get:
+      tags: [Jelajah]
+      operationId: searchNearbySellers
+      summary: E30 Cari pedagang sekitar
+      description: |
+        Publik (tamu & pembeli masuk mendapat respons **identik**; token diabaikan, AT3-16). Peta + daftar
+        Beranda (H06) dan hasil Cari & filter (H30). Batas jelajah tamu bersama E09/E10/E19 (D-26);
+        `X-App-Id` (422) dan `X-App-Version` (426) diperiksa seperti endpoint publik lain.
+
+        **Privasi pembeli (AT3-17, KP3-12).** Server membulatkan `lat`/`lng` ke **3 desimal** (± 110 m)
+        sebelum menghitung jarak & menyimpan cache; koordinat pembeli tidak disimpan dan tidak dicatat ke log.
+        Pusat yang dipakai dikembalikan di `meta.center`. `distance_m` dihitung dari pusat itu.
+
+        **Siapa yang tampil (AT3-01..AT3-05, KP3-01/02).** Hanya lapak TERVERIFIKASI dengan profil & akun
+        aktif. `presence = LIVE` = sedang berjualan dengan posisi segar (pin mode saat ini); `presence =
+        USUAL` = tidak sedang berjualan (atau tersembunyi BR-LOK-02/08) tetapi punya tempat mangkal
+        tersimpan dalam radius → pin redup "Biasanya di sini" pada **tempat tersimpan terdekat**. Satu baris
+        per lapak. Lapak tanpa tempat tersimpan dan tidak `LIVE` tidak tampil (E31 tetap bisa dibuka).
+        Untuk `USUAL`, `selling_status` selalu `OFFLINE` ("Tidak Berjualan") dan `selling_mode` `null`.
+
+        **Urutan (AT3-07):** `LIVE` dulu, lalu `USUAL`; di tiap kelompok jarak naik, jarak sama → `business_name`.
+        **Batas (AT3-08):** maks. 50 baris tanpa paginasi; lebih dari itu `meta.has_more = true`.
+        Daftar kosong bukan error.
+
+        **Kata kunci (AT3-09, KP3-11):** dirapikan (huruf kecil, spasi ganda → satu, tanda baca di tepi
+        dibuang), 2–40 huruf. Cocok bila terkandung di nama lapak atau nama kategori (Tahap B: juga nama
+        produk → `matched_products`, maks. 3). `%` dan `_` dicari sebagai huruf biasa. Tidak mencari nama
+        tempat/daerah.
+
+        **Filter:** `category_id` (kategori ada, boleh nonaktif); `mode` (AT3-11, KP3-03: `LIVE` menurut
+        mode saat ini, `USUAL` menurut tipe lapak — `KEDUANYA` cocok dengan keduanya); `delivery=true`
+        (AT3-10, KP3-05: hanya `LIVE` BERJUALAN yang melayani antar, "Bisa antar sekarang" menyala, dan
+        pusat dalam radius antar; `USUAL` tidak pernah cocok). Filter "Terima Open PO" belum ada (KP3-04);
+        parameter tak dikenal diabaikan.
+
+        **Tahap A (implementasi saat ini):** hanya `USUAL`; `LIVE` menyusul data sesi PLAN-02.
+        Hasil di-cache server 15 detik per kombinasi pusat-terbulat + filter (AT3-25: perubahan Admin
+        tampil ≤ 15 detik + `max-age` 10 detik). Tidak pernah memuat nomor HP, waktu posisi, atau riwayat
+        posisi (AT3-15, AT3-18, KP3-08).
+      security: []
+      x-rate-limit:
+        - { key: ip, limit: 60, window: 1m, code: TERLALU_BANYAK_PERMINTAAN }
+        - { key: X-Install-Id, limit: 30, window: 1m, code: TERLALU_BANYAK_PERMINTAAN }
+        - { key: ip, limit: 2000, window: 1d, code: TERLALU_BANYAK_PERMINTAAN }
+      parameters:
+        - $ref: "#/components/parameters/XAppId"
+        - $ref: "#/components/parameters/XAppVersion"
+        - $ref: "#/components/parameters/XAppPlatform"
+        - $ref: "#/components/parameters/XTimezone"
+        - $ref: "#/components/parameters/XInstallId"
+        - name: lat
+          in: query
+          required: true
+          description: Lintang pusat pencarian (lokasi HP atau titik pusat daerah H15), kotak Indonesia −11..6.
+          schema:
+            type: number
+            minimum: -11
+            maximum: 6
+          example: -6.8899
+        - name: lng
+          in: query
+          required: true
+          description: Bujur pusat pencarian, kotak Indonesia 95..141.
+          schema:
+            type: number
+            minimum: 95
+            maximum: 141
+          example: 107.5938
+        - name: radius_km
+          in: query
+          required: false
+          description: |
+            Radius km (app menawarkan 1 / 3 / 5, KP3-06). Kosong = `cari.radius_default_km` (3). Minimal 0,5;
+            di atas `meta.radius_max_km` (2 × radius awal = 6) **dipotong** ke batas itu tanpa error. Nilai
+            yang dipakai ada di `meta.radius_km`.
+          schema:
+            type: number
+            minimum: 0.5
+          example: 3
+        - name: q
+          in: query
+          required: false
+          description: Kata kunci 2–40 huruf setelah dirapikan. Kosong atau hanya spasi = tanpa kata kunci; tanda baca saja (mis. `!!`) atau 1 huruf → 422.
+          schema:
+            type: string
+            maxLength: 80
+          example: bakso
+        - name: category_id
+          in: query
+          required: false
+          description: Id kategori (E09). Kategori nonaktif boleh; tidak ada → 422.
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+        - name: mode
+          in: query
+          required: false
+          description: Cara jualan (AT3-11). Kosong = semua.
+          schema:
+            $ref: "#/components/schemas/SellingMode"
+        - name: delivery
+          in: query
+          required: false
+          description: "`true` = hanya yang bisa diantar sekarang (AT3-10)."
+          schema:
+            type: boolean
+      responses:
+        "200":
+          description: Pedagang sekitar (bisa kosong).
+          headers:
+            Cache-Control:
+              description: "`public, max-age=10`"
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SellerNearbyResponse"
+              example:
+                data:
+                  - id: 55
+                    business_name: Bakso Pak Darto
+                    category: { id: 1, name: "Bakso & Mie Ayam", icon_url: "https://kakilima.example/icons/bakso.png" }
+                    seller_type: KELILING
+                    seller_type_label: Keliling
+                    stall_photo_url: null
+                    presence: LIVE
+                    selling_status: BERJUALAN
+                    selling_status_label: Sedang Berjualan
+                    selling_mode: KELILING
+                    selling_mode_label: Keliling
+                    position: { lat: -6.8891234, lng: 107.5941234 }
+                    spot: null
+                    distance_m: 180
+                    distance_label: "± 200 m"
+                    delivery_available: true
+                    delivery_fee: 5000
+                    completion: { is_new: true, percent: null, orders: null, label: Pedagang baru }
+                    matched_products: [Bakso urat]
+                    schedule_today: null
+                    timezone: Asia/Jakarta
+                    timezone_label: WIB
+                  - id: 61
+                    business_name: Sayur Bu Tini
+                    category: { id: 17, name: "Sayur & Bumbu Dapur", icon_url: "https://kakilima.example/icons/sayur.png" }
+                    seller_type: MANGKAL
+                    seller_type_label: Mangkal
+                    stall_photo_url: null
+                    presence: USUAL
+                    selling_status: OFFLINE
+                    selling_status_label: Tidak Berjualan
+                    selling_mode: null
+                    selling_mode_label: null
+                    position: { lat: -6.8902, lng: 107.593 }
+                    spot: { id: 210, name: Depan SDN 3, landmark: Sebelah warung Bu Ani, area_label: Sukajadi }
+                    distance_m: 420
+                    distance_label: "± 400 m"
+                    delivery_available: false
+                    delivery_fee: null
+                    completion: { is_new: true, percent: null, orders: null, label: Pedagang baru }
+                    matched_products: []
+                    schedule_today: null
+                    timezone: Asia/Jakarta
+                    timezone_label: WIB
+                meta:
+                  center: { lat: -6.89, lng: 107.594 }
+                  radius_km: 3.0
+                  radius_max_km: 6.0
+                  count: 2
+                  limit: 50
+                  has_more: false
+                  refresh_after_s: 15
+                  server_time: "2026-12-31T16:05:00+07:00"
+        "422":
+          description: Lokasi tidak ada / di luar Indonesia, kata kunci, kategori, radius, mode, atau `X-App-Id` tidak valid.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              examples:
+                lat:
+                  value:
+                    message: Periksa kembali isian Anda.
+                    code: DATA_TIDAK_VALID
+                    errors:
+                      lat: ["Lokasi di luar jangkauan layanan."]
+                q:
+                  value:
+                    message: Periksa kembali isian Anda.
+                    code: DATA_TIDAK_VALID
+                    errors:
+                      q: ["Ketik minimal 2 huruf."]
+                category_id:
+                  value:
+                    message: Periksa kembali isian Anda.
+                    code: DATA_TIDAK_VALID
+                    errors:
+                      category_id: ["Kategori tidak ditemukan."]
+                radius_km:
+                  value:
+                    message: Periksa kembali isian Anda.
+                    code: DATA_TIDAK_VALID
+                    errors:
+                      radius_km: ["Radius minimal 0,5 km."]
+                mode:
+                  value:
+                    message: Periksa kembali isian Anda.
+                    code: DATA_TIDAK_VALID
+                    errors:
+                      mode: ["Pilih Keliling atau Mangkal."]
+                app:
+                  value:
+                    message: Periksa kembali isian Anda.
+                    code: DATA_TIDAK_VALID
+                    errors:
+                      X-App-Id: ["Aplikasi tidak dikenal."]
+        "426":
+          $ref: "#/components/responses/UpgradeRequired"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/ServerError"
+
+  /sellers/{id}:
+    get:
+      tags: [Jelajah]
+      operationId: getSeller
+      summary: E31 Detail Lapak
+      description: |
+        Publik; respons tamu = respons pembeli masuk (AT3-16). Profil, status, jarak, info antar,
+        tingkat penyelesaian, `contact_available`, dan **semua** tempat mangkal tersimpan (maks. 5; urut:
+        jadwal cocok hari ini → tempat utama → terakhir dipakai). Lapak yang tidak boleh tampil (AT3-01:
+        belum/tidak terverifikasi, nonaktif, akun dinonaktifkan, dihapus) → 404 `TIDAK_DITEMUKAN`, sama
+        dengan id yang tidak ada.
+
+        `lat`/`lng` opsional (dibulatkan 3 desimal, tidak disimpan/di-log, AT3-17): untuk `distance_m`
+        (ke posisi live, atau ke tempat tersimpan terdekat bila tidak `LIVE`) dan `delivery.available_here`.
+        Tanpa keduanya: `distance_m`, `distance_label`, `delivery.available_here` = `null`.
+
+        Tidak ada nomor HP (hanya lewat E33). Tahap A: `presence` selalu `USUAL` / tidak `LIVE`
+        (`status_text` "Tidak sedang berjualan"), `schedules` kosong ("Jadwal tidak tetap").
+      security: []
+      x-rate-limit:
+        - { key: ip, limit: 60, window: 1m, code: TERLALU_BANYAK_PERMINTAAN }
+        - { key: X-Install-Id, limit: 30, window: 1m, code: TERLALU_BANYAK_PERMINTAAN }
+        - { key: ip, limit: 2000, window: 1d, code: TERLALU_BANYAK_PERMINTAAN }
+      parameters:
+        - $ref: "#/components/parameters/SellerId"
+        - $ref: "#/components/parameters/XAppId"
+        - $ref: "#/components/parameters/XAppVersion"
+        - $ref: "#/components/parameters/XAppPlatform"
+        - $ref: "#/components/parameters/XTimezone"
+        - $ref: "#/components/parameters/XInstallId"
+        - name: lat
+          in: query
+          required: false
+          description: Lintang pembeli (bersama `lng`), kotak Indonesia −11..6.
+          schema:
+            type: number
+            minimum: -11
+            maximum: 6
+        - name: lng
+          in: query
+          required: false
+          description: Bujur pembeli (bersama `lat`), kotak Indonesia 95..141.
+          schema:
+            type: number
+            minimum: 95
+            maximum: 141
+      responses:
+        "200":
+          description: Detail Lapak.
+          headers:
+            Cache-Control:
+              description: "`public, max-age=10`"
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SellerDetailResponse"
+              example:
+                data:
+                  id: 61
+                  business_name: Sayur Bu Tini
+                  category: { id: 17, name: "Sayur & Bumbu Dapur", icon_url: "https://kakilima.example/icons/sayur.png" }
+                  seller_type: KEDUANYA
+                  seller_type_label: Keliling & Mangkal
+                  stall_photo_url: null
+                  presence: USUAL
+                  selling_status: OFFLINE
+                  selling_status_label: Tidak Berjualan
+                  selling_mode: null
+                  selling_mode_label: null
+                  status_text: Tidak sedang berjualan
+                  position: null
+                  distance_m: 420
+                  distance_label: "± 400 m"
+                  delivery:
+                    enabled: true
+                    available_now: false
+                    fee: 5000
+                    radius_km: 2.0
+                    available_here: false
+                    label: null
+                  completion: { is_new: true, percent: null, orders: null, label: Pedagang baru }
+                  contact_available: true
+                  spots:
+                    - id: 210
+                      name: Depan SDN 3
+                      address: Jl. Sukajadi No. 12, Sukajadi, Kota Bandung
+                      landmark: Sebelah warung Bu Ani
+                      area_label: Sukajadi
+                      photo_url: null
+                      lat: -6.8902
+                      lng: 107.593
+                      is_current: false
+                      schedules: []
+                      schedule_label: Jadwal tidak tetap
+                      is_today: false
+                  timezone: Asia/Jakarta
+                  timezone_label: WIB
+        "404":
+          $ref: "#/components/responses/SellerNotFound"
+        "422":
+          description: "`lat`/`lng` tidak lengkap, bukan angka, atau di luar Indonesia; atau `X-App-Id` tidak dikenal."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              example:
+                message: Periksa kembali isian Anda.
+                code: DATA_TIDAK_VALID
+                errors:
+                  lng: ["Lokasi tidak valid."]
+        "426":
+          $ref: "#/components/responses/UpgradeRequired"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/ServerError"
+
+  /sellers/{id}/products:
+    get:
+      tags: [Jelajah]
+      operationId: listSellerProducts
+      summary: E32 Katalog lapak
+      description: |
+        **Tahap B — belum diimplementasikan** (menunggu katalog PLAN-02). Sebelum itu route tidak ada
+        (404) dan app menyembunyikan bagian Dagangan.
+
+        Publik; respons tamu = respons pembeli masuk. Tanpa paginasi, maks. 200 produk; urut: Tersedia
+        dulu, lalu urutan pedagang, lalu nama. Tidak memuat angka stok (AT3-21, KP3-07), produk terhapus,
+        atau yang disembunyikan Admin. Lapak AT3-01 → 404 seperti E31.
+      security: []
+      x-rate-limit:
+        - { key: ip, limit: 60, window: 1m, code: TERLALU_BANYAK_PERMINTAAN }
+        - { key: X-Install-Id, limit: 30, window: 1m, code: TERLALU_BANYAK_PERMINTAAN }
+        - { key: ip, limit: 2000, window: 1d, code: TERLALU_BANYAK_PERMINTAAN }
+      parameters:
+        - $ref: "#/components/parameters/SellerId"
+        - $ref: "#/components/parameters/XAppId"
+        - $ref: "#/components/parameters/XAppVersion"
+        - $ref: "#/components/parameters/XAppPlatform"
+        - $ref: "#/components/parameters/XTimezone"
+        - $ref: "#/components/parameters/XInstallId"
+      responses:
+        "200":
+          description: Katalog.
+          headers:
+            Cache-Control:
+              description: "`public, max-age=10`"
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProductListResponse"
+              example:
+                data:
+                  - id: 901
+                    name: Bakso urat
+                    price: 15000
+                    price_label: Rp15.000
+                    unit: mangkuk
+                    description: Isi 5 butir, kuah sapi
+                    photo_urls: ["https://kakilima.example/products/901_1.jpg"]
+                    is_available: true
+                    availability_label: Tersedia
+                meta: { count: 1, available: 1, unavailable: 0 }
+        "404":
+          $ref: "#/components/responses/SellerNotFound"
+        "422":
+          $ref: "#/components/responses/UnknownAppError"
+        "426":
+          $ref: "#/components/responses/UpgradeRequired"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/ServerError"
+
+  /sellers/{id}/contact:
+    post:
+      tags: [Jelajah]
+      operationId: revealSellerContact
+      summary: E33 Kontak pedagang (Telepon / WhatsApp)
+      description: |
+        **Tahap C — belum diimplementasikan; butuh token login scope `pembeli` (KPT-119).** Sampai itu
+        app menyembunyikan tombol Telepon/WA (KP3-14).
+
+        Body kosong. POST agar tidak di-cache/prefetch dan diperlakukan sebagai aksi. Tamu tidak pernah
+        mendapat nomor: tanpa token → 401 → app membuka lembar "Masuk dulu", lalu kembali ke Detail Lapak
+        dan melanjutkan aksi (AT3-15, KPT-118). `whatsapp_url` membawa pesan awal "Halo {nama lapak}, saya
+        lihat lapak Anda di KAKI LIMA." (KP3-10). Nomor tidak disimpan app di luar aksi.
+        `show_contact = false` → 403 `KONTAK_TIDAK_TERSEDIA`. Lapak AT3-01 → 404.
+      x-token-scopes: [pembeli]
+      x-rate-limit:
+        - { key: token, limit: 60, window: 1m, code: TERLALU_BANYAK_PERMINTAAN }
+        - { key: account, limit: 30, window: 1h, code: TERLALU_BANYAK_PERMINTAAN }
+        - { key: account, limit: 100, window: 1d, code: TERLALU_BANYAK_PERMINTAAN }
+      parameters:
+        - $ref: "#/components/parameters/SellerId"
+        - $ref: "#/components/parameters/XAppId"
+        - $ref: "#/components/parameters/XAppVersion"
+        - $ref: "#/components/parameters/XAppPlatform"
+        - $ref: "#/components/parameters/XTimezone"
+      responses:
+        "200":
+          description: Nomor pedagang.
+          headers:
+            Cache-Control:
+              description: "`no-store`"
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SellerContactResponse"
+              example:
+                data:
+                  phone: "+6281234567890"
+                  phone_display: 0812-3456-7890
+                  whatsapp_url: https://wa.me/6281234567890?text=Halo%20Bakso%20Pak%20Darto%2C%20saya%20lihat%20lapak%20Anda%20di%20KAKI%20LIMA.
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          description: Scope token bukan `pembeli`, atau pedagang tidak menampilkan nomornya.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              examples:
+                scope:
+                  value:
+                    message: Anda tidak punya akses untuk aksi ini.
+                    code: TIDAK_DIIZINKAN
+                hidden:
+                  value:
+                    message: Pedagang ini tidak menampilkan nomor teleponnya.
+                    code: KONTAK_TIDAK_TERSEDIA
+        "404":
+          $ref: "#/components/responses/SellerNotFound"
+        "426":
+          $ref: "#/components/responses/UpgradeRequired"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/ServerError"
+
 components:
   securitySchemes:
     bearerAuth:
@@ -1403,6 +1884,15 @@ components:
         type: string
         maxLength: 64
       example: Asia/Makassar
+    SellerId:
+      name: id
+      in: path
+      required: true
+      description: Id lapak (`id` dari E30).
+      schema:
+        type: integer
+        format: int64
+        minimum: 1
     XInstallId:
       name: X-Install-Id
       in: header
@@ -1462,6 +1952,7 @@ components:
         - OTP_KEDALUWARSA
         - SUDAH_TERDAFTAR_PEDAGANG
         - NAMA_BELUM_DIISI
+        - KONTAK_TIDAK_TERSEDIA
 
     ErrorResponse:
       type: object
@@ -2171,6 +2662,485 @@ components:
           items:
             $ref: "#/components/schemas/Area"
 
+    Presence:
+      type: string
+      enum: [LIVE, USUAL]
+      description: |
+        Nilai turunan untuk tampilan, **bukan status** (STATUS_FLOW tidak berubah, AT3-02). `LIVE` = sedang
+        berjualan dengan posisi segar; `USUAL` = "Biasanya di sini" (tempat mangkal tersimpan).
+    SellingMode:
+      type: string
+      enum: [KELILING, MANGKAL]
+      description: Mode sesi berjalan (STATUS_FLOW §3.1); bukan status.
+    LatLng:
+      type: object
+      required: [lat, lng]
+      properties:
+        lat:
+          type: number
+        lng:
+          type: number
+    BrowseCategory:
+      type: object
+      required: [id, name, icon_url]
+      properties:
+        id:
+          type: integer
+          format: int64
+        name:
+          type: string
+        icon_url:
+          type: string
+          format: uri
+          description: Ikon kategori, atau ikon umum bila kategori belum punya ikon.
+    Completion:
+      type: object
+      required: [is_new, percent, orders, label]
+      description: |
+        Tingkat penyelesaian (BR-AMN-06, AT3-14). Di bawah `amn.tampil_penyelesaian_min_pesanan` pesanan
+        diterima → `is_new = true`, "Pedagang baru". Sampai PLAN-04 semua lapak "Pedagang baru".
+      properties:
+        is_new:
+          type: boolean
+        percent:
+          type: [integer, "null"]
+          minimum: 0
+          maximum: 100
+        orders:
+          type: [integer, "null"]
+          minimum: 0
+          description: Jumlah pesanan diterima sepanjang waktu.
+        label:
+          type: string
+          examples: [Pedagang baru, "92% pesanan selesai · dari 48 pesanan"]
+    SpotRef:
+      type: object
+      required: [id, name, landmark, area_label]
+      description: Tempat mangkal yang dipakai baris ini.
+      properties:
+        id:
+          type: integer
+          format: int64
+        name:
+          type: string
+        landmark:
+          type: [string, "null"]
+        area_label:
+          type: [string, "null"]
+          description: |
+            AT3-23: nama daerah teks bebas tempat itu bila ada, selain itu nama kelurahan/kecamatan resmi,
+            selain itu alamat; `null` bila semuanya kosong.
+    ScheduleToday:
+      type: object
+      required: [label, is_now]
+      properties:
+        label:
+          type: string
+          examples: ["Hari ini 06.00–10.00"]
+        is_now:
+          type: boolean
+          description: Jam sekarang (jam lapak) di dalam jadwal itu.
+    SellerNearby:
+      type: object
+      required:
+        - id
+        - business_name
+        - category
+        - seller_type
+        - seller_type_label
+        - stall_photo_url
+        - presence
+        - selling_status
+        - selling_status_label
+        - selling_mode
+        - selling_mode_label
+        - position
+        - spot
+        - distance_m
+        - distance_label
+        - delivery_available
+        - delivery_fee
+        - completion
+        - matched_products
+        - schedule_today
+        - timezone
+        - timezone_label
+      properties:
+        id:
+          type: integer
+          format: int64
+        business_name:
+          type: string
+        category:
+          $ref: "#/components/schemas/BrowseCategory"
+        seller_type:
+          $ref: "#/components/schemas/SellerType"
+        seller_type_label:
+          type: string
+        stall_photo_url:
+          type: [string, "null"]
+          format: uri
+          description: Foto lapak (thumbnail). `null` → app memakai ilustrasi gerobak umum (AT3-20).
+        presence:
+          $ref: "#/components/schemas/Presence"
+        selling_status:
+          $ref: "#/components/schemas/SellingStatus"
+        selling_status_label:
+          type: string
+          description: STATUS_FLOW §6. `USUAL` selalu `OFFLINE` / "Tidak Berjualan" (AT3-03).
+        selling_mode:
+          description: Hanya untuk `LIVE`.
+          oneOf:
+            - $ref: "#/components/schemas/SellingMode"
+            - type: "null"
+        selling_mode_label:
+          type: [string, "null"]
+        position:
+          $ref: "#/components/schemas/LatLng"
+          description: |
+            Titik pin. `LIVE` Keliling = posisi terakhir; `LIVE` Mangkal = tempat yang sedang dipakai;
+            `USUAL` = tempat tersimpan terdekat.
+        spot:
+          description: Tempat mangkal baris ini (`USUAL` dan `LIVE` Mangkal); `null` untuk `LIVE` Keliling.
+          oneOf:
+            - $ref: "#/components/schemas/SpotRef"
+            - type: "null"
+        distance_m:
+          type: integer
+          minimum: 0
+          description: Jarak dari `meta.center` (pusat terbulat), meter.
+        distance_label:
+          type: string
+          description: |
+            AT3-17: < 100 m → "< 100 m"; < 1 km → kelipatan 50 m ("± 150 m"); ≥ 1 km → satu desimal ("1,2 km").
+          examples: ["± 200 m", "1,2 km"]
+        delivery_available:
+          type: boolean
+          description: Penanda "Bisa diantar" (AT3-10); selalu `false` untuk `USUAL` dan ISTIRAHAT.
+        delivery_fee:
+          type: [integer, "null"]
+          minimum: 0
+          description: Ongkir Rupiah, hanya bila `delivery_available`.
+        completion:
+          $ref: "#/components/schemas/Completion"
+        matched_products:
+          type: array
+          maxItems: 3
+          description: Nama produk yang cocok dengan `q` (Tahap B); kosong bila tidak ada.
+          items:
+            type: string
+        schedule_today:
+          description: Jadwal hari ini di tempat baris ini; `null` bila tidak ada (selalu `null` di Tahap A).
+          oneOf:
+            - $ref: "#/components/schemas/ScheduleToday"
+            - type: "null"
+        timezone:
+          $ref: "#/components/schemas/TimezoneId"
+        timezone_label:
+          $ref: "#/components/schemas/TimezoneLabel"
+    SellerNearbyMeta:
+      type: object
+      required: [center, radius_km, radius_max_km, count, limit, has_more, refresh_after_s, server_time]
+      properties:
+        center:
+          $ref: "#/components/schemas/LatLng"
+          description: Pusat yang dipakai, dibulatkan 3 desimal (AT3-17).
+        radius_km:
+          type: number
+          description: Radius yang dipakai (setelah default / dipotong ke batas).
+        radius_max_km:
+          type: number
+          description: 2 × `cari.radius_default_km`.
+        count:
+          type: integer
+          minimum: 0
+          maximum: 50
+        limit:
+          type: integer
+          description: Batas baris per permintaan (50).
+        has_more:
+          type: boolean
+          description: Ada lebih dari `limit` lapak → app menampilkan "Menampilkan 50 terdekat — perkecil radius atau tambah kata kunci".
+        refresh_after_s:
+          type: integer
+          minimum: 1
+          description: Interval polling (AT3-19) — app memanggil ulang hanya bila ada `LIVE` Keliling di hasil dan layar terbuka.
+        server_time:
+          type: string
+          format: date-time
+          description: Waktu server dengan offset zona `X-Timezone`.
+    SellerNearbyResponse:
+      type: object
+      required: [data, meta]
+      properties:
+        data:
+          type: array
+          maxItems: 50
+          items:
+            $ref: "#/components/schemas/SellerNearby"
+        meta:
+          $ref: "#/components/schemas/SellerNearbyMeta"
+    SellerDelivery:
+      type: object
+      required: [enabled, available_now, fee, radius_km, available_here, label]
+      properties:
+        enabled:
+          type: boolean
+          description: Pedagang melayani antar.
+        available_now:
+          type: boolean
+          description: "`LIVE` + BERJUALAN + sakelar \"Bisa antar sekarang\" menyala."
+        fee:
+          type: [integer, "null"]
+          minimum: 0
+          description: Ongkir Rupiah bila `enabled`.
+        radius_km:
+          type: [number, "null"]
+          description: Radius antar bila `enabled` (kosong di profil → `pesanan.radius_antar_default_km`).
+        available_here:
+          type: [boolean, "null"]
+          description: "`available_now` dan pusat pembeli dalam radius antar (AT3-10); `null` bila `lat`/`lng` tidak dikirim."
+        label:
+          type: [string, "null"]
+          description: |
+            "Bisa diantar · Ongkir Rp5.000" / "Hanya ambil sendiri" saat `LIVE`; `null` bila tidak berjualan
+            (baris antar tidak tampil).
+    SpotSchedule:
+      type: object
+      required: [days, days_label, start, end]
+      description: Jadwal di tempat itu, jam setempat lapak (`timezone`).
+      properties:
+        days:
+          type: array
+          items:
+            type: integer
+            minimum: 1
+            maximum: 7
+          description: 1 = Senin … 7 = Minggu.
+        days_label:
+          type: string
+          examples: ["Sen–Jum"]
+        start:
+          type: string
+          pattern: '^\d{2}:\d{2}$'
+        end:
+          type: string
+          pattern: '^\d{2}:\d{2}$'
+    SellerSpot:
+      type: object
+      required:
+        - id
+        - name
+        - address
+        - landmark
+        - area_label
+        - photo_url
+        - lat
+        - lng
+        - is_current
+        - schedules
+        - schedule_label
+        - is_today
+      properties:
+        id:
+          type: integer
+          format: int64
+        name:
+          type: string
+        address:
+          type: [string, "null"]
+        landmark:
+          type: [string, "null"]
+        area_label:
+          type: [string, "null"]
+          description: Seperti `SpotRef.area_label` (AT3-23).
+        photo_url:
+          type: [string, "null"]
+          format: uri
+        lat:
+          type: number
+        lng:
+          type: number
+        is_current:
+          type: boolean
+          description: Tempat yang sedang dipakai sesi Mangkal (`LIVE`).
+        schedules:
+          type: array
+          items:
+            $ref: "#/components/schemas/SpotSchedule"
+        schedule_label:
+          type: string
+          description: Ringkasan jadwal ("Sen–Jum 16.00–21.00"), atau "Jadwal tidak tetap" bila kosong (AT3-12).
+        is_today:
+          type: boolean
+          description: Ada jadwal hari ini (jam lapak).
+    SellerDetail:
+      type: object
+      required:
+        - id
+        - business_name
+        - category
+        - seller_type
+        - seller_type_label
+        - stall_photo_url
+        - presence
+        - selling_status
+        - selling_status_label
+        - selling_mode
+        - selling_mode_label
+        - status_text
+        - position
+        - distance_m
+        - distance_label
+        - delivery
+        - completion
+        - contact_available
+        - spots
+        - timezone
+        - timezone_label
+      properties:
+        id:
+          type: integer
+          format: int64
+        business_name:
+          type: string
+        category:
+          $ref: "#/components/schemas/BrowseCategory"
+        seller_type:
+          $ref: "#/components/schemas/SellerType"
+        seller_type_label:
+          type: string
+        stall_photo_url:
+          type: [string, "null"]
+          format: uri
+          description: Foto lapak; `null` → ilustrasi gerobak umum (AT3-20).
+        presence:
+          description: "`null` bila tidak `LIVE` dan tidak punya tempat tersimpan."
+          oneOf:
+            - $ref: "#/components/schemas/Presence"
+            - type: "null"
+        selling_status:
+          $ref: "#/components/schemas/SellingStatus"
+        selling_status_label:
+          type: string
+        selling_mode:
+          oneOf:
+            - $ref: "#/components/schemas/SellingMode"
+            - type: "null"
+        selling_mode_label:
+          type: [string, "null"]
+        status_text:
+          type: string
+          description: |
+            "Sedang keliling", "Sedang mangkal di {tempat}", "Istirahat · belum menerima pesanan",
+            "Tidak sedang berjualan".
+        position:
+          description: Posisi live (hanya `LIVE`); selain itu `null` — tempat ada di `spots`.
+          oneOf:
+            - $ref: "#/components/schemas/LatLng"
+            - type: "null"
+        distance_m:
+          type: [integer, "null"]
+          minimum: 0
+          description: Ke posisi live, atau ke tempat tersimpan terdekat; `null` tanpa `lat`/`lng` atau tanpa titik.
+        distance_label:
+          type: [string, "null"]
+        delivery:
+          $ref: "#/components/schemas/SellerDelivery"
+        completion:
+          $ref: "#/components/schemas/Completion"
+        contact_available:
+          type: boolean
+          description: Pedagang menampilkan kontak (`show_contact`). Nomor hanya lewat E33 (AT3-15).
+        spots:
+          type: array
+          maxItems: 5
+          items:
+            $ref: "#/components/schemas/SellerSpot"
+        timezone:
+          $ref: "#/components/schemas/TimezoneId"
+        timezone_label:
+          $ref: "#/components/schemas/TimezoneLabel"
+    SellerDetailResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: "#/components/schemas/SellerDetail"
+    Product:
+      type: object
+      required: [id, name, price, price_label, unit, description, photo_urls, is_available, availability_label]
+      properties:
+        id:
+          type: integer
+          format: int64
+        name:
+          type: string
+        price:
+          type: integer
+          minimum: 0
+          description: Rupiah.
+        price_label:
+          type: string
+          examples: [Rp15.000]
+        unit:
+          type: [string, "null"]
+          examples: [mangkuk]
+        description:
+          type: [string, "null"]
+        photo_urls:
+          type: array
+          description: Kosong → app memakai ilustrasi makanan pengganti (AT3-20).
+          items:
+            type: string
+            format: uri
+        is_available:
+          type: boolean
+        availability_label:
+          type: string
+          enum: [Tersedia, Habis]
+    ProductListMeta:
+      type: object
+      required: [count, available, unavailable]
+      properties:
+        count:
+          type: integer
+        available:
+          type: integer
+        unavailable:
+          type: integer
+    ProductListResponse:
+      type: object
+      required: [data, meta]
+      properties:
+        data:
+          type: array
+          maxItems: 200
+          items:
+            $ref: "#/components/schemas/Product"
+        meta:
+          $ref: "#/components/schemas/ProductListMeta"
+    SellerContact:
+      type: object
+      required: [phone, phone_display, whatsapp_url]
+      properties:
+        phone:
+          type: string
+          description: E.164.
+          examples: ["+6281234567890"]
+        phone_display:
+          type: string
+          examples: [0812-3456-7890]
+        whatsapp_url:
+          type: string
+          format: uri
+    SellerContactResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: "#/components/schemas/SellerContact"
+
   responses:
     Unauthorized:
       description: Belum masuk / token tidak ada, salah, kedaluwarsa, atau dicabut.
@@ -2198,6 +3168,18 @@ components:
             $ref: "#/components/schemas/ErrorResponse"
           example:
             message: Data tidak ditemukan.
+            code: TIDAK_DITEMUKAN
+    SellerNotFound:
+      description: |
+        Lapak tidak ada atau tidak boleh tampil (AT3-01: belum/tidak terverifikasi, nonaktif, akun
+        dinonaktifkan, dihapus) — keduanya tidak dibedakan. App menampilkan "Lapak ini sedang tidak tersedia".
+        Id yang bukan bilangan bulat juga 404 (pesan umum "Data tidak ditemukan.").
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+          example:
+            message: Lapak tidak ditemukan.
             code: TIDAK_DITEMUKAN
     MethodNotAllowed:
       description: Metode HTTP tidak didukung untuk path ini.
