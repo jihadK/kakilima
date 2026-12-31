@@ -668,11 +668,11 @@ Nilai awal = tabel 5.1 USER_REQUIREMENTS. Rentang = rekomendasi analis, **diputu
 | `pesanan.tunggu_ambil_menit` | INT menit | 30 | 10 | 120 | 5 | Tidak |
 | `pesanan.maks_menunggu_per_pembeli` | INT kali | 3 | 1 | 10 | 1 | Tidak |
 | `pesanan.tawaran_ambil_menit` *(v1.2; disetujui T12, v1.3)* | INT menit | 15 | 5 | 60 | 5 | Tidak |
-| `po.batas_pesan_default` *(rentang terbalik — KP-1, §12.3 D-16)* | DAY_TIME (jam lapak) | H-1 20:00 | H-1 06:00 | H-3 23:30 | 30 menit | Tidak |
+| `po.batas_pesan_default` *(rentang dikoreksi KP-1, diputuskan 31 Des 2026)* | DAY_TIME (jam lapak) | H-1 20:00 | H-1 23:30 | H-3 06:00 | 30 menit | Tidak |
 | `po.maks_hari_kedepan` | INT hari | 7 | 1 | 30 | 1 | Tidak |
 | `po.batas_respons_jam` | INT jam | 12 | 1 | 24 | 1 | Tidak |
 | `po.batas_respons_sebelum_jam` | INT jam | 3 | 1 | 12 | 1 | Tidak |
-| `po.pengingat_pembeli` *(rentang terbalik — KP-1, §12.3 D-16)* | DAY_TIME (jam lapak) | H-1 17:00 | H-1 06:00 | H-3 23:00 | 30 menit | Tidak |
+| `po.pengingat_pembeli` *(rentang dikoreksi KP-1, diputuskan 31 Des 2026)* | DAY_TIME (jam lapak) | H-1 17:00 | H-1 23:00 | H-3 06:00 | 30 menit | Tidak |
 | `po.pengingat_pedagang` *(v1.2; disetujui T12, v1.3)* | TIME (jam lapak, hari H) | 06:00 | 04:00 | 10:00 | 30 menit | Tidak |
 | `po.tanya_selesai_jam` | INT jam | 2 | 1 | 12 | 1 | Tidak |
 | `request.batas_respons_jam` | INT jam | 24 | 1 | 72 | 1 | Tidak |
@@ -1409,7 +1409,7 @@ Sumber: temuan kl-db (skema), kl-api (OpenAPI 0.2.0 `web/kakilima/openapi/openap
 | D-13 | Kode diminta di satu app, dimasukkan di app lain | Diperlakukan sebagai **kode salah** (menambah hitungan salah), sesuai implementasi | Tidak |
 | D-14 | HMAC kode juga mengikat nomor + tujuan | Disetujui (lebih aman); §5.2 `code_hash` = HMAC(kunci app, phone + purpose + app + kode) | Tidak |
 | D-15 | Teks `OTP_BATAS_KIRIM` dan percobaan terakhir | Baku: `OTP_BATAS_KIRIM` → "Terlalu sering minta kode. Coba lagi pukul {HH.mm} {WIB/WITA/WIT}." (jam = saat kuota bergulir terbuka lagi, zona dari `X-Timezone`) + `retry_after` detik. Percobaan terakhir (`OTP_SALAH`, sisa 1) → "Kode salah. Tinggal 1 kali percobaan lagi." | Ya (teks contoh) |
-| D-16 | Cara cek rentang `DAY_TIME` | Ubah nilai menjadi satu angka **"menit sebelum pukul 00.00 hari H"** = `hari_sebelum × 1440 − menit_jam`, lalu bandingkan min–maks pada angka itu (bukan hari & jam terpisah; cek terpisah bisa meloloskan/menolak nilai yang salah). Temuan: rentang di §6.5 untuk `po.batas_pesan_default` dan `po.pengingat_pembeli` **terbalik** (nilai awal H-1 20.00 berada di luar "H-1 06.00 – H-3 23.30") → **PERLU KEPUTUSAN PEMILIK** (KP-1). Usulan: batas pesan **H-1 23.30 s.d. H-3 06.00**, pengingat pembeli **H-1 23.00 s.d. H-3 06.00** (X3 tetap) | Tidak (hanya nilai seed) |
+| D-16 | Cara cek rentang `DAY_TIME` | Ubah nilai menjadi satu angka **"menit sebelum pukul 00.00 hari H"** = `hari_sebelum × 1440 − menit_jam`, lalu bandingkan min–maks pada angka itu (bukan hari & jam terpisah; cek terpisah bisa meloloskan/menolak nilai yang salah). Temuan: rentang di §6.5 untuk `po.batas_pesan_default` dan `po.pengingat_pembeli` **terbalik** (nilai awal H-1 20.00 berada di luar "H-1 06.00 – H-3 23.30") → **DIPUTUSKAN pemilik 31 Des 2026 (KP-1, KPT-120): ikut usulan.** Usulan: batas pesan **H-1 23.30 s.d. H-3 06.00**, pengingat pembeli **H-1 23.00 s.d. H-3 06.00** (X3 tetap) | Tidak (hanya nilai seed) |
 | D-17 | Step dihitung dari nilai minimum | Disetujui: nilai sah = min + k × step (≤ maks) | Tidak |
 | D-18 | `kontak.wa_admin` hanya nomor seluler Indonesia | Disetujui untuk rilis 1 (sama dengan AT-02; wa.me & tombol WhatsApp di app mengandaikan nomor seluler). Bila nanti memakai WhatsApp Business nomor kantor, aturan dilonggarkan lewat perubahan validasi | Tidak |
 | D-19 | `kontak.wa_admin` dikirim sebagai `app.support_whatsapp` di E10, bukan di `params` | Sesuai implementasi & contoh E10; `params` tidak memuat `kontak.*` | Tidak |
@@ -1425,7 +1425,7 @@ Sumber: temuan kl-db (skema), kl-api (OpenAPI 0.2.0 `web/kakilima/openapi/openap
 
 **Ringkasan perubahan kontrak untuk kl-api (spec 0.2.0 → 0.3.0):** E12 path/method (D-24), E19 tingkat KECAMATAN + `level` (D-23), skema `params` E10 sebagai map (D-28), aturan header versi & app (D-21, D-22), teks contoh pesan OTP (D-15). Tambahan D-24 lain dikonfirmasi apa adanya.
 
-**Perlu keputusan pemilik (v1.5):**
+**Keputusan pemilik (v1.5) — KP-1 DIPUTUSKAN 31 Des 2026 (KPT-120), ikut rekomendasi:**
 
 | # | Pertanyaan | Rekomendasi analis |
 |---|---|---|

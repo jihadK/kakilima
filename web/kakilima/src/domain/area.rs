@@ -63,9 +63,79 @@ pub fn normalize_query(q: &str) -> Result<String, AreaQueryError> {
     Ok(normalized)
 }
 
-/// E19 `limit`, clamped to `1..=LIMIT_MAX`.
-pub fn clamp_limit(limit: Option<u32>) -> u32 {
-    limit.unwrap_or(LIMIT_DEFAULT).clamp(1, LIMIT_MAX)
+/// E19 `limit` outside `1..=LIMIT_MAX` or not a whole number (spec 0.3.1: 422, not clamped).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
+#[error("limit is outside 1..=20")]
+pub struct AreaLimitError;
+
+impl AreaLimitError {
+    pub fn message(self) -> &'static str {
+        "Jumlah hasil harus 1 sampai 20."
+    }
+}
+
+/// E19 `limit` as sent in the query string; blank or missing means [`LIMIT_DEFAULT`].
+pub fn parse_limit(input: Option<&str>) -> Result<u32, AreaLimitError> {
+    let Some(text) = input.map(str::trim).filter(|text| !text.is_empty()) else {
+        return Ok(LIMIT_DEFAULT);
+    };
+    if !text.bytes().all(|b| b.is_ascii_digit()) {
+        return Err(AreaLimitError);
+    }
+    text.parse::<u32>()
+        .ok()
+        .filter(|limit| (1..=LIMIT_MAX).contains(limit))
+        .ok_or(AreaLimitError)
+}
+
+/// How a normalized E19 query is matched against `tbm_areas.search_text` (which starts with the
+/// area's own name, then its district, city and province).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SearchTerms {
+    /// The first word must start the area's name. Matched as the byte range `[from, to)` so the
+    /// `text_pattern_ops` index is used even with a generic prepared plan (`~>=~` / `~<~`).
+    pub from: String,
+    pub to: String,
+    /// `LIKE` patterns every other word must match, at the start of any word of `search_text`.
+    /// Never empty (`["%"]` when the query is one word) so it can be bound as a list.
+    pub other_words: Vec<String>,
+    /// `LIKE` pattern of an area whose name is exactly the first word; listed first.
+    pub exact_name: String,
+}
+
+/// Most words looked at; the rest are ignored.
+pub const QUERY_MAX_WORDS: usize = 5;
+
+impl SearchTerms {
+    pub fn new(normalized: &str) -> Self {
+        let mut words = normalized.split_whitespace().take(QUERY_MAX_WORDS);
+        let first = words.next().unwrap_or_default().to_owned();
+        let mut other_words: Vec<String> = words.map(|word| format!("% {word}%")).collect();
+        if other_words.is_empty() {
+            other_words.push("%".to_owned());
+        }
+
+        Self {
+            to: prefix_upper_bound(&first),
+            exact_name: format!("{first} %"),
+            from: first,
+            other_words,
+        }
+    }
+}
+
+/// The smallest string greater than every string that starts with `prefix`, in byte order: the
+/// last character moved one code point up. UTF-8 keeps code point order, so this also holds
+/// byte-wise. Normalized queries contain only letters, digits and spaces.
+fn prefix_upper_bound(prefix: &str) -> String {
+    let mut chars: Vec<char> = prefix.chars().collect();
+    while let Some(last) = chars.pop() {
+        if let Some(next) = (u32::from(last) + 1..=u32::from(char::MAX)).find_map(char::from_u32) {
+            chars.push(next);
+            return chars.into_iter().collect();
+        }
+    }
+    char::MAX.to_string()
 }
 
 /// E19 `level`: the two levels E19 searches (D-23). Provinces and cities only appear as parent
@@ -161,11 +231,41 @@ mod tests {
     }
 
     #[test]
-    fn limits_default_and_clamp() {
-        assert_eq!(clamp_limit(None), 10);
-        assert_eq!(clamp_limit(Some(0)), 1);
-        assert_eq!(clamp_limit(Some(5)), 5);
-        assert_eq!(clamp_limit(Some(500)), 20);
+    fn limits_default_to_10_and_outside_1_to_20_are_refused() {
+        assert_eq!(parse_limit(None), Ok(10));
+        assert_eq!(parse_limit(Some("")), Ok(10));
+        assert_eq!(parse_limit(Some("1")), Ok(1));
+        assert_eq!(parse_limit(Some("20")), Ok(20));
+        for bad in ["0", "21", "500", "-1", "2.5", "abc", "+5", "99999999999"] {
+            assert_eq!(parse_limit(Some(bad)), Err(AreaLimitError), "{bad:?}");
+        }
+        assert_eq!(AreaLimitError.message(), "Jumlah hasil harus 1 sampai 20.");
+    }
+
+    #[test]
+    fn the_first_word_is_a_name_prefix_and_the_rest_may_be_anywhere() {
+        let one = SearchTerms::new("sukajadi");
+        assert_eq!((one.from.as_str(), one.to.as_str()), ("sukajadi", "sukajadj"));
+        assert_eq!(one.other_words, vec!["%".to_owned()]);
+        assert_eq!(one.exact_name, "sukajadi %");
+
+        let two = SearchTerms::new("sukajadi bandung");
+        assert_eq!(two.from, "sukajadi");
+        assert_eq!(two.other_words, vec!["% bandung%".to_owned()]);
+
+        let many = SearchTerms::new("a b c d e f g");
+        assert_eq!(many.other_words.len(), QUERY_MAX_WORDS - 1);
+    }
+
+    #[test]
+    fn prefix_bounds_cover_every_continuation() {
+        let to = prefix_upper_bound("suk");
+        for name in ["suk", "suka", "sukz", "suk\u{00e9}", "suk\u{10ffff}"] {
+            assert!(name >= "suk" && name < to.as_str(), "{name}");
+        }
+        assert!("sul" >= to.as_str());
+        assert_eq!(prefix_upper_bound("az"), "a{");
+        assert_eq!(prefix_upper_bound("\u{d7ff}"), "\u{e000}", "surrogates are skipped");
     }
 
     #[test]

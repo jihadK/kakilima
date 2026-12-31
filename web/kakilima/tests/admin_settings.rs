@@ -141,41 +141,63 @@ async fn decimal_values_accept_a_comma(app: Application) -> laravel::Result<()> 
     Ok(())
 }
 
-/// TODO(KP-1): while the owner decides the backwards ranges, W09 still saves these values with only
-/// the day bounded (PLAN-01 v1.5 D-16).
+/// KP-1 (decided 2026-12-31): the order deadline may be set between H-3 06.00 and H-1 23.30 and the
+/// seeded row carries that range (PLAN-01 §6.5, D-16).
 #[laravel::test]
-async fn kp1_order_deadline_can_still_be_changed(app: Application) -> laravel::Result<()> {
+async fn kp1_order_deadline_range_is_h3_0600_to_h1_2330(app: Application) -> laravel::Result<()> {
     support::masters().await?;
     let admin = support::super_admin().await?;
+    app.assert_database_has(
+        "tbs_settings",
+        json!({
+            "code": "po.batas_pesan_default",
+            "value": { "days_before": 1, "time": "20:00" },
+            "min_value": { "days_before": 1, "time": "23:30" },
+            "max_value": { "days_before": 3, "time": "06:00" },
+        }),
+    )
+    .await;
+    app.assert_database_has(
+        "tbs_settings",
+        json!({
+            "code": "po.pengingat_pembeli",
+            "value": { "days_before": 1, "time": "17:00" },
+            "min_value": { "days_before": 1, "time": "23:00" },
+            "max_value": { "days_before": 3, "time": "06:00" },
+        }),
+    )
+    .await;
+
     let url = setting_url("po.batas_pesan_default").await?;
+    let change = |days: &'static str, time: &'static str| {
+        [
+            ("days_before", days),
+            ("time", time),
+            ("reason", "Uji KP-1"),
+            ("acknowledged", "on"),
+        ]
+    };
 
     app.put(&url)
         .acting_as(&admin)
-        .form([
-            ("days_before", "1"),
-            ("time", "19:30"),
-            ("reason", "Uji KP-1"),
-            ("acknowledged", "on"),
-        ])
+        .form(change("1", "23:30"))
         .await
         .assert_redirect_to("/admin/settings");
     app.assert_database_has(
         "tbh_setting_histories",
-        json!({ "new_value": { "days_before": 1, "time": "19:30" }, "admin_id": admin.id }),
+        json!({ "new_value": { "days_before": 1, "time": "23:30" }, "admin_id": admin.id }),
     )
     .await;
 
-    app.put(&url)
-        .acting_as(&admin)
-        .from("/admin/settings")
-        .form([
-            ("days_before", "4"),
-            ("time", "19:30"),
-            ("reason", "Uji KP-1"),
-            ("acknowledged", "on"),
-        ])
-        .await
-        .assert_invalid_messages(&[("time", "Pilih H-1 sampai H-3")]);
+    for (days, time) in [("1", "23:45"), ("3", "05:30"), ("4", "20:00")] {
+        app.put(&url)
+            .acting_as(&admin)
+            .from("/admin/settings")
+            .form(change(days, time))
+            .await
+            .assert_invalid_messages(&[("time", "Pilih antara H-1 23:30 dan H-3 06:00")]);
+    }
+    app.assert_database_count("tbh_setting_histories", 1).await;
     Ok(())
 }
 

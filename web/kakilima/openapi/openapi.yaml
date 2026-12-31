@@ -8,7 +8,7 @@ openapi: 3.1.0
 
 info:
   title: KAKI LIMA API
-  version: 0.3.0
+  version: 0.3.1
   summary: REST API /api/v1 untuk app Pembeli ("KAKI LIMA") dan app Pedagang ("KAKI LIMA Pedagang").
   license:
     name: Proprietary
@@ -24,7 +24,8 @@ info:
     - Sukses: `{"data": ...}`; daftar: `{"data": [...], "meta": {"page", "per_page", "total"}}`.
       Pengecualian: `GET /health` mengembalikan objek datar untuk pemantau.
     - Error: `ErrorResponse` — `{"message", "code", "errors"}`; `errors` hanya pada 422.
-      429 dari batas OTP menambah `retry_after` (detik) dan header `Retry-After`.
+      Setiap 429 menambah `retry_after` (detik) di body dan header `Retry-After` (sejak 0.3.1 juga untuk
+      batas laju umum, bukan hanya batas OTP).
     - Waktu: disimpan UTC, dikirim ISO 8601 **dengan offset**. Objek milik lapak memakai offset zona
       lapak dan menyertakan `timezone` + `timezone_label`; objek lain memakai zona header `X-Timezone`
       (default `Asia/Jakarta`). Server menerima offset apa pun.
@@ -41,6 +42,11 @@ info:
     agar app lama tetap bisa membaca `min_version` & tautan pembaruan) dan `GET /health` (untuk
     pemantau server, bukan app). Header ditandai `required: false` di spec karena dipasang interceptor
     klien, bukan per panggilan.
+    Versi dibandingkan dengan `min_version` app pada `X-App-Id` (konfigurasi teknis
+    `APP_MIN_VERSION_CUSTOMER` / `APP_MIN_VERSION_MERCHANT`). Tanpa `X-App-Id` dan tanpa token, yang
+    dipakai adalah `min_version` **tertinggi** di antara kedua app (0.3.1). `X-App-Id` berisi nilai
+    selain `CUSTOMER`/`MERCHANT` → 422 `DATA_TIDAK_VALID` (`errors.X-App-Id`) pada endpoint publik.
+    Urutan pemeriksaan: batas laju (429) → `X-App-Id` (422) → versi (426) → isi permintaan.
 
     **App yang berlaku (D-22).** Pada permintaan bertoken, **scope token yang menentukan app**
     (`pembeli` → `CUSTOMER`, `pedagang` → `MERCHANT`); `X-App-Id` diabaikan. Field `app` di body yang
@@ -61,6 +67,11 @@ info:
     - E09, E10, E19: batas **jelajah tamu** 60/menit per IP **dan** 30/menit per `X-Install-Id`,
       2.000/hari per IP (D-26) — E10 dipanggil setiap app dibuka dan banyak pengguna seluler berbagi
       satu IP operator (CGNAT). Nilai IP dapat dinaikkan lewat konfigurasi.
+      Ketiganya berbagi satu hitungan per IP dan satu hitungan per `X-Install-Id`. `X-Install-Id` yang
+      tidak ada atau bukan UUID tidak dihitung (hanya batas IP yang berlaku).
+    - Hitungan memakai *token bucket* (bawaan framework): jatah bisa dipakai sekaligus lalu pulih
+      bertahap, bukan direset serentak di akhir menit. Respons dari endpoint ber-batas membawa header
+      `X-RateLimit-Limit` dan `X-RateLimit-Remaining` (batas yang sisanya paling sedikit).
     - Endpoint bertoken: 60/menit per token.
     - 10 kode salah per nomor per jam → nomor dikunci `otp.kunci_menit`; angka 10 adalah konfigurasi
       teknis `OTP_MAKS_SALAH_PER_JAM`, bukan parameter sistem (D-05).
@@ -843,7 +854,8 @@ paths:
       summary: E09 Daftar kategori dagangan
       description: |
         Publik. Hanya kategori aktif, urut `sort_order`. Boleh di-cache 1 jam; kirim `If-None-Match`
-        dengan `ETag` terakhir untuk mendapat 304.
+        dengan `ETag` terakhir untuk mendapat 304. Batas jelajah tamu (D-26); `X-App-Version` diperiksa
+        (426, D-21).
       security: []
       x-rate-limit:
         - { key: ip, limit: 60, window: 1m, code: TERLALU_BANYAK_PERMINTAAN }
@@ -883,6 +895,8 @@ paths:
                   - { id: 17, name: "Sayur & Bumbu Dapur", slug: sayur, icon_url: "https://kakilima.example/icons/sayur.png" }
         "304":
           description: Tidak berubah sejak `ETag` yang dikirim.
+        "422":
+          $ref: "#/components/responses/UnknownAppError"
         "426":
           $ref: "#/components/responses/UpgradeRequired"
         "429":
@@ -1241,8 +1255,11 @@ paths:
         Kemendagri (KPT-117). Mencari tingkat **KELURAHAN dan KECAMATAN** (D-23; field `level`);
         kelurahan diurutkan lebih dulu. Pencarian tidak peka huruf besar/kecil & tanda baca, pada nama
         wilayah beserta kecamatan/kota induknya. `lat`/`lng` = titik pusat wilayah itu sendiri atau
-        induk terdekat yang punya koordinat (D-01). Setiap item membawa `code`. `limit` default 10,
-        maksimal 20. Daftar kosong → app menampilkan "Daerah tidak ditemukan. Coba nama kelurahan atau
+        induk terdekat yang punya koordinat (D-01); wilayah yang dirinya maupun induknya belum punya
+        koordinat tidak ditampilkan. Setiap item membawa `code`. `limit` default 10, maksimal 20
+        (di luar itu 422). Kata pertama dicocokkan dengan awal nama wilayah; kata berikutnya boleh ada di
+        nama atau induknya (mis. `sukajadi bandung`). Di antara tingkat yang sama, nama yang persis sama
+        dengan kata kunci tampil lebih dulu. Daftar kosong → app menampilkan "Daerah tidak ditemukan. Coba nama kelurahan atau
         kecamatan." dan **isian teks bebas opsional** (KPT-117).
 
         **Teks bebas (KPT-117).** Nama daerah yang diketik sendiri (2–80 karakter) disimpan di HP
@@ -1271,6 +1288,9 @@ paths:
         - name: limit
           in: query
           required: false
+          description: |
+            Jumlah hasil maksimal, 1–20 (default 10). Nilai di luar 1–20 atau bukan bilangan bulat →
+            422 `errors.limit` (tidak disesuaikan diam-diam ke batas terdekat).
           schema:
             type: integer
             minimum: 1
@@ -1302,16 +1322,30 @@ paths:
                     lng: 107.5938
                     timezone: Asia/Jakarta
         "422":
-          description: Kata kunci terlalu pendek/panjang.
+          description: Kata kunci terlalu pendek/panjang, `limit` di luar 1–20, atau `X-App-Id` tidak dikenal.
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-              example:
-                message: Periksa kembali isian Anda.
-                code: DATA_TIDAK_VALID
-                errors:
-                  q: ["Ketik minimal 3 huruf nama daerah."]
+              examples:
+                q:
+                  value:
+                    message: Periksa kembali isian Anda.
+                    code: DATA_TIDAK_VALID
+                    errors:
+                      q: ["Ketik minimal 3 huruf nama daerah."]
+                limit:
+                  value:
+                    message: Periksa kembali isian Anda.
+                    code: DATA_TIDAK_VALID
+                    errors:
+                      limit: ["Jumlah hasil harus 1 sampai 20."]
+                app:
+                  value:
+                    message: Periksa kembali isian Anda.
+                    code: DATA_TIDAK_VALID
+                    errors:
+                      X-App-Id: ["Aplikasi tidak dikenal."]
         "426":
           $ref: "#/components/responses/UpgradeRequired"
         "429":
@@ -2208,6 +2242,17 @@ components:
               ktp_photo: ["Foto KTP wajib diisi."]
               category_id: ["Pilih jenis dagangan."]
               consent: ["Setujui penggunaan data untuk melanjutkan."]
+    UnknownAppError:
+      description: "`X-App-Id` berisi nilai selain `CUSTOMER` / `MERCHANT` (0.3.1)."
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+          example:
+            message: Periksa kembali isian Anda.
+            code: DATA_TIDAK_VALID
+            errors:
+              X-App-Id: ["Aplikasi tidak dikenal."]
     UpgradeRequired:
       description: Versi aplikasi di bawah versi minimum, atau header `X-App-Version` tidak ada / tidak bisa dibaca (D-21).
       content:
@@ -2218,7 +2263,7 @@ components:
             message: Ada versi baru aplikasi. Perbarui dulu untuk melanjutkan.
             code: PERLU_PEMBARUAN
     TooManyRequests:
-      description: Rate limit terlampaui. Header `Retry-After` berisi detik tunggu.
+      description: Rate limit terlampaui. Header `Retry-After` dan field `retry_after` berisi detik tunggu.
       headers:
         Retry-After:
           $ref: "#/components/headers/RetryAfter"

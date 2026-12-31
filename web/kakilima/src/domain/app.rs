@@ -185,16 +185,67 @@ pub enum AppConflict {
     DisagreesWithToken,
     #[error("app is missing")]
     Missing,
+    #[error("app is not CUSTOMER or MERCHANT")]
+    Unknown,
 }
 
 impl AppConflict {
-    /// `errors.app` of the 422 `DATA_TIDAK_VALID` response.
+    /// `errors.app` (or `errors.X-App-Id`) of the 422 `DATA_TIDAK_VALID` response.
     pub fn message(self) -> &'static str {
         match self {
             Self::DisagreesWithToken => "Aplikasi tidak sesuai dengan akun yang masuk.",
-            Self::Missing => "Aplikasi tidak dikenal.",
+            Self::Missing | Self::Unknown => "Aplikasi tidak dikenal.",
         }
     }
+}
+
+/// `X-App-Id` on a request without a token (E09, E19): optional, but a value other than
+/// `CUSTOMER` / `MERCHANT` is 422 (spec 0.3.1).
+pub fn header_app(header: Option<&str>) -> Result<Option<AppId>, AppConflict> {
+    match header.map(str::trim).filter(|value| !value.is_empty()) {
+        None => Ok(None),
+        Some(code) => AppId::parse(code).map(Some).ok_or(AppConflict::Unknown),
+    }
+}
+
+/// `X-App-Id` where it is required (E10): missing or unknown is 422.
+pub fn required_header_app(header: Option<&str>) -> Result<AppId, AppConflict> {
+    header_app(header)?.ok_or(AppConflict::Missing)
+}
+
+/// The `min_version` of each app (technical config `APP_MIN_VERSION_*`, not a W09 parameter).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct MinimumVersions {
+    pub customer: AppVersion,
+    pub merchant: AppVersion,
+}
+
+impl MinimumVersions {
+    pub fn of(&self, app: AppId) -> AppVersion {
+        match app {
+            AppId::Customer => self.customer,
+            AppId::Merchant => self.merchant,
+        }
+    }
+
+    /// The minimum a request is held to (D-21). Without a known app, the higher of the two, so an
+    /// old app cannot skip the check by leaving `X-App-Id` out.
+    pub fn for_request(&self, app: Option<AppId>) -> AppVersion {
+        app.map_or_else(|| self.customer.max(self.merchant), |app| self.of(app))
+    }
+}
+
+/// `X-Install-Id` (§7.1a): a random UUID made by the app at install time, used only to rate limit
+/// guests. Anything that is not a UUID is ignored (only the per-IP limits apply).
+pub fn install_id(header: Option<&str>) -> Option<String> {
+    let value = header?.trim();
+    let groups: Vec<&str> = value.split('-').collect();
+    let shape_ok = groups.len() == 5
+        && groups
+            .iter()
+            .zip([8, 4, 4, 4, 12])
+            .all(|(group, len)| group.len() == len && group.bytes().all(|b| b.is_ascii_hexdigit()));
+    shape_ok.then(|| value.to_ascii_lowercase())
 }
 
 impl Ord for AppVersion {
@@ -288,6 +339,59 @@ mod tests {
             AppConflict::DisagreesWithToken.message(),
             "Aplikasi tidak sesuai dengan akun yang masuk."
         );
+    }
+
+    #[test]
+    fn public_requests_may_leave_the_app_out_but_not_send_an_unknown_one() {
+        assert_eq!(header_app(None), Ok(None));
+        assert_eq!(header_app(Some("  ")), Ok(None));
+        assert_eq!(header_app(Some("CUSTOMER")), Ok(Some(AppId::Customer)));
+        assert_eq!(header_app(Some(" MERCHANT ")), Ok(Some(AppId::Merchant)));
+        assert_eq!(header_app(Some("ADMIN")), Err(AppConflict::Unknown));
+        assert_eq!(header_app(Some("customer")), Err(AppConflict::Unknown));
+        assert_eq!(required_header_app(None), Err(AppConflict::Missing));
+        assert_eq!(required_header_app(Some("ADMIN")), Err(AppConflict::Unknown));
+        assert_eq!(required_header_app(Some("MERCHANT")), Ok(AppId::Merchant));
+        assert_eq!(AppConflict::Unknown.message(), "Aplikasi tidak dikenal.");
+    }
+
+    #[test]
+    fn d21_requests_without_an_app_are_held_to_the_higher_minimum() {
+        let v = |s: &str| AppVersion::parse(s).unwrap();
+        let minimums = MinimumVersions {
+            customer: v("1.2.0"),
+            merchant: v("1.4.1"),
+        };
+        assert_eq!(minimums.for_request(Some(AppId::Customer)), v("1.2.0"));
+        assert_eq!(minimums.for_request(Some(AppId::Merchant)), v("1.4.1"));
+        assert_eq!(minimums.for_request(None), v("1.4.1"));
+        assert!(AppVersion::header_needs_upgrade(
+            Some("1.3.0"),
+            minimums.for_request(None)
+        ));
+        assert!(!AppVersion::header_needs_upgrade(
+            Some("1.3.0"),
+            minimums.for_request(Some(AppId::Customer))
+        ));
+    }
+
+    #[test]
+    fn install_ids_must_be_uuids() {
+        assert_eq!(
+            install_id(Some("3F2504E0-4F89-41D3-9A0C-0305E82C3301")),
+            Some("3f2504e0-4f89-41d3-9a0c-0305e82c3301".to_owned())
+        );
+        for bad in [
+            "",
+            "abc",
+            "3f2504e0-4f89-41d3-9a0c-0305e82c330",
+            "3f2504e0-4f89-41d3-9a0c-0305e82c3301-1",
+            "3f2504e04f8941d39a0c0305e82c3301",
+            "zf2504e0-4f89-41d3-9a0c-0305e82c3301",
+        ] {
+            assert_eq!(install_id(Some(bad)), None, "{bad:?}");
+        }
+        assert_eq!(install_id(None), None);
     }
 
     #[test]

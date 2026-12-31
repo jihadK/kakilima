@@ -233,12 +233,7 @@ impl ParamSpec {
                 Value::DayTime(v),
             ) => {
                 let value = v.minutes_before_day();
-                let in_range = if awaits_kp1(self.code) {
-                    (KP1_DAYS_MIN..=max.days_before).contains(&v.days_before)
-                } else {
-                    (min.minutes_before_day()..=max.minutes_before_day()).contains(&value)
-                };
-                if !in_range {
+                if !(min.minutes_before_day()..=max.minutes_before_day()).contains(&value) {
                     return Err(ParamError::OutOfRange);
                 }
                 if (value - min.minutes_before_day()) % i64::from(step_minutes) != 0 {
@@ -323,12 +318,6 @@ impl ParamSpec {
                     "Nilai harus antara {} dan {}{unit}.",
                     self.number_text(min),
                     self.number_text(max)
-                )
-            }
-            Rule::DayTime { max, .. } if awaits_kp1(self.code) => {
-                format!(
-                    "Pilih H-{KP1_DAYS_MIN} sampai H-{} (jam setempat lapak).",
-                    max.days_before
                 )
             }
             Rule::DayTime { min, max, .. } => format!("Pilih antara {min} dan {max} (jam setempat lapak)."),
@@ -466,20 +455,22 @@ pub const CATALOG: &[ParamSpec] = &[
     int("pesanan.tunggu_ambil_menit", "menit", 30, 10, 120, 5, false),
     int("pesanan.maks_menunggu_per_pembeli", "kali", 3, 1, 10, 1, false),
     int("pesanan.tawaran_ambil_menit", "menit", 15, 5, 60, 5, false),
+    // KP-1 (pemilik, 2026-12-31): H-3 06:00 s.d. H-1 23:30; `min` = paling dekat hari H (D-16).
     day_time(
         "po.batas_pesan_default",
         DayTime::new(1, hm(20, 0)),
-        DayTime::new(1, hm(6, 0)),
-        DayTime::new(3, hm(23, 30)),
+        DayTime::new(1, hm(23, 30)),
+        DayTime::new(3, hm(6, 0)),
     ),
     int("po.maks_hari_kedepan", "hari", 7, 1, 30, 1, false),
     int("po.batas_respons_jam", "jam", 12, 1, 24, 1, false),
     int("po.batas_respons_sebelum_jam", "jam", 3, 1, 12, 1, false),
+    // KP-1 (pemilik, 2026-12-31): H-3 06:00 s.d. H-1 23:00.
     day_time(
         "po.pengingat_pembeli",
         DayTime::new(1, hm(17, 0)),
-        DayTime::new(1, hm(6, 0)),
-        DayTime::new(3, hm(23, 0)),
+        DayTime::new(1, hm(23, 0)),
+        DayTime::new(3, hm(6, 0)),
     ),
     ParamSpec {
         code: "po.pengingat_pedagang",
@@ -539,18 +530,6 @@ pub const CATALOG: &[ParamSpec] = &[
     },
 ];
 
-/// TODO(KP-1): the §6.5 ranges of these two parameters are written backwards — their defaults
-/// (H-1 20:00, H-1 17:00) lie outside "H-1 06:00 … H-3 23:30" once compared as one number (D-16).
-/// Until the owner decides (analyst proposal: H-1 23:30 … H-3 06:00 and H-1 23:00 … H-3 06:00),
-/// only the day is bounded (H-1 … H-max) so the seed and W09 keep working. Step and X3 still apply.
-/// When KP-1 is decided: fix the ranges in [`CATALOG`], then empty this list.
-pub const AWAITING_KP1: [&str; 2] = ["po.batas_pesan_default", "po.pengingat_pembeli"];
-const KP1_DAYS_MIN: u8 = 1;
-
-fn awaits_kp1(code: &str) -> bool {
-    AWAITING_KP1.contains(&code)
-}
-
 pub fn spec(code: &str) -> Option<&'static ParamSpec> {
     CATALOG.iter().find(|spec| spec.code == code)
 }
@@ -608,11 +587,12 @@ impl ParamSet {
         })
     }
 
-    /// E10 `params`: public parameters only, as JSON.
+    /// E10 `params`: public parameters only, as JSON. `kontak.*` is sent as
+    /// `app.support_whatsapp` instead (D-19).
     pub fn public_json(&self) -> serde_json::Map<String, Json> {
         CATALOG
             .iter()
-            .filter(|spec| spec.public)
+            .filter(|spec| spec.public && spec.group() != "kontak")
             .filter_map(|spec| {
                 self.values
                     .get(spec.code)
@@ -792,6 +772,14 @@ mod tests {
             json.get("otp.berlaku_menit").is_none(),
             "private parameters stay on the server"
         );
+
+        let mut set = ParamSet::defaults();
+        set.set("kontak.wa_admin", &json!("0811-1111-1111")).unwrap();
+        assert!(
+            !set.public_json().contains_key("kontak.wa_admin"),
+            "D-19: sent as app.support_whatsapp, not in params"
+        );
+        assert_eq!(set.public_json().len(), 5);
     }
 
     #[test]
@@ -897,17 +885,9 @@ mod tests {
         json!({ "days_before": days, "time": time })
     }
 
-    /// A DAY_TIME parameter with the range the analyst proposes for KP-1.
-    const PROPOSED_DEADLINE: ParamSpec = day_time(
-        "test.batas_pesan",
-        DayTime::new(1, hm(20, 0)),
-        DayTime::new(1, hm(23, 30)),
-        DayTime::new(3, hm(6, 0)),
-    );
-
     #[test]
     fn d16_day_times_are_compared_as_minutes_before_day_h() {
-        let spec = PROPOSED_DEADLINE;
+        let spec = *spec_of("po.batas_pesan_default");
         assert_eq!(
             spec.parse(&dt(1, "23:30")),
             Ok(Value::DayTime(DayTime::new(1, hm(23, 30))))
@@ -940,9 +920,10 @@ mod tests {
 
     #[test]
     fn d17_day_time_and_time_steps_count_from_the_minimum() {
-        assert_eq!(PROPOSED_DEADLINE.parse(&dt(1, "20:15")), Err(ParamError::NotOnStep));
+        let deadline = spec_of("po.batas_pesan_default");
+        assert_eq!(deadline.parse(&dt(1, "20:15")), Err(ParamError::NotOnStep));
         assert_eq!(
-            ParamError::NotOnStep.message(Some(&PROPOSED_DEADLINE)),
+            ParamError::NotOnStep.message(Some(deadline)),
             "Jam harus kelipatan 30 menit."
         );
 
@@ -972,38 +953,62 @@ mod tests {
         assert_eq!(time.parse(&json!("05:00")), Err(ParamError::NotOnStep));
     }
 
+    /// KP-1 (decided 2026-12-31): the two Open PO DAY_TIME parameters as (code, nearest to day H,
+    /// farthest, default).
+    const KP1: [(&str, &str, &str, &str); 2] = [
+        ("po.batas_pesan_default", "23:30", "06:00", "20:00"),
+        ("po.pengingat_pembeli", "23:00", "06:00", "17:00"),
+    ];
+
     #[test]
-    fn kp1_parameters_only_bound_the_day_until_the_owner_decides() {
-        for code in AWAITING_KP1 {
+    fn kp1_ranges_run_from_h3_0600_to_h1_with_the_defaults_inside() {
+        for (code, nearest, farthest, default) in KP1 {
             let spec = spec_of(code);
-            assert!(spec.parse(&dt(1, "05:30")).is_ok(), "{code}");
-            assert!(spec.parse(&dt(3, "23:30")).is_ok(), "{code}");
+            let Rule::DayTime {
+                default: seeded,
+                min,
+                max,
+                step_minutes,
+            } = spec.rule
+            else {
+                panic!("{code} is a DAY_TIME parameter");
+            };
+            assert_eq!(min, DayTime::new(1, TimeOfDay::parse(nearest).unwrap()), "{code}");
+            assert_eq!(max, DayTime::new(3, TimeOfDay::parse(farthest).unwrap()), "{code}");
+            assert_eq!(seeded, DayTime::new(1, TimeOfDay::parse(default).unwrap()), "{code}");
+            assert_eq!(step_minutes, 30, "{code}");
+            assert!(
+                (min.minutes_before_day()..=max.minutes_before_day()).contains(&seeded.minutes_before_day()),
+                "{code}: the default lies inside the range"
+            );
+
+            assert_eq!(spec.parse(&dt(1, default)), Ok(Value::DayTime(seeded)), "{code}");
+            assert!(spec.parse(&dt(1, nearest)).is_ok(), "{code}: nearest bound");
+            assert!(spec.parse(&dt(3, "06:00")).is_ok(), "{code}: farthest bound");
+            assert!(spec.parse(&dt(2, "12:00")).is_ok(), "{code}");
+            assert!(
+                spec.parse(&dt(3, "23:30")).is_ok(),
+                "{code}: H-3 late is nearer than H-3 06:00"
+            );
+            assert_eq!(spec.parse(&dt(3, "05:30")), Err(ParamError::OutOfRange), "{code}");
+            assert_eq!(spec.parse(&dt(1, "23:45")), Err(ParamError::OutOfRange), "{code}");
             assert_eq!(spec.parse(&dt(0, "20:00")), Err(ParamError::OutOfRange), "{code}");
             assert_eq!(spec.parse(&dt(4, "20:00")), Err(ParamError::OutOfRange), "{code}");
             assert_eq!(spec.parse(&dt(1, "20:15")), Err(ParamError::NotOnStep), "{code}");
             assert_eq!(
                 ParamError::OutOfRange.message(Some(spec)),
-                "Pilih H-1 sampai H-3 (jam setempat lapak)."
+                format!("Pilih antara H-1 {nearest} dan H-3 {farthest} (jam setempat lapak).")
             );
         }
-        assert_eq!(
-            spec_of("po.batas_pesan_default").to_json(&spec_of("po.batas_pesan_default").default_value().unwrap()),
-            dt(1, "20:00")
-        );
+        let reminder = spec_of("po.pengingat_pembeli");
+        assert_eq!(reminder.parse(&dt(1, "23:30")), Err(ParamError::OutOfRange));
     }
 
     #[test]
-    fn kp1_ranges_are_still_backwards() {
-        for code in AWAITING_KP1 {
-            let Rule::DayTime { default, min, max, .. } = spec_of(code).rule else {
-                panic!("{code} is a DAY_TIME parameter");
-            };
-            let range = min.minutes_before_day()..=max.minutes_before_day();
-            assert!(
-                !range.contains(&default.minutes_before_day()),
-                "KP-1 looks fixed for {code}: remove it from AWAITING_KP1 so the D-16 range applies"
-            );
-        }
+    fn kp1_defaults_still_keep_the_reminder_an_hour_before_the_deadline() {
+        assert!(ParamSet::defaults().cross_rule_violations().is_empty());
+        assert!(change("po.batas_pesan_default", dt(1, "23:30")).is_ok());
+        assert!(change("po.pengingat_pembeli", dt(3, "06:00")).is_ok());
     }
 
     #[test]
@@ -1033,8 +1038,8 @@ mod tests {
             (
                 Some(r#"{"days_before":1,"time":"20:00"}"#.into()),
                 Some((
-                    r#"{"days_before":1,"time":"06:00"}"#.into(),
-                    r#"{"days_before":3,"time":"23:30"}"#.into()
+                    r#"{"days_before":1,"time":"23:30"}"#.into(),
+                    r#"{"days_before":3,"time":"06:00"}"#.into()
                 )),
                 Some("30".into())
             )

@@ -7,6 +7,7 @@
 use laravel::errors::Errors;
 use laravel::http::Request;
 use laravel::prelude::*;
+use laravel::rate_limit::TooManyAttempts;
 use laravel::validation::InvalidInput;
 use serde_json::json;
 
@@ -21,6 +22,13 @@ pub fn configure(errors: &mut Errors) {
 
         if let Some(invalid) = error.downcast_ref::<InvalidInput>() {
             body["errors"] = json!(invalid);
+        }
+
+        // Same number as the `Retry-After` header the framework sets (spec 0.3.1).
+        if let Some(throttled) = error.downcast_ref::<TooManyAttempts>() {
+            let wait = *throttled.retry_after();
+            let seconds = wait.as_secs() + u64::from(wait.subsec_nanos() > 0);
+            body["retry_after"] = json!(seconds.max(1));
         }
 
         response.with_body(Json(body))

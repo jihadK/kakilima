@@ -41,6 +41,17 @@ interface Props {
     zone: Zone;
 }
 
+function dayOptions(param: Param): number[] {
+    const days = [param.min, param.max].map((v) => (typeof v === 'object' && v ? v.days_before : null));
+    if (days[0] === null || days[1] === null) return [0, 1, 2, 3, 4, 5, 6, 7];
+    const [from, to] = [Math.min(days[0], days[1]), Math.max(days[0], days[1])];
+    return Array.from({ length: to - from + 1 }, (_, i) => from + i);
+}
+
+function timeStep(param: Param): number {
+    return (param.step ?? 15) * 60;
+}
+
 function inputValue(param: Param): string {
     if (param.is_contact || param.value === null || typeof param.value === 'object') return '';
     return String(param.value).replace('.', ',');
@@ -97,7 +108,7 @@ function EditDialog({ param, onClose }: { param: Param | null; onClose: () => vo
                                                     : 1
                                             }
                                         >
-                                            {[0, 1, 2, 3, 4, 5, 6, 7].map((day) => (
+                                            {dayOptions(param).map((day) => (
                                                 <option key={day} value={day}>
                                                     H-{day}
                                                 </option>
@@ -112,7 +123,7 @@ function EditDialog({ param, onClose }: { param: Param | null; onClose: () => vo
                                             id="time"
                                             name="time"
                                             type="time"
-                                            step={900}
+                                            step={timeStep(param)}
                                             className={`inp w-auto ${errors.time ? 'err' : ''}`}
                                             defaultValue={
                                                 typeof param.value === 'object' && param.value ? param.value.time : ''
@@ -132,7 +143,7 @@ function EditDialog({ param, onClose }: { param: Param | null; onClose: () => vo
                                         id="time"
                                         name="time"
                                         type="time"
-                                        step={900}
+                                        step={timeStep(param)}
                                         className={`inp w-auto ${errors.time ? 'err' : ''}`}
                                         defaultValue={typeof param.value === 'string' ? param.value : ''}
                                     />
