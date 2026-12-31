@@ -3,6 +3,8 @@
 
 pub const PERSON_NAME: Bounds = Bounds { min: 2, max: 60 };
 pub const BUSINESS_NAME: Bounds = Bounds { min: 2, max: 60 };
+/// W08 category name (`tbm_categories.name varchar(40)`); unique after normalizing (U44).
+pub const CATEGORY_NAME: Bounds = Bounds { min: 2, max: 40 };
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Bounds {

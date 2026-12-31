@@ -333,10 +333,10 @@ pub async fn store(
         None => None,
     };
 
-    let delivery_radius_km = if form.delivery_enabled {
-        Some(decimal(form.delivery_radius_km.unwrap_or(2.0), 1)?)
-    } else {
-        None
+    // U25: an empty radius stays null so the stall follows `pesanan.radius_antar_default_km`.
+    let delivery_radius_km = match form.delivery_radius_km {
+        Some(radius) if form.delivery_enabled => Some(decimal(radius, 1)?),
+        _ => None,
     };
 
     let input = NewSeller {

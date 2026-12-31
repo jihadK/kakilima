@@ -1,6 +1,7 @@
 mod support;
 
 use app::models::Category;
+use laravel::db;
 use laravel::http::client::Attachment;
 use laravel::testing::prelude::*;
 
@@ -108,5 +109,38 @@ async fn category_icons_must_be_png(app: Application) -> laravel::Result<()> {
         .form([("name", "Kategori Baru")])
         .await
         .assert_invalid(&["icon"]);
+    Ok(())
+}
+
+#[laravel::test]
+async fn bug_003_names_differing_only_in_inner_spaces_are_the_same(app: Application) -> laravel::Result<()> {
+    let admin = support::regular_admin().await?;
+
+    app.post("/admin/categories")
+        .acting_as(&admin)
+        .form([("name", "  Bakso   &  Mie Ayam "), ("is_active", "on")])
+        .await
+        .assert_redirect_to("/admin/categories");
+    app.assert_database_has("tbm_categories", json!({ "name": "Bakso & Mie Ayam" }))
+        .await;
+
+    app.post("/admin/categories")
+        .acting_as(&admin)
+        .from("/admin/categories")
+        .form([("name", "bakso  &  mie\tayam"), ("is_active", "on")])
+        .await
+        .assert_invalid_messages(&[("name", "sudah dipakai")]);
+
+    // A row stored before the fix, with a double space, still blocks its twin.
+    db::query!("INSERT INTO tbm_categories (name, slug, sort_order, is_active) VALUES ('Es  Teh', 'es-teh', 99, true)")
+        .insert()
+        .await?;
+    app.post("/admin/categories")
+        .acting_as(&admin)
+        .from("/admin/categories")
+        .form([("name", "Es Teh"), ("is_active", "on")])
+        .await
+        .assert_invalid_messages(&[("name", "sudah dipakai")]);
+    app.assert_database_count("tbm_categories", 2).await;
     Ok(())
 }

@@ -443,16 +443,21 @@ pub fn whatsapp_message(
     play_store_url: &str,
     contact: Option<&str>,
 ) -> String {
-    let contact = contact
+    // BUG-005: while `kontak.wa_admin` is empty the merchant can still reply to this very chat,
+    // which the Admin sends from their own WhatsApp.
+    let help = contact
         .and_then(|value| crate::domain::phone::Phone::parse(value).ok())
-        .map_or_else(|| "-".to_owned(), |phone| phone.local_display());
+        .map_or_else(
+            || "Butuh bantuan? Balas pesan ini.".to_owned(),
+            |phone| format!("Butuh bantuan? WhatsApp Admin {}.", phone.local_display()),
+        );
     let message = format!(
         "Halo Pak/Bu {owner_name}, lapak *{business_name}* sudah terdaftar di KAKI LIMA.\n\
          1. Pasang aplikasinya: {play_store_url}\n\
          2. Buka aplikasi, ketik nomor HP ini: {phone}\n\
          3. Masukkan kode 6 angka yang dikirim lewat WhatsApp (atau SMS).\n\
          Jangan berikan kode itu kepada siapa pun, termasuk Admin.\n\
-         Butuh bantuan? WhatsApp Admin {contact}.",
+         {help}",
         phone = phone.local_display(),
     );
     message.chars().take(1000).collect()

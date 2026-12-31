@@ -92,7 +92,7 @@ export default function SellersCreate({ categories, radius_default }: Props) {
         spot_lng: '',
         delivery_enabled: false,
         delivery_fee: '',
-        delivery_radius_km: String(radius_default),
+        delivery_radius_km: '',
         timezone: 'Asia/Jakarta',
         timezone_manual: false,
         show_contact: true,
@@ -480,13 +480,15 @@ export default function SellersCreate({ categories, radius_default }: Props) {
                                             id="delivery_radius_km"
                                             inputMode="decimal"
                                             className="inp"
+                                            placeholder={String(radius_default).replace('.', ',')}
                                             value={data.delivery_radius_km}
                                             onChange={(event) => setData('delivery_radius_km', event.target.value)}
                                         />
                                         <span>km</span>
                                     </div>
                                     <div className="hint">
-                                        Bawaan dari parameter: {String(radius_default).replace('.', ',')} km.
+                                        Kosongkan untuk ikut parameter (sekarang{' '}
+                                        {String(radius_default).replace('.', ',')} km).
                                     </div>
                                     <FieldError message={errors.delivery_radius_km} />
                                 </div>

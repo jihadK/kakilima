@@ -22,15 +22,30 @@ pub async fn all() -> laravel::Result<Vec<Setting>> {
 }
 
 /// The values in force. A stored value that no longer passes its own rule is skipped (and its
-/// cross rules with it) instead of blocking every other change.
+/// cross rules with it) instead of blocking every other change. A parameter without a default
+/// that is still empty (`kontak.wa_admin` before W09) is simply unset, not a broken value.
 pub fn current_set(settings: &[Setting]) -> ParamSet {
-    let mut set = ParamSet::defaults();
-    for setting in settings {
-        if let Err(error) = set.set(&setting.code, &setting.value) {
-            tracing::warn!(code = %setting.code, %error, "stored parameter value fails its rule");
-        }
+    let (set, broken) = read_values(settings);
+    for (code, error) in broken {
+        tracing::warn!(%code, %error, "stored parameter value fails its rule");
     }
     set
+}
+
+/// [`current_set`] without logging: the values in force and the stored values that break their
+/// rule (BUG-004: an empty `kontak.wa_admin` is not one of them).
+pub fn read_values(settings: &[Setting]) -> (ParamSet, Vec<(&str, params::ParamError)>) {
+    let mut set = ParamSet::defaults();
+    let mut broken = Vec::new();
+    for setting in settings {
+        if params::spec(&setting.code).is_some_and(|spec| spec.is_unset(&setting.value)) {
+            continue;
+        }
+        if let Err(error) = set.set(&setting.code, &setting.value) {
+            broken.push((setting.code.as_str(), error));
+        }
+    }
+    (set, broken)
 }
 
 /// Validates a change against the other current values. On error, returns the messages to show.

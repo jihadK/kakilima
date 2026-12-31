@@ -311,3 +311,79 @@ async fn two_admins_registering_one_number_at_once_get_a_clear_refusal(app: Appl
     app.assert_database_count("tbm_seller_profiles", 1).await;
     Ok(())
 }
+
+async fn register_with_delivery(
+    app: &Application,
+    phone: &str,
+    radius: Option<&str>,
+) -> laravel::Result<SellerProfile> {
+    let admin = support::regular_admin().await?;
+    let category = category_id().await?;
+    let business = format!("Siomay {phone}");
+    let mut fields = vec![
+        ("phone", phone),
+        ("owner_name", "Ujang"),
+        ("business_name", business.as_str()),
+        ("category_id", category.as_str()),
+        ("seller_type", "KELILING"),
+        ("timezone", "Asia/Jakarta"),
+        ("delivery_enabled", "on"),
+    ];
+    if let Some(radius) = radius {
+        fields.push(("delivery_radius_km", radius));
+    }
+    app.post("/admin/sellers")
+        .acting_as(&admin)
+        .attach("stall_photo", Attachment::fake_image("gerobak.png", 320, 240))
+        .form(fields)
+        .await
+        .assert_redirect();
+    Ok(SellerProfile::query()
+        .filter(SellerProfile::business_name.eq(&business))
+        .first()
+        .await?
+        .expect("profile created"))
+}
+
+#[laravel::test]
+async fn bug_002_delivery_without_a_radius_follows_the_parameter(app: Application) -> laravel::Result<()> {
+    storage::fake("local")?;
+    support::masters().await?;
+
+    let profile = register_with_delivery(&app, "081211112222", None).await?;
+    assert!(profile.delivery_enabled);
+    assert_eq!(profile.delivery_fee, Decimal::from(0));
+    assert_eq!(
+        profile.delivery_radius_km, None,
+        "U25: null = pesanan.radius_antar_default_km"
+    );
+
+    let profile = register_with_delivery(&app, "081233334444", Some("1.5")).await?;
+    assert_eq!(
+        profile.delivery_radius_km.map(|radius| radius.to_string()).as_deref(),
+        Some("1.5")
+    );
+    Ok(())
+}
+
+#[test]
+fn bug_005_the_whatsapp_message_reads_well_without_an_admin_contact() {
+    let phone = Phone::parse("081234567890").unwrap();
+    let url = "https://play.google.com/store/apps/details?id=id.kakilima.merchant";
+
+    let message = sellers::whatsapp_message("Darto", "Bakso Pak Darto", &phone, url, None);
+    assert!(
+        message.ends_with("termasuk Admin.\nButuh bantuan? Balas pesan ini."),
+        "{message}"
+    );
+    assert!(!message.contains("Admin -"));
+
+    let invalid = sellers::whatsapp_message("Darto", "Bakso Pak Darto", &phone, url, Some(""));
+    assert_eq!(invalid, message);
+
+    let with_contact = sellers::whatsapp_message("Darto", "Bakso Pak Darto", &phone, url, Some("+6281100000000"));
+    assert!(
+        with_contact.ends_with("Butuh bantuan? WhatsApp Admin 0811-0000-0000."),
+        "{with_contact}"
+    );
+}

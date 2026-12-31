@@ -151,26 +151,21 @@ fn number(text: &str) -> Option<f64> {
         .filter(|n| n.is_finite())
 }
 
-/// Builds the JSON the domain rule reads from the form fields of the value's type.
-fn value_json(value_type: ValueType, form: &SettingChange) -> Result<Json, &'static str> {
-    match value_type {
+/// Builds the JSON the domain rule reads from the form fields of the value's type. A missing or
+/// unreadable value gets the domain's wrong-type message, which names the range (U50, BUG-007).
+fn value_json(spec: &params::ParamSpec, form: &SettingChange) -> Result<Json, String> {
+    let value = match spec.value_type {
         ValueType::DayTime => match (form.days_before, form.time.as_deref()) {
-            (Some(days), Some(time)) => Ok(json!({ "days_before": days, "time": time })),
-            _ => Err("Pilih hari dan jam."),
+            (Some(days), Some(time)) => Some(json!({ "days_before": days, "time": time })),
+            _ => None,
         },
-        ValueType::Time => form.time.as_deref().map(|time| json!(time)).ok_or("Pilih jam."),
-        ValueType::Text => form
-            .value
-            .as_deref()
-            .map(|text| json!(text.trim()))
-            .ok_or("Isi nilai baru."),
-        ValueType::Int | ValueType::Decimal | ValueType::Money | ValueType::Percent => form
-            .value
-            .as_deref()
-            .and_then(number)
-            .map(|n| json!(n))
-            .ok_or("Isi angka yang valid."),
-    }
+        ValueType::Time => form.time.as_deref().map(|time| json!(time)),
+        ValueType::Text => form.value.as_deref().map(|text| json!(text.trim())),
+        ValueType::Int | ValueType::Decimal | ValueType::Money | ValueType::Percent => {
+            form.value.as_deref().and_then(number).map(|n| json!(n))
+        }
+    };
+    value.ok_or_else(|| params::ParamError::WrongType.message(Some(spec)))
 }
 
 pub async fn update(
@@ -196,9 +191,9 @@ pub async fn update(
         ValueType::DayTime | ValueType::Time => "time",
         _ => "value",
     };
-    let value = match value_json(spec.value_type, &form) {
+    let value = match value_json(spec, &form) {
         Ok(value) => value,
-        Err(message) => return Err(field_error(field, message)),
+        Err(message) => return Err(field_error(field, &message)),
     };
     let value = match setting_service::check(&settings, &setting.code, &value) {
         Ok(value) => value,

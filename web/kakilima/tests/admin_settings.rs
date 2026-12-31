@@ -234,3 +234,60 @@ async fn an_equal_decimal_is_not_shown_as_changed_nor_saved_again(app: Applicati
     app.assert_database_count("tbh_setting_histories", 0).await;
     Ok(())
 }
+
+#[laravel::test]
+async fn bug_007_unreadable_and_fractional_values_name_the_range(app: Application) -> laravel::Result<()> {
+    support::masters().await?;
+    let admin = support::super_admin().await?;
+    let url = setting_url("pesanan.batas_respons_menit").await?;
+
+    for (value, message) in [
+        ("abc", "Isi dengan angka. Nilai harus antara 2 dan 30 menit."),
+        ("", "Isi dengan angka. Nilai harus antara 2 dan 30 menit."),
+        ("5.5", "Isi angka bulat antara 2 dan 30 menit."),
+        ("5,5", "Isi angka bulat antara 2 dan 30 menit."),
+    ] {
+        app.put(&url)
+            .acting_as(&admin)
+            .from("/admin/settings")
+            .form([("value", value), ("reason", "Uji"), ("acknowledged", "on")])
+            .await
+            .assert_redirect_back_with_errors(&["value"])
+            .assert_invalid_messages(&[("value", message)]);
+    }
+
+    app.put(&setting_url("po.batas_pesan_default").await?)
+        .acting_as(&admin)
+        .from("/admin/settings")
+        .form([("reason", "Uji"), ("acknowledged", "on")])
+        .await
+        .assert_invalid_messages(&[("time", "Pilih antara H-1 23:30 dan H-3 06:00")]);
+
+    app.assert_database_count("tbh_setting_histories", 0).await;
+    Ok(())
+}
+
+#[laravel::test]
+async fn bug_004_an_unfilled_admin_contact_is_not_a_broken_value(_app: Application) -> laravel::Result<()> {
+    support::masters().await?;
+    db::query!("UPDATE tbs_settings SET value = 'null' WHERE code = 'kontak.wa_admin'")
+        .update()
+        .await?;
+    let settings = app::services::settings::all().await?;
+
+    let (_, broken) = app::services::settings::read_values(&settings);
+    assert!(broken.is_empty(), "{broken:?}");
+
+    db::query!("UPDATE tbs_settings SET value = '45' WHERE code = 'pesanan.batas_respons_menit'")
+        .update()
+        .await?;
+    let settings = app::services::settings::all().await?;
+    let (_, broken) = app::services::settings::read_values(&settings);
+    let codes: Vec<&str> = broken.iter().map(|(code, _)| *code).collect();
+    assert_eq!(
+        codes,
+        ["pesanan.batas_respons_menit"],
+        "a really broken value is still reported"
+    );
+    Ok(())
+}

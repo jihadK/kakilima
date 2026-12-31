@@ -173,6 +173,17 @@ impl ParamSpec {
         }
     }
 
+    /// A stored value meaning "not filled in yet": `null` (or blank text) for a parameter that has
+    /// no default, i.e. `kontak.wa_admin` (seeded `null` while `KONTAK_WA_ADMIN` is empty).
+    pub fn is_unset(&self, json: &Json) -> bool {
+        self.default_value().is_none()
+            && match json {
+                Json::Null => true,
+                Json::String(text) => text.trim().is_empty(),
+                _ => false,
+            }
+    }
+
     /// Reads a JSON value (W09 form or `tbs_settings.value`) and checks type, range, and step.
     pub fn parse(&self, json: &Json) -> Result<Value, ParamError> {
         let value = self.read_json(json)?;
@@ -312,14 +323,7 @@ impl ParamSpec {
     /// "Nilai harus antara 15 dan 120 detik." (U50: the message names the allowed range).
     pub fn range_message(&self) -> String {
         match self.rule {
-            Rule::Number { min, max, .. } => {
-                let unit = self.unit.map(|u| format!(" {u}")).unwrap_or_default();
-                format!(
-                    "Nilai harus antara {} dan {}{unit}.",
-                    self.number_text(min),
-                    self.number_text(max)
-                )
-            }
+            Rule::Number { min, max, .. } => format!("Nilai harus antara {}.", self.number_bounds(min, max)),
             Rule::DayTime { min, max, .. } => format!("Pilih antara {min} dan {max} (jam setempat lapak)."),
             Rule::Time { min, max, .. } => format!("Pilih jam {min} sampai {max} (jam setempat lapak)."),
             Rule::Phone => "Isi nomor WhatsApp yang valid, contoh 0812 3456 7890.".to_owned(),
@@ -328,12 +332,26 @@ impl ParamSpec {
 
     pub fn step_message(&self) -> String {
         match self.rule {
-            Rule::Number { step, .. } => format!("Nilai harus kelipatan {}.", self.number_text(step)),
+            // U50 (BUG-007): the step message names the allowed range too.
+            Rule::Number { min, max, step, .. } if step == self.value_type.scale() => {
+                format!("Isi angka bulat antara {}.", self.number_bounds(min, max))
+            }
+            Rule::Number { min, max, step, .. } => format!(
+                "Nilai harus kelipatan {} antara {}.",
+                self.number_text(step),
+                self.number_bounds(min, max)
+            ),
             Rule::DayTime { step_minutes, .. } | Rule::Time { step_minutes, .. } => {
-                format!("Jam harus kelipatan {step_minutes} menit.")
+                format!("Jam harus kelipatan {step_minutes} menit. {}", self.range_message())
             }
             Rule::Phone => self.range_message(),
         }
+    }
+
+    /// "2 dan 30 menit"
+    fn number_bounds(&self, min: i64, max: i64) -> String {
+        let unit = self.unit.map(|u| format!(" {u}")).unwrap_or_default();
+        format!("{} dan {}{unit}", self.number_text(min), self.number_text(max))
     }
 
     fn number_text(&self, scaled: i64) -> String {
@@ -831,6 +849,10 @@ mod tests {
                 .message(Some(spec))
                 .starts_with("Isi dengan angka.")
         );
+        assert_eq!(
+            ParamError::WrongType.message(Some(spec)),
+            "Isi dengan angka. Nilai harus antara 2 dan 30 menit."
+        );
     }
 
     #[test]
@@ -838,9 +860,49 @@ mod tests {
         let spec = spec_of("lokasi.interval_kirim_detik");
         assert_eq!(spec.parse(&json!(35)), Ok(Value::Number(35)));
         assert_eq!(spec.parse(&json!(33)), Err(ParamError::NotOnStep));
-        assert_eq!(ParamError::NotOnStep.message(Some(spec)), "Nilai harus kelipatan 5.");
+        assert_eq!(
+            ParamError::NotOnStep.message(Some(spec)),
+            "Nilai harus kelipatan 5 antara 15 dan 120 detik."
+        );
         assert_eq!(spec.parse(&json!(30.5)), Err(ParamError::NotOnStep));
         assert_eq!(spec.parse(&json!(30.0)), Ok(Value::Number(30)));
+    }
+
+    #[test]
+    fn bug_007_every_number_rejection_names_the_range() {
+        let minutes = spec_of("pesanan.batas_respons_menit");
+        assert_eq!(minutes.parse(&json!(5.5)), Err(ParamError::NotOnStep));
+        assert_eq!(
+            ParamError::NotOnStep.message(Some(minutes)),
+            "Isi angka bulat antara 2 dan 30 menit."
+        );
+        assert_eq!(
+            ParamError::NotOnStep.message(Some(spec_of("cari.radius_default_km"))),
+            "Nilai harus kelipatan 0,5 antara 1 dan 10 km."
+        );
+        for spec in CATALOG.iter().filter(|spec| matches!(spec.rule, Rule::Number { .. })) {
+            let Rule::Number { min, max, .. } = spec.rule else {
+                unreachable!()
+            };
+            let bounds = format!("{} dan {}", spec.number_text(min), spec.number_text(max));
+            for error in [ParamError::WrongType, ParamError::OutOfRange, ParamError::NotOnStep] {
+                let message = error.message(Some(spec));
+                assert!(message.contains(&bounds), "{}: {message}", spec.code);
+            }
+        }
+    }
+
+    #[test]
+    fn bug_004_an_empty_contact_is_unset_not_broken() {
+        let contact = spec_of("kontak.wa_admin");
+        assert!(contact.is_unset(&json!(null)));
+        assert!(contact.is_unset(&json!("  ")));
+        assert!(!contact.is_unset(&json!("0812")));
+        assert!(!contact.is_unset(&json!(5)));
+        assert!(
+            !spec_of("pesanan.batas_respons_menit").is_unset(&json!(null)),
+            "a parameter with a default is broken when null"
+        );
     }
 
     #[test]
@@ -924,7 +986,7 @@ mod tests {
         assert_eq!(deadline.parse(&dt(1, "20:15")), Err(ParamError::NotOnStep));
         assert_eq!(
             ParamError::NotOnStep.message(Some(deadline)),
-            "Jam harus kelipatan 30 menit."
+            "Jam harus kelipatan 30 menit. Pilih antara H-1 23:30 dan H-3 06:00 (jam setempat lapak)."
         );
 
         let odd_min = day_time(

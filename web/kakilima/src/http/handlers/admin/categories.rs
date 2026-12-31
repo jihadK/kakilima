@@ -11,6 +11,7 @@ use laravel::validation::{ValidRequest, invalid};
 use serde::Serialize;
 use serde_json::json;
 
+use crate::domain::name::{self, CATEGORY_NAME};
 use crate::http::handlers::admin::support;
 use crate::models::{Admin, Category};
 use crate::services::audit::{self, Subject};
@@ -110,13 +111,17 @@ async fn unique_slug(name: &str, except: Option<u64>) -> laravel::Result<String>
     Ok(candidate)
 }
 
+/// `name` is already normalized; older rows are compared normalized too (U44, BUG-003).
 async fn name_taken(name: &str, except: Option<u64>) -> laravel::Result<bool> {
     let lowered = name.to_lowercase();
     let except = i64::try_from(except.unwrap_or(0)).unwrap_or_default();
-    let count = db::query!("SELECT count(*) FROM tbm_categories WHERE lower(name) = {lowered} AND id <> {except}")
-        .scalar::<i64>()
-        .await?
-        .unwrap_or(0);
+    let count = db::query!(
+        "SELECT count(*) FROM tbm_categories
+         WHERE lower(regexp_replace(btrim(name), '[[:space:]]+', ' ', 'g')) = {lowered} AND id <> {except}"
+    )
+    .scalar::<i64>()
+    .await?
+    .unwrap_or(0);
     Ok(count > 0)
 }
 
@@ -131,7 +136,9 @@ pub async fn store(
     Authenticated(admin): Authenticated<Admin>,
     form: ValidRequest<CategoryForm>,
 ) -> laravel::Result<Redirect> {
-    let name = form.name.trim().to_owned();
+    let Ok(name) = name::normalize(&form.name, CATEGORY_NAME) else {
+        invalid!(name => "Nama kategori 2–40 karakter.");
+    };
     if name_taken(&name, None).await? {
         invalid!(name => format!("Nama \"{name}\" sudah dipakai."));
     }
@@ -178,7 +185,9 @@ pub async fn update(
     form: ValidRequest<CategoryForm>,
 ) -> laravel::Result<Redirect> {
     let mut category = find(id).await?;
-    let name = form.name.trim().to_owned();
+    let Ok(name) = name::normalize(&form.name, CATEGORY_NAME) else {
+        invalid!(name => "Nama kategori 2–40 karakter.");
+    };
     if name_taken(&name, Some(category.id)).await? {
         invalid!(name => format!("Nama \"{name}\" sudah dipakai."));
     }

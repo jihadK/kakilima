@@ -3,6 +3,7 @@ use laravel::http::middleware::TokenMismatch;
 use laravel::prelude::*;
 use laravel::{Application, inertia, model};
 
+use crate::config::proxies::Proxies;
 use crate::http::api_errors;
 use crate::http::middleware::{HandleInertiaRequests, example_middleware};
 use crate::models::Admin;
@@ -39,7 +40,16 @@ pub fn configure() -> ApplicationBuilder {
                 None
             });
         })
-        .with_middleware(|middleware, _| {
+        .with_middleware(|middleware, config| {
+            // BUG-001: behind Nginx every request comes from 127.0.0.1; trust only the listed
+            // proxies so per-IP limits see the client. Empty = trust no one (forwarded headers
+            // dropped). A bad entry stops start-up rather than silently trusting no one.
+            let proxies = &config.section::<Proxies>().trusted;
+            if !proxies.is_empty()
+                && let Err(error) = middleware.try_trust_proxies(proxies)
+            {
+                panic!("TRUSTED_PROXIES: {error}");
+            }
             middleware.web(|web| {
                 web.append(inertia::middleware(HandleInertiaRequests))
                     .append(example_middleware);
