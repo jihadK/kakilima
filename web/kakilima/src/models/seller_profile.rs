@@ -15,6 +15,9 @@ pub struct SellerProfile {
     pub category_id: u64,
     pub seller_type: SellerType,
     pub stall_photo_path: String,
+    /// AT2-25: public 640 px / 160 px copies on the `media` disk; `None` until made.
+    pub stall_photo_public_path: Option<String>,
+    pub stall_photo_thumb_path: Option<String>,
     #[serde(skip)]
     pub ktp_photo_path: Option<String>,
     pub registration_channel: RegistrationChannel,
@@ -40,6 +43,11 @@ pub struct SellerProfile {
     pub timezone: SellerTimezone,
     #[default]
     pub timezone_source: TimezoneSource,
+    /// M0/M4: `KELILING` / `MANGKAL`, the mode the last session ended in.
+    pub last_selling_mode: Option<String>,
+    /// W15 version (optimistic lock); moves only when the stall settings are saved.
+    #[default]
+    pub settings_updated_at: Timestamp,
     pub created_by_admin_id: Option<u64>,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,

@@ -50,7 +50,13 @@ export interface Paginator<T> {
 }
 
 export interface Toast {
-    kind: 'success' | 'error';
+    kind: 'success' | 'error' | 'info';
+    message: string;
+}
+
+/** Refused PLAN-02 write (SPEC-PLAN-02-admin "Bentuk error"). */
+export interface Problem {
+    code: string;
     message: string;
 }
 
@@ -58,6 +64,13 @@ export interface FlashData {
     toast?: Toast;
     ktp_url?: { seller_id: number; url: string };
     temporary_password?: { title: string; name: string; password: string };
+    problem?: Problem;
+    created?: { id: number; name: string };
+    spot_saved?: {
+        id: number;
+        warnings: { day: number; other_spot_id: number; other_spot_name: string; message: string }[];
+        near_spot_id: number | null;
+    };
 }
 
 export interface SharedProps {

@@ -1,8 +1,9 @@
-import { Link, usePage } from '@inertiajs/react';
+import { Link, router, usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 
 import EmptyState from '@/components/EmptyState';
 import Icon, { type IconName } from '@/components/Icon';
+import PointMap from '@/components/lapak/PointMap';
 import QueueRow, { type QueueItem } from '@/components/QueueRow';
 import AdminLayout from '@/layouts/AdminLayout';
 import { roleLabels, timeOnly } from '@/lib/format';
@@ -29,6 +30,30 @@ interface Activity {
     business_name: string | null;
     admin_name: string | null;
     created_at: string;
+    /** Everyday label + dot colour from the server (PLAN-02b). */
+    label: string;
+    tone: Tone;
+    summary: string | null;
+}
+
+type Tone = 'hijau' | 'kuning' | 'merah' | 'biru';
+
+interface Selling {
+    total: number;
+    keliling: number;
+    mangkal: number;
+    resting: number;
+    active_week: number;
+}
+
+interface LivePin {
+    seller_id: number;
+    business_name: string;
+    selling_status: 'BERJUALAN' | 'ISTIRAHAT';
+    selling_mode: 'KELILING' | 'MANGKAL';
+    lat: number;
+    lng: number;
+    location_at: string;
 }
 
 interface Props {
@@ -38,19 +63,18 @@ interface Props {
     activity: Activity[];
     now: string;
     zone: Zone;
-    rings: { completion: number | null; active_sellers: number | null; verified_within_day: number | null };
+    rings: {
+        completion: number | null;
+        active_sellers: number | null;
+        active_sellers_of?: { active: number; verified: number };
+        verified_within_day: number | null;
+    };
+    selling: Selling;
+    no_products: number;
+    pins: LivePin[];
 }
 
-const activityText: Record<string, { label: string; tone: 'hijau' | 'kuning' | 'merah' | 'biru' }> = {
-    'seller.registered': { label: 'Pedagang didaftarkan', tone: 'hijau' },
-    'seller.approved': { label: 'Verifikasi disetujui', tone: 'hijau' },
-    'seller.rejected': { label: 'Pendaftaran ditolak', tone: 'merah' },
-    'seller.deactivated': { label: 'Pedagang dinonaktifkan', tone: 'merah' },
-    'seller.reactivated': { label: 'Pedagang diaktifkan lagi', tone: 'hijau' },
-    'setting.updated': { label: 'Parameter diubah', tone: 'biru' },
-};
-
-const toneDot = {
+const toneDot: Record<Tone, string> = {
     hijau: 'before:bg-st-hijau-bg',
     kuning: 'before:bg-st-kuning-dot',
     merah: 'before:bg-st-merah-dot',
@@ -97,7 +121,7 @@ function Stat({
     );
 }
 
-function Ring({ value, label }: { value: number | null; label: string }) {
+function Ring({ value, label, tone = 'stroke-info' }: { value: number | null; label: string; tone?: string }) {
     const circumference = 163.4;
     return (
         <div className="flex flex-col items-center gap-1.5">
@@ -110,7 +134,7 @@ function Ring({ value, label }: { value: number | null; label: string }) {
                             cy="33"
                             r="26"
                             fill="none"
-                            className="stroke-info"
+                            className={tone}
                             strokeWidth="7"
                             strokeLinecap="round"
                             strokeDasharray={circumference}
@@ -151,10 +175,16 @@ function RightColumn({ activity, zone, now, rings }: Pick<Props, 'activity' | 'z
                     </div>
                     <div className="mt-[18px] grid grid-cols-3 gap-1.5">
                         <Ring value={rings.completion} label="Penyelesaian rata-rata" />
-                        <Ring value={rings.active_sellers} label="Pedagang aktif minggu ini" />
+                        <Ring value={rings.active_sellers} label="Pedagang aktif minggu ini" tone="stroke-primary" />
                         <Ring value={rings.verified_within_day} label="Verifikasi ≤ 24 jam" />
                     </div>
-                    <div className="mt-3 text-xs text-muted">"—" = data pesanan &amp; sesi jualan belum ada</div>
+                    {rings.active_sellers_of && rings.active_sellers_of.verified > 0 && (
+                        <div className="mt-3 text-xs text-muted">
+                            {number(rings.active_sellers_of.active)} dari {number(rings.active_sellers_of.verified)}{' '}
+                            lapak terverifikasi berjualan minggu ini
+                        </div>
+                    )}
+                    <div className="mt-1 text-xs text-muted">"—" = data pesanan belum ada</div>
                 </Link>
             )}
             <div className="mx-0.5 mt-[26px] mb-2.5">
@@ -168,15 +198,15 @@ function RightColumn({ activity, zone, now, rings }: Pick<Props, 'activity' | 'z
             ) : (
                 <ol className="m-0 flex list-none flex-col gap-2 p-0">
                     {activity.map((item, index) => {
-                        const text = activityText[item.action] ?? { label: item.action, tone: 'biru' as const };
                         return (
                             <li
                                 key={`${item.created_at}-${index}`}
-                                className={`relative rounded-lg bg-surface py-2.5 pr-3 pl-7 text-sm before:absolute before:top-4 before:left-3 before:size-2 before:rounded-full ${toneDot[text.tone]}`}
+                                className={`relative rounded-lg bg-surface py-2.5 pr-3 pl-7 text-sm before:absolute before:top-4 before:left-3 before:size-2 before:rounded-full ${toneDot[item.tone] ?? toneDot.biru}`}
                             >
                                 <div className="font-bold">
-                                    {timeOnly(item.created_at, zone.iana)} · {text.label}
+                                    {timeOnly(item.created_at, zone.iana)} · {item.label}
                                 </div>
+                                {item.summary && <div className="text-cap">{item.summary}</div>}
                                 <div className="text-cap text-muted">
                                     {item.business_name ?? 'Pengaturan sistem'}
                                     {item.admin_name ? ` · oleh ${item.admin_name}` : ''}
@@ -190,7 +220,18 @@ function RightColumn({ activity, zone, now, rings }: Pick<Props, 'activity' | 'z
     );
 }
 
-export default function Dashboard({ greeting, counts, queue, activity, now, zone, rings }: Props) {
+export default function Dashboard({
+    greeting,
+    counts,
+    queue,
+    activity,
+    now,
+    zone,
+    rings,
+    selling,
+    no_products,
+    pins,
+}: Props) {
     const admin = usePage().props.auth.admin;
     const firstName = admin?.name.split(' ')[0] ?? '';
 
@@ -204,6 +245,11 @@ export default function Dashboard({ greeting, counts, queue, activity, now, zone
                     <h1 className="mt-1 mb-2 text-hero font-extrabold tracking-[-0.6px]">
                         {greeting}, {firstName}
                     </h1>
+                    {selling.total > 0 && (
+                        <div className="text-muted">
+                            <b className="text-ink">{number(selling.total)} pedagang</b> sedang berjualan sekarang.
+                        </div>
+                    )}
                     {counts.pending > 0 ? (
                         <div className="text-muted">
                             Ada <b className="text-ink">{number(counts.pending)} pedagang</b> menunggu verifikasi
@@ -222,7 +268,18 @@ export default function Dashboard({ greeting, counts, queue, activity, now, zone
                 />
             </section>
 
-            <section aria-label="Ringkasan" className="mt-5 grid grid-cols-2 gap-4 desk:grid-cols-5">
+            <section aria-label="Ringkasan" className="mt-5 grid grid-cols-2 gap-4 desk:grid-cols-3">
+                <Stat
+                    href="/admin/sellers?selling=aktif"
+                    icon="gerobak"
+                    tone="bg-success-soft text-success"
+                    label="Sedang berjualan sekarang"
+                    value={selling.total}
+                >
+                    {selling.total > 0
+                        ? `${number(selling.keliling)} keliling · ${number(selling.mangkal)} mangkal · ${number(selling.resting)} di antaranya istirahat`
+                        : 'Pedagang tampil di sini setelah Mulai Jualan'}
+                </Stat>
                 <Stat
                     href="/admin/sellers?status=TERVERIFIKASI"
                     icon="check-circle"
@@ -267,13 +324,13 @@ export default function Dashboard({ greeting, counts, queue, activity, now, zone
                     +{number(counts.buyers_week)} minggu ini
                 </Stat>
                 <Stat
-                    href="/admin/sellers"
-                    icon="user-plus"
-                    tone="bg-primary-soft text-primary"
-                    label="Pendaftar 7 hari terakhir"
-                    value={counts.signups_week}
+                    href="/admin/sellers?products=kosong"
+                    icon="store"
+                    tone="bg-primary-soft text-primary-hover"
+                    label="Lapak tanpa dagangan"
+                    value={no_products}
                 >
-                    {number(counts.signups_week_admin)} Admin · {number(counts.signups_week_self)} daftar sendiri
+                    {no_products > 0 ? 'Perlu dibantu isi katalog' : 'Semua lapak sudah punya dagangan'}
                 </Stat>
             </section>
 
@@ -315,17 +372,21 @@ export default function Dashboard({ greeting, counts, queue, activity, now, zone
                     )}
                 </div>
                 <div className="card">
-                    <h2 className="card-title">Sebaran pedagang</h2>
-                    <div className="card-sub">Peta statis · isi langsung mulai PLAN-02</div>
-                    <StaticMap />
+                    <h2 className="card-title">Sebaran pedagang sekarang</h2>
+                    <div className="card-sub">
+                        {pins.length > 0
+                            ? `${number(pins.length)} pedagang di peta · dimuat saat halaman dibuka`
+                            : 'Belum ada pedagang yang berjualan'}
+                    </div>
+                    <LiveMap pins={pins} />
                     <div className="mt-2.5 flex gap-4 text-cap font-semibold text-muted">
                         <span className="inline-flex items-center gap-1.5">
                             <span className="size-3 rounded-full bg-primary" />
-                            Keliling
+                            Keliling ({number(selling.keliling)})
                         </span>
                         <span className="inline-flex items-center gap-1.5">
                             <span className="size-3 rounded-full bg-secondary" />
-                            Mangkal
+                            Mangkal ({number(selling.mangkal)})
                         </span>
                     </div>
                 </div>
@@ -334,49 +395,32 @@ export default function Dashboard({ greeting, counts, queue, activity, now, zone
     );
 }
 
-/** Illustrative map (no tiles, no key) until live positions arrive in PLAN-02. */
-function StaticMap() {
-    const keliling = [
-        [202, 88],
-        [112, 140],
-        [336, 186],
-    ];
-    const mangkal = [
-        [150, 98],
-        [263, 166],
-        [313, 82],
-    ];
+/** Live pins on the key-less schematic map (KPT-148); Istirahat pins are faded. Empty = illustration. */
+function LiveMap({ pins }: { pins: LivePin[] }) {
+    if (pins.length === 0) {
+        return (
+            <div className="mt-3 grid h-[240px] place-items-center rounded-lg bg-map-bg p-4 text-center text-sm text-muted">
+                <div>
+                    <img src={ilustrasi} alt="" className="mx-auto mb-2 h-20 w-auto" />
+                    Pin muncul di sini saat pedagang menekan Mulai Jualan.
+                </div>
+            </div>
+        );
+    }
     return (
-        <svg
-            viewBox="0 0 400 240"
-            role="img"
-            aria-label="Peta contoh sebaran pedagang"
-            className="mt-3 w-full rounded-lg bg-surface-2"
-        >
-            <path
-                d="M0 150 C80 130 140 170 220 150 S340 120 400 140"
-                className="stroke-line"
-                strokeWidth="14"
-                fill="none"
+        <div className="mt-3">
+            <PointMap
+                pins={pins.map((pin) => ({
+                    id: pin.seller_id,
+                    lat: pin.lat,
+                    lng: pin.lng,
+                    kind: pin.selling_mode === 'MANGKAL' ? 'mangkal' : 'keliling',
+                    faded: pin.selling_status === 'ISTIRAHAT',
+                    title: `${pin.business_name}${pin.selling_status === 'ISTIRAHAT' ? ' (Istirahat)' : ''}`,
+                }))}
+                onPinClick={(id) => router.visit(`/admin/sellers/${id}`)}
+                ariaLabel={`Peta sebaran ${pins.length} pedagang yang sedang berjualan`}
             />
-            <path d="M120 0 C130 80 110 160 140 240" className="stroke-line" strokeWidth="10" fill="none" />
-            <path d="M280 0 C270 60 300 150 290 240" className="stroke-line" strokeWidth="8" fill="none" />
-            <rect x="20" y="20" width="70" height="50" rx="8" className="fill-success-soft" />
-            <rect x="320" y="200" width="60" height="30" rx="8" className="fill-info-soft" />
-            {keliling.map(([x, y]) => (
-                <g key={`k${x}`}>
-                    <circle cx={x} cy={y} r="16" className="fill-primary" opacity="0.18" />
-                    <circle cx={x} cy={y} r="10" className="fill-primary stroke-white" strokeWidth="3" />
-                </g>
-            ))}
-            {mangkal.map(([x, y]) => (
-                <path
-                    key={`m${x}`}
-                    d={`M${x} ${y + 14}s-10-9-10-18a10 10 0 0 1 20 0c0 9-10 18-10 18z`}
-                    className="fill-secondary stroke-white"
-                    strokeWidth="2.5"
-                />
-            ))}
-        </svg>
+        </div>
     );
 }

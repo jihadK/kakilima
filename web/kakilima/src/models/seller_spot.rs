@@ -15,6 +15,9 @@ pub struct SellerSpot {
     pub address: Option<String>,
     pub landmark: Option<String>,
     pub photo_path: Option<String>,
+    /// AT2-26: public 640 px / 160 px copies on the `media` disk.
+    pub photo_public_path: Option<String>,
+    pub photo_thumb_path: Option<String>,
     pub lat: Decimal,
     pub lng: Decimal,
     pub area_code: Option<String>,

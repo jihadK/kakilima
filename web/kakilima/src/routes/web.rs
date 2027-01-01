@@ -4,8 +4,10 @@ use laravel::http::middleware::ValidateSignature;
 use laravel::routing::Router;
 
 use crate::http::handlers::admin::{
-    admins, auth, categories, dashboard, password, phone_checks, profile, seller_files, seller_status, seller_whatsapp,
-    sellers, setting_history, settings, user_phone, user_status, users, verifications,
+    admins, areas, auth, categories, dashboard, password, phone_checks, product_availability, product_order,
+    product_photos, product_visibility, profile, seller_files, seller_products, seller_session, seller_settings,
+    seller_spots, seller_status, seller_whatsapp, sellers, setting_history, settings, spot_primary, user_phone,
+    user_status, users, verifications,
 };
 use crate::http::handlers::welcome;
 use crate::http::middleware::{active_admin, indonesian, super_admin};
@@ -60,6 +62,43 @@ pub fn routes(route: &mut Router) {
                     .get("/sellers/{seller}/ktp", seller_files::ktp)
                     .middleware(ValidateSignature);
                 route.post("/sellers/{seller}/ktp/upload", seller_files::upload);
+
+                // PLAN-02a W13–W15 + KPT-145 (SPEC-PLAN-02-admin "Aksi tulis"). PATCH is also
+                // reached by a multipart POST with `_method=PATCH` (method spoofing).
+                route
+                    .get("/sellers/{seller}/products", seller_products::index)
+                    .with_head(Head::new().title("Dagangan"));
+                route.post("/sellers/{seller}/products", seller_products::store);
+                route.put("/sellers/{seller}/products/order", product_order::update);
+                route.patch("/sellers/{seller}/products/{product}", seller_products::update);
+                route.delete("/sellers/{seller}/products/{product}", seller_products::destroy);
+                route.patch(
+                    "/sellers/{seller}/products/{product}/availability",
+                    product_availability::update,
+                );
+                route.post("/sellers/{seller}/products/{product}/photos", product_photos::store);
+                route.put(
+                    "/sellers/{seller}/products/{product}/visibility",
+                    product_visibility::update,
+                );
+                route.delete(
+                    "/sellers/{seller}/products/{product}/visibility",
+                    product_visibility::destroy,
+                );
+                route
+                    .get("/sellers/{seller}/spots", seller_spots::index)
+                    .with_head(Head::new().title("Tempat & jadwal"));
+                route.post("/sellers/{seller}/spots", seller_spots::store);
+                route.patch("/sellers/{seller}/spots/{spot}", seller_spots::update);
+                route.delete("/sellers/{seller}/spots/{spot}", seller_spots::destroy);
+                route.put("/sellers/{seller}/spots/{spot}/primary", spot_primary::update);
+                route
+                    .get("/sellers/{seller}/settings", seller_settings::show)
+                    .with_head(Head::new().title("Pengaturan lapak"));
+                route.patch("/sellers/{seller}/settings", seller_settings::update);
+                route.delete("/sellers/{seller}/session", seller_session::destroy);
+                route.get("/areas", areas::index);
+                route.get("/areas/nearest", areas::nearest);
 
                 route
                     .get("/verifications", verifications::index)

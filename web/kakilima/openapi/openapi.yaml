@@ -9,7 +9,7 @@ openapi: 3.1.0
 
 info:
   title: KAKI LIMA API
-  version: 0.5.0
+  version: 0.5.2
   summary: REST API /api/v1 untuk app Pembeli ("KAKI LIMA") dan app Pedagang ("KAKI LIMA Pedagang").
   license:
     name: Proprietary
@@ -17,6 +17,16 @@ info:
   description: |
     Kontrak lengkap PLAN-01 (E01–E20), PLAN-03 Cari (E30–E33, tag `Jelajah`), PLAN-02 Lapak (E21–E29
     tag `Sesi Jualan`, E40–E51b tag `Lapak`) + pemeriksaan kesehatan.
+
+    **Perubahan 0.5.2.** E31 `spots[].schedules` kini terisi dari jadwal tempat (PLAN-02, jam setempat lapak),
+    begitu juga `schedule_label` dan `is_today`; urutan tempat: jadwal hari ini → tempat utama → terakhir
+    dipakai. `SpotSchedule` mendapat `hours_label` dan `crosses_midnight` (wajib, sama dengan
+    `OwnSpotSchedule`). Tidak ada operasi atau kode error yang berubah.
+
+    **Perubahan 0.5.1 (masukan kl-mobile).** E31 `SellerSpot` mendapat `distance_m` (wajib, boleh `null`):
+    jarak kira-kira (meter) dari posisi pembeli yang sudah dibulatkan (AT3-17) ke tempat itu; `null` bila
+    permintaan tanpa `lat`/`lng`. E31 `spots[].photo_url` dan E30/E31 `stall_photo_url` kini terisi dari
+    salinan publik (perilaku, bukan bentuk). Tidak ada operasi atau kode error yang berubah.
 
     **Perubahan 0.5.0 (PLAN-02).** Operasi baru untuk app Pedagang, semuanya bertoken scope `pedagang`
     dan **belum diimplementasikan** (menunggu token, KPT-119/KPT-150 — tidak ada jalan pintas login):
@@ -1629,7 +1639,7 @@ paths:
         Tanpa keduanya: `distance_m`, `distance_label`, `delivery.available_here` = `null`.
 
         Tidak ada nomor HP (hanya lewat E33). Tahap A: `presence` selalu `USUAL` / tidak `LIVE`
-        (`status_text` "Tidak sedang berjualan"), `schedules` kosong ("Jadwal tidak tetap").
+        (`status_text` "Tidak sedang berjualan"). Sejak 0.5.2 `schedules` berisi jadwal tempat (kosong = "Jadwal tidak tetap").
       security: []
       x-rate-limit:
         - { key: ip, limit: 60, window: 1m, code: TERLALU_BANYAK_PERMINTAAN }
@@ -1705,10 +1715,17 @@ paths:
                       photo_url: null
                       lat: -6.8902
                       lng: 107.593
+                      distance_m: 420
                       is_current: false
-                      schedules: []
-                      schedule_label: Jadwal tidak tetap
-                      is_today: false
+                      schedules:
+                        - days: [1, 2, 3, 4, 5]
+                          days_label: Sen–Jum
+                          start: "16:00"
+                          end: "21:00"
+                          hours_label: 16.00–21.00
+                          crosses_midnight: false
+                      schedule_label: Sen–Jum 16.00–21.00
+                      is_today: true
                   timezone: Asia/Jakarta
                   timezone_label: WIB
         "404":
@@ -4359,7 +4376,7 @@ components:
             (baris antar tidak tampil).
     SpotSchedule:
       type: object
-      required: [days, days_label, start, end]
+      required: [days, days_label, start, end, hours_label, crosses_midnight]
       description: Jadwal di tempat itu, jam setempat lapak (`timezone`).
       properties:
         days:
@@ -4378,6 +4395,13 @@ components:
         end:
           type: string
           pattern: '^\d{2}:\d{2}$'
+        hours_label:
+          type: string
+          description: Sejak 0.5.2. Jam siap tampil, gaya Indonesia.
+          examples: ["16.00–21.00"]
+        crosses_midnight:
+          type: boolean
+          description: "Sejak 0.5.2. `end` ≤ `start` — selesai keesokan hari (KPT-142)."
     SellerSpot:
       type: object
       required:
@@ -4389,6 +4413,7 @@ components:
         - photo_url
         - lat
         - lng
+        - distance_m
         - is_current
         - schedules
         - schedule_label
@@ -4414,6 +4439,12 @@ components:
           type: number
         lng:
           type: number
+        distance_m:
+          type: [integer, "null"]
+          minimum: 0
+          description: |
+            Sejak 0.5.1. Jarak kira-kira (meter, bilangan bulat) dari posisi pembeli yang sudah dibulatkan 3 desimal
+            (AT3-17) ke tempat ini; `null` bila permintaan tanpa `lat`/`lng`.
         is_current:
           type: boolean
           description: Tempat yang sedang dipakai sesi Mangkal (`LIVE`).

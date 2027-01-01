@@ -148,6 +148,15 @@ pub async fn apply(
         if rows == 0 {
             return Ok(false);
         }
+        // AT2-36: V6 ends the running session (S4 `ADMIN_NONAKTIF`).
+        if transition.forces_offline() {
+            crate::services::selling_sessions::close_in_transaction(
+                profile.id,
+                crate::domain::session::EndReason::AdminNonaktif,
+                Some(admin_id),
+            )
+            .await?;
+        }
 
         create!(SellerVerificationHistory {
             seller_profile_id: profile.id,

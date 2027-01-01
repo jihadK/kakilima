@@ -1,18 +1,28 @@
 //! Admin portal (PLAN-01 §6, W01–W12): Inertia pages under `/admin`.
 
 pub mod admins;
+pub mod areas;
 pub mod auth;
 pub mod categories;
 pub mod dashboard;
 pub mod password;
 pub mod phone_checks;
+pub mod product_availability;
+pub mod product_order;
+pub mod product_photos;
+pub mod product_visibility;
 pub mod profile;
 pub mod seller_files;
+pub mod seller_products;
+pub mod seller_session;
+pub mod seller_settings;
+pub mod seller_spots;
 pub mod seller_status;
 pub mod seller_whatsapp;
 pub mod sellers;
 pub mod setting_history;
 pub mod settings;
+pub mod spot_primary;
 pub mod support;
 pub mod user_phone;
 pub mod user_status;

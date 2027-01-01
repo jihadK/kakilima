@@ -38,6 +38,12 @@ pub struct SellerFilters {
     seller_type: Option<String>,
     #[validate(one_of(["ADMIN", "MANDIRI"]))]
     channel: Option<String>,
+    /// PLAN-02b W03: `aktif` = BERJUALAN or ISTIRAHAT, `tidak` = OFFLINE.
+    #[validate(one_of(["aktif", "tidak"]))]
+    selling: Option<String>,
+    /// KPT-166: `kosong` = verified stalls without an active product.
+    #[validate(one_of(["kosong"]))]
+    products: Option<String>,
 }
 
 #[derive(Debug, Serialize, db::FromRow)]
@@ -53,6 +59,9 @@ pub struct SellerRow {
     created_at: Timestamp,
     timezone: String,
     spot_name: Option<String>,
+    selling_status: String,
+    selling_mode: Option<String>,
+    product_count: i64,
 }
 
 #[derive(Debug, Serialize)]
@@ -85,6 +94,10 @@ pub async fn index(Query(filters): Query<SellerFilters>) -> laravel::Result<Page
         .join("tbm_users as u", col("u.id").eq(col("s.user_id")))
         .join("tbm_categories as c", col("c.id").eq(col("s.category_id")))
         .left_join(
+            "tbr_seller_live_positions as lp",
+            col("lp.seller_profile_id").eq(col("s.id")),
+        )
+        .left_join(
             "tbm_seller_spots as sp",
             col("sp.seller_profile_id").eq(col("s.id"))
                 & col("sp.is_primary").eq(true)
@@ -102,7 +115,13 @@ pub async fn index(Query(filters): Query<SellerFilters>) -> laravel::Result<Page
             "s.created_at",
             "s.timezone",
             "sp.name as spot_name",
+            "s.selling_status",
+            "lp.selling_mode",
         ])
+        .add_select([db::raw!(
+            "(SELECT count(*) FROM tbm_products pr WHERE pr.seller_profile_id = s.id AND pr.deleted_at IS NULL)"
+        )
+        .alias("product_count")])
         .filter(col("s.deleted_at").is_null())
         .filter(db::any_present([
             col("s.business_name").contains_if_some(q),
@@ -113,6 +132,8 @@ pub async fn index(Query(filters): Query<SellerFilters>) -> laravel::Result<Page
         .filter(col("s.category_id").eq_if_some(filters.category))
         .filter(col("s.seller_type").eq_if_some(filters.seller_type.as_deref()))
         .filter(col("s.registration_channel").eq_if_some(filters.channel.as_deref()))
+        .filter(selling_filter(filters.selling.as_deref()))
+        .filter(products_filter(filters.products.as_deref()))
         .order_by(col("s.created_at").desc())
         .order_by(col("s.id").desc())
         .paginate::<SellerRow>(PER_PAGE)
@@ -122,6 +143,14 @@ pub async fn index(Query(filters): Query<SellerFilters>) -> laravel::Result<Page
             phone_display: support::phone_display(&row.phone),
             row,
         });
+
+    let selling_count = db::query!(
+        "SELECT count(*) FROM tbm_seller_profiles
+         WHERE deleted_at IS NULL AND selling_status IN ('BERJUALAN', 'ISTIRAHAT')"
+    )
+    .scalar::<i64>()
+    .await?
+    .unwrap_or(0);
 
     let categories = Category::query()
         .filter(Category::deleted_at.is_null())
@@ -135,7 +164,7 @@ pub async fn index(Query(filters): Query<SellerFilters>) -> laravel::Result<Page
 
     Ok(inertia::render(
         "Admin/Sellers/Index",
-        props! { sellers, filters, categories },
+        props! { sellers, filters, categories, selling_count },
     ))
 }
 
@@ -370,6 +399,15 @@ pub async fn store(
         }
     };
 
+    // AT2-25: buyers only ever see the public copies. A failure here is not fatal: the stall stays
+    // without a public photo until `media:buat-salinan` runs.
+    if !matches!(
+        crate::services::stall_settings::make_public_copies(&profile).await,
+        Ok(true)
+    ) {
+        tracing::warn!(seller_profile_id = profile.id, "stall photo copies not made");
+    }
+
     Ok(Redirect::to(format!("/admin/sellers/{}/registered", profile.id)))
 }
 
@@ -542,10 +580,27 @@ pub async fn show(Params(id): Params<u64>, portal: Section<Portal>) -> laravel::
     let history = history(profile.id).await?;
     let audit = audit_trail(profile.id, profile.user_id).await?;
     let deactivate_reasons = support::reason_items(sellers::reason_options("PEDAGANG_NONAKTIF").await?);
+    let lapak = lapak_header(&profile).await?;
+    let products_summary = products_card(profile.id).await?;
+    let spots_summary = spots_card(profile.id).await?;
+    let session = crate::services::selling_sessions::current(profile.id).await?;
+    let recent_sessions = crate::services::selling_sessions::recent(profile.id, 10).await?;
+    let stall_photo_public_url = crate::services::media::url(profile.stall_photo_public_path.as_deref()).await?;
 
     Ok(inertia::render(
         "Admin/Sellers/Show",
-        props! { seller, history, audit, deactivate_reasons },
+        props! {
+            seller,
+            history,
+            audit,
+            deactivate_reasons,
+            lapak,
+            products_summary,
+            spots_summary,
+            session,
+            recent_sessions,
+            stall_photo_public_url,
+        },
     ))
 }
 
@@ -555,4 +610,82 @@ pub async fn registered(Params(id): Params<u64>, portal: Section<Portal>) -> lar
     let seller = profile_props(&profile, &portal).await?;
 
     Ok(inertia::render("Admin/Sellers/Registered", props! { seller }))
+}
+
+/// Head of W05/W13/W14/W15: stall name, verification chip, live chip, and the `<SellerTabs>`
+/// counts (active products / active spots).
+pub async fn lapak_header(profile: &SellerProfile) -> laravel::Result<serde_json::Value> {
+    let id = i64::try_from(profile.id).unwrap_or_default();
+    let products =
+        db::query!("SELECT count(*) FROM tbm_products WHERE seller_profile_id = {id} AND deleted_at IS NULL")
+            .scalar::<i64>()
+            .await?
+            .unwrap_or(0);
+    let spots =
+        db::query!("SELECT count(*) FROM tbm_seller_spots WHERE seller_profile_id = {id} AND deleted_at IS NULL")
+            .scalar::<i64>()
+            .await?
+            .unwrap_or(0);
+    let session = crate::services::selling_sessions::current(profile.id).await?;
+    Ok(json!({
+        "id": profile.id,
+        "business_name": profile.business_name,
+        "status": profile.verification_status,
+        "status_label": rules::VerificationStatus::label(sellers::to_rules(profile.verification_status)),
+        "zone": support::zone_json(profile.timezone),
+        "selling": session.map(|session| json!({
+            "status": session.selling_status,
+            "status_label": session.selling_status_label,
+            "mode": session.selling_mode,
+            "mode_label": session.selling_mode_label,
+            "spot_name": session.spot.and_then(|spot| spot.name),
+        })),
+        "tabs": { "products": products, "spots": spots },
+    }))
+}
+
+/// W05 "Dagangan" card: "12 dagangan" + "9 tersedia · 2 habis · 1 disembunyikan Admin".
+async fn products_card(profile_id: u64) -> laravel::Result<serde_json::Value> {
+    let summary = crate::services::catalog::summary(profile_id).await?;
+    Ok(json!({
+        "total": summary.available + summary.unavailable + summary.hidden_by_admin,
+        "available": summary.available,
+        "unavailable": summary.unavailable,
+        "hidden_by_admin": summary.hidden_by_admin,
+        "without_photo": summary.without_photo,
+        "label": summary.label,
+    }))
+}
+
+/// W05 "Tempat & jadwal" card: count, primary spot with its schedule, spots without schedule.
+async fn spots_card(profile_id: u64) -> laravel::Result<serde_json::Value> {
+    let spots = crate::services::spots::list(profile_id).await?;
+    let primary = spots.iter().find(|spot| spot.is_primary);
+    Ok(json!({
+        "total": spots.len(),
+        "primary": primary.map(|spot| json!({
+            "id": spot.id,
+            "name": spot.name,
+            "schedule_label": spot.schedule_label,
+        })),
+        "without_schedule": spots.iter().filter(|spot| !spot.has_schedule).count(),
+    }))
+}
+
+fn selling_filter(selling: Option<&str>) -> db::Raw {
+    match selling {
+        Some("aktif") => db::raw!("s.selling_status IN ('BERJUALAN', 'ISTIRAHAT')"),
+        Some("tidak") => db::raw!("s.selling_status = 'OFFLINE'"),
+        _ => db::raw!("TRUE"),
+    }
+}
+
+fn products_filter(products: Option<&str>) -> db::Raw {
+    match products {
+        Some("kosong") => db::raw!(
+            "s.verification_status = 'TERVERIFIKASI' AND NOT EXISTS (
+                 SELECT 1 FROM tbm_products pr WHERE pr.seller_profile_id = s.id AND pr.deleted_at IS NULL)"
+        ),
+        _ => db::raw!("TRUE"),
+    }
 }

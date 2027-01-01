@@ -391,6 +391,77 @@ Komponen baru untuk DESIGN_SYSTEM §12.3 (usulan): Tab lapak, Panel samping, Kot
 | 11 | Catatan **Hentikan sesi** (opsional, hanya Admin) — tidak disebut KPT-145. | Setujui: membantu Admin lain memahami alasan; tidak dikirim ke pedagang (notifikasi tetap teks baku) |
 | 12 | Saran harga "Maksud Anda Rp{n×1.000}?" untuk angka < 100. | Setujui sebagai bantuan klien saja (tidak mengubah aturan AT2-01); pakai juga di H23 app bila kl-uiux app setuju |
 
+## Kontrak props untuk kl-web
+
+*(ditulis kl-api, PLAN-02a; sumber kebenaran = handler di `src/http/handlers/admin/`. Waktu = ISO 8601 UTC (`2027-01-01T07:30:00Z`), tampilkan dalam `seller.zone`. Angka uang = bilangan bulat Rupiah.)*
+
+### Bentuk bersama
+
+| Nama | Bentuk |
+|---|---|
+| `seller` (kepala W05/W13/W14/W15; di W05 bernama `lapak`) | `{ id, business_name, status, status_label, zone: { iana, label }, selling: null \| { status, status_label, mode, mode_label, spot_name }, tabs: { products, spots } }` — `tabs` = jumlah produk aktif / tempat aktif untuk `<SellerTabs>` |
+| `change_log[]` (`<ChangeLog>`) | `{ action, actor_type: "ADMIN"\|"USER"\|"SISTEM", actor_name, summary, changes, created_at }`, maks. 10 terbaru. `summary` = kalimat siap tampil ("Mengubah urutan dagangan") |
+| `notification` (banner KPT-147) | `{ last_at, next_at, window_minutes }` — `next_at` = paling cepat notifikasi gabungan berikutnya; `null` = perubahan berikut langsung memicu notifikasi baru |
+| `updated_by_admin` (tag "Diubah Admin") | `null \| { by, at }` — perubahan terakhir item itu oleh Admin dalam 7 hari |
+
+### Komponen & props
+
+| Layar | Komponen Inertia | Props |
+|---|---|---|
+| W13 | `Admin/Sellers/Products` | `seller`, `products[]`, `summary: { total, available, unavailable, hidden_by_admin, without_photo, label }`, `limits: { max_products, max_photos }`, `hide_reasons[]: { code, label }`, `change_log`, `notification` |
+| W14 | `Admin/Sellers/Spots` | `seller`, `spots[]`, `limits: { max_spots }`, `removal_suggestion: id \| null` (hanya terisi bila penuh, KPT-139), `mangkal_radius_m`, `notification` |
+| W15 | `Admin/Sellers/Settings` | `seller`, `settings`, `categories[]: { id, name }` (aktif saja), `change_log`, `notification` |
+| W05 *(tambahan)* | `Admin/Sellers/Show` | props lama + `lapak` (= `seller` di atas), `products_summary` (= `summary` W13), `spots_summary: { total, primary: null \| { id, name, schedule_label }, without_schedule }`, `session: null \| CurrentSession`, `recent_sessions[]` (10), `stall_photo_public_url` |
+| W03 *(tambahan)* | `Admin/Sellers/Index` | filter baru `selling=aktif\|tidak`, `products=kosong`; baris baru `selling_status`, `selling_mode` (`null` bila tidak sesi), `product_count`; prop `selling_count` |
+| W02 *(tambahan)* | `Admin/Dashboard` | `selling: { total, keliling, mangkal, resting, active_week }`, `no_products`, `pins[]: { seller_id, business_name, selling_status, selling_mode, lat, lng, location_at }` (maks. 500), `rings.active_sellers` = persen (angka, tetap bentuk lama), `rings.active_sellers_of: { active, verified }`; `activity[]` kini juga memuat aksi PLAN-02 dan tiap baris mendapat `label` (bahasa sehari-hari), `tone` (`hijau`/`kuning`/`merah`/`biru`, warna titik) dan `summary` (kalimat dari audit, boleh `null`). Pakai `label`/`tone` dari server, bukan peta `activityText` di halaman. Tersedia/Habis dan urutan dagangan tidak tampil di kartu ini (terlalu sering) |
+
+`products[]`: `{ id, name, price, price_label, unit, description, is_available, availability_label, track_stock, stock_qty, sort_order, photos[]: { id, url, thumb_url }, hidden_by_admin: null | { reason_code, reason_label, note, at, by }, updated_by_admin, created_at, updated_at }` — urut `sort_order` (sama dengan app).
+
+`spots[]`: `{ id, name, address, landmark, area_code, area_label, custom_area_name, lat, lng, photo_url, photo_thumb_url, is_primary, is_current, source: "ADMIN"|"PEDAGANG", last_used_at, schedules[]: { days: [1..7], days_label, start, end, hours_label, crosses_midnight }, schedule_label, has_schedule, updated_by_admin, created_at, updated_at }` — hari 1 = Senin … 7 = Minggu.
+
+`settings`: `{ business_name, owner_name, category: { id, name, is_active }, seller_type, delivery_enabled, delivery_fee, delivery_radius_km, delivery_radius_default_km, show_contact, timezone, timezone_label, timezone_source, stall_photo: { url (640), thumb_url (160), original_url (privat, hanya Admin), changed: null | { by, at } }, updated_at }`. `settings.updated_at` = **versi pengaturan** (`settings_updated_at`): hanya naik saat isian W15 disimpan, tidak oleh penutupan sesi, V3–V7, atau job — jadi tidak ada bentrok palsu.
+
+`session` (CurrentSession): `{ session_id, started_at, start_mode, selling_status, selling_status_label, selling_mode, selling_mode_label, spot: null | { id, name }, lat, lng, accuracy_m, location_at, last_device, left_spot_at, visible_to_buyers, hidden_reason: null | "LOKASI_LAMA" | "BELUM_JAWAB_PINDAH", delivery_available_now, auto_end_at, auto_end_basis: "LOKASI"|"JADWAL"|"MANGKAL_MAKS", schedule_end, reminded_at, rules: { hide_after_minutes, left_spot_hide_minutes, auto_end_minutes, mangkal_max_hours, reminder_minutes } }`. `recent_sessions[]`: `{ id, started_at, ended_at, start_mode, end_reason, ended_by_type, ended_by_name, duration_minutes, timezone }`.
+
+### Aksi tulis (semua di grup Admin, sesi cookie + CSRF, ADMIN & SUPER_ADMIN)
+
+`…` = `/admin/sellers/{seller}`. Isian dengan file dikirim multipart; Inertia `router.post(url, { _method: 'patch', … })` untuk PATCH + file.
+
+| Aksi | Rute | Isian | Berhasil |
+|---|---|---|---|
+| Tambah dagangan | `POST …/products` | `name`, `price` (teks; titik ribuan boleh), `unit`, `description`, `is_available`, `track_stock`, `stock_qty`, `photos[]` | redirect W13, toast, flash `created: { id, name }` (untuk **Batalkan** = hapus) |
+| Ubah dagangan | `PATCH …/products/{product}` | isian di atas + `remove_photo_ids[]`, `photo_order[]` (id foto lama, urutan baru), `updated_at` | redirect W13, toast |
+| Tersedia/Habis | `PATCH …/products/{product}/availability` | `is_available` (tanpa `updated_at`) | redirect back, tanpa toast |
+| Tambah foto dari baris | `POST …/products/{product}/photos` | `photos[]` (1–5) | back, toast |
+| Sembunyikan / Tampilkan lagi | `PUT` / `DELETE …/products/{product}/visibility` | PUT: `reason_code`, `note` | back, toast |
+| Hapus dagangan | `DELETE …/products/{product}` | — | redirect W13, toast |
+| Urutan | `PUT …/products/order` | `ids[]` = **semua** produk aktif | back, toast |
+| Tambah / ubah tempat | `POST …/spots`, `PATCH …/spots/{spot}` | `name`, `address`, `landmark`, `lat`, `lng`, `area_code`, `custom_area_name`, `is_primary`, `schedules[i][days][]`, `schedules[i][start]`, `schedules[i][end]` (`1600`/`16`/`16.00`/`16:00`), `photo`, `remove_photo`, `updated_at` (ubah) | redirect W14, toast, flash `spot_saved: { id, warnings[]: { day, other_spot_id, other_spot_name, message }, near_spot_id }` |
+| Jadikan utama | `PUT …/spots/{spot}/primary` | — | back, toast |
+| Hapus tempat | `DELETE …/spots/{spot}` | — | redirect W14, toast (menyebut tempat utama baru) |
+| Simpan pengaturan | `PATCH …/settings` | `business_name`, `owner_name`, `category_id`, `seller_type`, `delivery_enabled`, `delivery_fee`, `delivery_radius_km`, `show_contact`, `timezone`, `timezone_source` (`ADMIN` = zona dipilih; `OTOMATIS` = "Kembalikan ke otomatis"), `stall_photo`, `updated_at` | redirect W15, toast |
+| Hentikan sesi | `DELETE …/session` | `note` (opsional ≤ 255, hanya audit) | back, toast |
+| Cari daerah (panel W14) | `GET /admin/areas?q=&limit=` | — | JSON `{ data: AreaHit[] }` (sama dengan E19) |
+| Daerah otomatis titik | `GET /admin/areas/nearest?lat=&lng=` | — | JSON `{ data: null \| { area_code, area_name, automatic_name } }` |
+
+Kirim `updated_at` **apa adanya** seperti yang dimuat (jangan diformat ulang).
+
+### Bentuk error (keputusan teknis kl-api)
+
+Inertia memakai HTTP 409 untuk memuat ulang aset, jadi portal **tidak** menerima 409/404 seperti API. Padanannya:
+
+| Kode API | Di portal |
+|---|---|
+| 422 `DATA_TIDAK_VALID` | error validasi Inertia per field (`form.errors.price`, `schedules.0.start`, `schedules`, `photos`, …), teks sama dengan E40–E51 |
+| 422 `BATAS_TERCAPAI` | error field `limit` + flash `problem: { code: "BATAS_TERCAPAI", message }` |
+| 409 `DATA_BERUBAH` | error field `updated_at` (tampilkan spanduk "Bentrok" + Muat data terbaru) + flash `problem` |
+| 409 `TEMPAT_SEDANG_DIPAKAI` | redirect back + flash `problem` + toast error (buka dialog "Tempat ini sedang dipakai") |
+| 409 `SESI_TIDAK_AKTIF` | redirect back + flash `problem` + toast **info** (bukan error) |
+| 404 `TIDAK_DITEMUKAN` | redirect back + flash `problem` + toast error ("Dagangan ini sudah dihapus. Daftar dimuat ulang.") |
+| Urutan tidak lengkap | flash `problem: { code: "DATA_BERUBAH" }` + toast error, halaman dimuat ulang |
+
+`problem` hanya ada di respons setelah aksi yang ditolak; periksa `page.flash.problem?.code`.
+
 ## Referensi
 
 PLAN-02 §3.2 AT2-01..24, §3.3 AT2-36/50/51/52–55/60/61, §4.1, §5.1, §6, §7 E40–E51, §8, §13.1 U2-01..18, U2-29 · STATUS_FLOW §3, §6 · BP-09 · USER_STORY D1 (tempat mangkal), D2 (dagangan), D5 (stok) · DECISION_LOG KPT-135..150, KPT-158 · DESIGN_SYSTEM §12.

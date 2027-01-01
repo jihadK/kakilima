@@ -49,13 +49,20 @@ export default function SellersRegistered({ seller }: { seller: SellerDetail }) 
                                     url={seller.whatsapp.url}
                                     className="btn btn-primary"
                                 />
+                                <NextSteps sellerId={seller.id} />
                             </div>
                         </>
                     ) : (
-                        <p className="mt-3.5 mb-0 text-sm text-muted">
-                            Nomor HP pedagang tidak bisa dipakai untuk WhatsApp.
-                        </p>
+                        <>
+                            <p className="mt-3.5 mb-0 text-sm text-muted">
+                                Nomor HP pedagang tidak bisa dipakai untuk WhatsApp.
+                            </p>
+                            <div className="mt-4 flex flex-wrap gap-2.5">
+                                <NextSteps sellerId={seller.id} />
+                            </div>
+                        </>
                     )}
+                    <div className="hint">Dagangan dan jadwal boleh diisi nanti. Foto dagangan boleh menyusul.</div>
                 </section>
                 <section className="card">
                     <h2 className="card-title">Ringkasan</h2>
@@ -93,5 +100,21 @@ export default function SellersRegistered({ seller }: { seller: SellerDetail }) 
                 </section>
             </div>
         </AdminLayout>
+    );
+}
+
+/** PLAN-02 W04: continue straight into the catalogue (quick add focused) or the places. */
+function NextSteps({ sellerId }: { sellerId: number }) {
+    return (
+        <>
+            <Link href={`/admin/sellers/${sellerId}/products?fokus=tambah`} className="btn btn-outline">
+                <Icon name="plus" size="sm" />
+                Isi dagangan
+            </Link>
+            <Link href={`/admin/sellers/${sellerId}/spots`} className="btn btn-ghost">
+                <Icon name="pin" size="sm" />
+                Atur tempat &amp; jadwal
+            </Link>
+        </>
     );
 }

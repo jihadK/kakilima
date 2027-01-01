@@ -15,6 +15,7 @@ async fn category_id() -> laravel::Result<String> {
 #[laravel::test]
 async fn an_admin_registers_a_verified_seller(app: Application) -> laravel::Result<()> {
     let disk = storage::fake("local")?;
+    storage::fake("media")?;
     support::masters().await?;
     let admin = support::regular_admin().await?;
     let category = category_id().await?;
@@ -79,6 +80,7 @@ async fn an_admin_registers_a_verified_seller(app: Application) -> laravel::Resu
 #[laravel::test]
 async fn a_manual_timezone_is_recorded_as_set_by_admin(app: Application) -> laravel::Result<()> {
     storage::fake("local")?;
+    storage::fake("media")?;
     let admin = support::regular_admin().await?;
     let category = category_id().await?;
 
@@ -109,6 +111,7 @@ async fn a_manual_timezone_is_recorded_as_set_by_admin(app: Application) -> lara
 #[laravel::test]
 async fn registration_validates_the_required_fields(app: Application) -> laravel::Result<()> {
     storage::fake("local")?;
+    storage::fake("media")?;
     let admin = support::regular_admin().await?;
 
     app.post("/admin/sellers")
@@ -147,6 +150,7 @@ async fn registration_validates_the_required_fields(app: Application) -> laravel
 #[laravel::test]
 async fn a_number_that_already_sells_cannot_register_again(app: Application) -> laravel::Result<()> {
     storage::fake("local")?;
+    storage::fake("media")?;
     let admin = support::regular_admin().await?;
     let seller = support::verified_seller().await?;
     let owner = User::find_or_fail(seller.user_id).await?;
@@ -184,6 +188,7 @@ async fn a_number_that_already_sells_cannot_register_again(app: Application) -> 
 #[laravel::test]
 async fn a_buyer_number_becomes_a_seller_on_the_same_account(app: Application) -> laravel::Result<()> {
     storage::fake("local")?;
+    storage::fake("media")?;
     let admin = support::regular_admin().await?;
     let buyer = User::factory().create().await?;
     let category = category_id().await?;
@@ -220,6 +225,7 @@ async fn a_buyer_number_becomes_a_seller_on_the_same_account(app: Application) -
 #[laravel::test]
 async fn viewing_a_ktp_is_audited_and_uses_a_signed_url(app: Application) -> laravel::Result<()> {
     let disk = storage::fake("local")?;
+    storage::fake("media")?;
     disk.put("sellers/ktp/uji.jpg", b"ktp-bytes".to_vec()).await?;
     let admin = support::regular_admin().await?;
     let seller = support::pending_seller().await?;
@@ -348,6 +354,7 @@ async fn register_with_delivery(
 #[laravel::test]
 async fn bug_002_delivery_without_a_radius_follows_the_parameter(app: Application) -> laravel::Result<()> {
     storage::fake("local")?;
+    storage::fake("media")?;
     support::masters().await?;
 
     let profile = register_with_delivery(&app, "081211112222", None).await?;

@@ -18,9 +18,10 @@ use sha2::{Digest, Sha256};
 use crate::domain::browse::{self, Completion, DeliveryOffer, NO_SCHEDULE_LABEL, Presence, SellingMode};
 use crate::domain::geo::{self, BoundingBox, Coordinate};
 use crate::domain::params::ParamSet;
+use crate::domain::schedule;
 use crate::domain::seller::{SellerType, SellingStatus, VerificationStatus};
 use crate::domain::timezone::SellerTimezone;
-use crate::services::{categories, settings};
+use crate::services::{categories, media, settings};
 
 const RADIUS_DEFAULT_CODE: &str = "cari.radius_default_km";
 const DELIVERY_RADIUS_DEFAULT_CODE: &str = "pesanan.radius_antar_default_km";
@@ -245,6 +246,7 @@ struct UsualRow {
     category_id: i64,
     category_name: String,
     icon_path: Option<String>,
+    stall_photo_thumb_path: Option<String>,
 }
 
 /// §5.3 step 3: saved spots inside the bounding box (index `(lat, lng)`), the nearest one per
@@ -264,7 +266,7 @@ async fn usual_rows(search: &NearbySearch, limit: u32) -> laravel::Result<Vec<Ne
         "SELECT n.seller_id, n.spot_id, n.spot_name, n.landmark, n.custom_area_name, n.address,
                 a.name AS area_name, n.lat, n.lng, n.distance_m,
                 p.business_name, p.seller_type, p.timezone,
-                k.id AS category_id, k.name AS category_name, k.icon_path
+                k.id AS category_id, k.name AS category_name, k.icon_path, p.stall_photo_thumb_path
          FROM (
              SELECT DISTINCT ON (s.seller_profile_id)
                     s.seller_profile_id AS seller_id, s.id AS spot_id, s.name AS spot_name,
@@ -328,7 +330,7 @@ async fn usual_item(row: UsualRow) -> laravel::Result<NearbySeller> {
         },
         seller_type: seller_type.code().to_owned(),
         seller_type_label: seller_type.label().to_owned(),
-        stall_photo_url: stall_photo_url(),
+        stall_photo_url: media::url(row.stall_photo_thumb_path.as_deref()).await?,
         presence: Presence::Usual.code().to_owned(),
         selling_status: status.code().to_owned(),
         selling_status_label: status.label().to_owned(),
@@ -356,12 +358,6 @@ async fn usual_item(row: UsualRow) -> laravel::Result<NearbySeller> {
     })
 }
 
-/// Stall photos sit on the private disk (PLAN-01) and have no public thumbnail yet, so the app
-/// shows the generic cart illustration (AT3-20) until a public copy exists.
-fn stall_photo_url() -> Option<String> {
-    None
-}
-
 fn meters(distance_m: f64) -> u32 {
     distance_m.max(0.0).round() as u32
 }
@@ -385,6 +381,8 @@ pub struct SpotSchedule {
     pub days_label: String,
     pub start: String,
     pub end: String,
+    pub hours_label: String,
+    pub crosses_midnight: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -397,6 +395,8 @@ pub struct SellerSpot {
     pub photo_url: Option<String>,
     pub lat: f64,
     pub lng: f64,
+    /// Since 0.5.1: metres from the rounded `lat`/`lng` query, `None` without it.
+    pub distance_m: Option<u32>,
     pub is_current: bool,
     pub schedules: Vec<SpotSchedule>,
     pub schedule_label: String,
@@ -447,6 +447,7 @@ struct ProfileRow {
     category_id: i64,
     category_name: String,
     icon_path: Option<String>,
+    stall_photo_public_path: Option<String>,
 }
 
 #[derive(Debug, db::FromRow)]
@@ -459,6 +460,7 @@ struct SpotRow {
     area_name: Option<String>,
     lat: f64,
     lng: f64,
+    photo_public_path: Option<String>,
 }
 
 /// E31. `None` = 404 (missing or not listed, AT3-01 — the two are not told apart).
@@ -475,7 +477,7 @@ pub async fn detail(
                 p.show_contact, p.timezone,
                 p.deleted_at IS NOT NULL AS profile_deleted,
                 (u.deactivated_at IS NOT NULL OR u.deleted_at IS NOT NULL) AS account_inactive,
-                k.id AS category_id, k.name AS category_name, k.icon_path
+                k.id AS category_id, k.name AS category_name, k.icon_path, p.stall_photo_public_path
          FROM tbm_seller_profiles p
          JOIN tbm_users u ON u.id = p.user_id
          JOIN tbm_categories k ON k.id = p.category_id
@@ -496,7 +498,7 @@ pub async fn detail(
 
     let spots = db::query!(
         "SELECT s.id, s.name, s.address, s.landmark, s.custom_area_name, a.name AS area_name,
-                s.lat::float8 AS lat, s.lng::float8 AS lng
+                s.lat::float8 AS lat, s.lng::float8 AS lng, s.photo_public_path
          FROM tbm_seller_spots s
          LEFT JOIN tbm_areas a ON a.code = s.area_code
          WHERE s.seller_profile_id = {id} AND s.deleted_at IS NULL
@@ -545,7 +547,7 @@ pub async fn detail(
         },
         seller_type: seller_type.code(),
         seller_type_label: seller_type.label(),
-        stall_photo_url: stall_photo_url(),
+        stall_photo_url: media::url(profile.stall_photo_public_path.as_deref()).await?,
         presence: presence.map(Presence::code),
         selling_status: status.code(),
         selling_status_label: status.label(),
@@ -558,17 +560,52 @@ pub async fn detail(
         delivery,
         completion: Completion::new_seller().into(),
         contact_available: profile.show_contact,
-        spots: spots
-            .into_iter()
-            .take(browse::DETAIL_SPOTS_MAX)
-            .map(detail_spot)
-            .collect(),
+        spots: detail_spots(profile.id, spots, center, zone).await?,
         timezone: zone.iana(),
         timezone_label: zone.label(),
     }))
 }
 
-fn detail_spot(spot: SpotRow) -> SellerSpot {
+/// AT3-05 order: a schedule today first, then the query order (primary, last used); at most five.
+async fn detail_spots(
+    profile_id: i64,
+    spots: Vec<SpotRow>,
+    center: Option<Coordinate>,
+    zone: SellerTimezone,
+) -> laravel::Result<Vec<SellerSpot>> {
+    let schedules = crate::services::spots::entries_by_spot(u64::try_from(profile_id).unwrap_or_default()).await?;
+    let now = laravel::now().timestamp();
+    let mut items = Vec::new();
+    for spot in spots {
+        let photo_url = media::url(spot.photo_public_path.as_deref()).await?;
+        let distance = center.and_then(|center| {
+            Coordinate::new(spot.lat, spot.lng)
+                .ok()
+                .map(|point| meters(geo::distance_m(center, point)))
+        });
+        let entries = schedules.get(&spot.id).map(Vec::as_slice).unwrap_or_default();
+        let mut item = detail_spot(spot, photo_url, distance);
+        item.schedules = schedule::group(entries)
+            .into_iter()
+            .map(|group| SpotSchedule {
+                days_label: group.days_label(),
+                start: group.start.to_string(),
+                end: group.end.to_string(),
+                hours_label: schedule::hours_label(group.start, group.end),
+                crosses_midnight: group.crosses_midnight(),
+                days: group.days,
+            })
+            .collect();
+        item.schedule_label = schedule::summary_label(entries);
+        item.is_today = schedule::today(entries, now, zone).is_some();
+        items.push(item);
+    }
+    items.sort_by_key(|item| !item.is_today);
+    items.truncate(browse::DETAIL_SPOTS_MAX);
+    Ok(items)
+}
+
+fn detail_spot(spot: SpotRow, photo_url: Option<String>, distance_m: Option<u32>) -> SellerSpot {
     let area_label = browse::area_label(
         spot.custom_area_name.as_deref(),
         spot.area_name.as_deref(),
@@ -580,12 +617,11 @@ fn detail_spot(spot: SpotRow) -> SellerSpot {
         address: spot.address,
         landmark: spot.landmark,
         area_label,
-        // Spot photos are on the private disk too (see `stall_photo_url`).
-        photo_url: None,
+        photo_url,
         lat: spot.lat,
         lng: spot.lng,
+        distance_m,
         is_current: false,
-        // Tahap B: `tbm_seller_spot_schedules` (C3-04).
         schedules: Vec::new(),
         schedule_label: NO_SCHEDULE_LABEL.to_owned(),
         is_today: false,

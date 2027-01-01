@@ -25,8 +25,11 @@ subtle = "2.6"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 thiserror = "2"
-tokio = { version = "1", features = ["fs", "io-util", "macros", "time"] }
+tokio = { version = "1", features = ["fs", "io-util", "macros", "rt", "time"] }
 tracing = "0.1"
+# PT2-01 / KPT-158: pure-Rust decode (JPEG zune-jpeg, PNG, WEBP) + resize + JPEG encode for public photo copies.
+# MIT OR Apache-2.0 (deps: MIT/Apache/Zlib/BSD-3); no system library.
+image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp"] }
 
 # Line tables keep panic and backtrace locations while making builds faster and binaries smaller.
 [profile.dev]

@@ -58,11 +58,52 @@ struct Counts {
 }
 
 #[derive(Debug, Serialize, db::FromRow)]
-struct Activity {
+struct ActivityRow {
     action: String,
     business_name: Option<String>,
     admin_name: Option<String>,
+    /// PLAN-02 rows carry a ready sentence (`changes.summary`, e.g. "Menambah dagangan Es teh").
+    summary: Option<String>,
     created_at: Timestamp,
+}
+
+#[derive(Debug, Serialize)]
+struct Activity {
+    #[serde(flatten)]
+    row: ActivityRow,
+    label: &'static str,
+    tone: &'static str,
+}
+
+/// W02 "Aktivitas hari ini": audit actions shown, with an everyday label and the dot colour
+/// (`hijau`/`kuning`/`merah`/`biru`). The Tersedia/Habis switch and drag order are left out:
+/// they happen many times a day and would push everything else off the card.
+const ACTIVITY: &[(&str, &str, &str)] = &[
+    ("seller.registered", "Pedagang didaftarkan", "hijau"),
+    ("seller.approved", "Verifikasi disetujui", "hijau"),
+    ("seller.rejected", "Pendaftaran ditolak", "merah"),
+    ("seller.deactivated", "Pedagang dinonaktifkan", "merah"),
+    ("seller.reactivated", "Pedagang diaktifkan lagi", "hijau"),
+    ("setting.updated", "Parameter diubah", "biru"),
+    ("product.create", "Dagangan ditambahkan", "hijau"),
+    ("product.update", "Dagangan diubah", "biru"),
+    ("product.hide", "Dagangan disembunyikan dari pembeli", "merah"),
+    ("product.unhide", "Dagangan ditampilkan lagi", "hijau"),
+    ("product.delete", "Dagangan dihapus", "kuning"),
+    ("spot.create", "Tempat mangkal ditambahkan", "hijau"),
+    ("spot.update", "Tempat mangkal diubah", "biru"),
+    ("spot.delete", "Tempat mangkal dihapus", "kuning"),
+    ("schedule.replace", "Jadwal tempat diubah", "biru"),
+    ("seller.profile_update", "Identitas lapak diubah", "biru"),
+    ("seller.settings_update", "Pengaturan lapak diubah", "biru"),
+    ("session.admin_stop", "Sesi jualan dihentikan Admin", "kuning"),
+];
+
+fn activity_text(action: &str) -> (&'static str, &'static str) {
+    ACTIVITY
+        .iter()
+        .find(|(code, _, _)| *code == action)
+        .map_or(("Perubahan data", "biru"), |(_, label, tone)| (*label, *tone))
 }
 
 fn greeting(hour: i8) -> &'static str {
@@ -101,6 +142,16 @@ pub async fn show(Authenticated(admin): Authenticated<Admin>) -> laravel::Result
     .ok_or_else(|| laravel::Error::msg("dashboard counts returned no row"))?;
 
     let queue = pending_queue(4).await?;
+    let selling = crate::services::selling_sessions::counts(week_ago).await?;
+    let pins = crate::services::selling_sessions::pins(500).await?;
+    let no_products = db::query!(
+        "SELECT count(*) FROM tbm_seller_profiles s
+         WHERE s.deleted_at IS NULL AND s.verification_status = 'TERVERIFIKASI'
+           AND NOT EXISTS (SELECT 1 FROM tbm_products p WHERE p.seller_profile_id = s.id AND p.deleted_at IS NULL)"
+    )
+    .scalar::<i64>()
+    .await?
+    .unwrap_or(0);
 
     let zone = support::zone(admin.timezone);
     let local_now = zone.local(now);
@@ -108,19 +159,26 @@ pub async fn show(Authenticated(admin): Authenticated<Admin>) -> laravel::Result
         .start_of_day()
         .map_or(now - 24.hours(), |start| start.timestamp());
 
+    let actions: Vec<&str> = ACTIVITY.iter().map(|(code, _, _)| *code).collect();
     let activity = db::query!(
-        "SELECT a.action, s.business_name, ad.name AS admin_name, a.created_at
+        "SELECT a.action, s.business_name, ad.name AS admin_name, a.changes ->> 'summary' AS summary,
+                a.created_at
          FROM tbh_audit_logs a
          LEFT JOIN tbm_seller_profiles s ON a.subject_type = 'seller_profile' AND s.id = a.subject_id
          LEFT JOIN tbm_admins ad ON a.actor_type = 'ADMIN' AND ad.id = a.actor_id
          WHERE a.created_at >= {start_of_day}
-           AND a.action IN ('seller.registered', 'seller.approved', 'seller.rejected',
-                            'seller.deactivated', 'seller.reactivated', 'setting.updated')
-         ORDER BY a.created_at DESC
+           AND a.action IN ({...actions})
+         ORDER BY a.created_at DESC, a.id DESC
          LIMIT 8"
     )
-    .select_as::<Activity>()
-    .await?;
+    .select_as::<ActivityRow>()
+    .await?
+    .into_iter()
+    .map(|row| {
+        let (label, tone) = activity_text(&row.action);
+        Activity { row, label, tone }
+    })
+    .collect::<Vec<_>>();
 
     Ok(inertia::render(
         "Admin/Dashboard",
@@ -128,12 +186,20 @@ pub async fn show(Authenticated(admin): Authenticated<Admin>) -> laravel::Result
             greeting => greeting(local_now.hour()),
             counts,
             queue,
+            selling,
+            no_products,
+            pins,
             activity,
             now => now,
             zone => support::zone_json(admin.timezone),
             rings => json!({
                 "completion": null,
-                "active_sellers": null,
+                "active_sellers": if counts.verified > 0 {
+                    json!((selling.active_week * 100) / counts.verified)
+                } else {
+                    json!(null)
+                },
+                "active_sellers_of": { "active": selling.active_week, "verified": counts.verified },
                 "verified_within_day": if counts.verified_reviewed > 0 {
                     json!((counts.verified_within_day * 100) / counts.verified_reviewed)
                 } else {

@@ -1,4 +1,6 @@
 mod inspire;
+mod media;
+mod sessions;
 
 use laravel::schedule::{self, Schedule};
 

@@ -628,6 +628,8 @@ async fn buyer_coordinates_never_reach_the_logs(app: Application) -> laravel::Re
 #[laravel::test]
 async fn e31_shows_the_profile_and_every_saved_spot(app: Application) -> laravel::Result<()> {
     seed().await?;
+    // Wednesday 12.00 WIB: Pasar Sederhana (Sen–Jum) has a schedule today, Gang Mawar (Sab) not.
+    app.travel_to("2027-01-06T05:00:00Z".parse::<jiff::Timestamp>().unwrap());
     let id = seller_id("Sayur Bu Tini").await?;
 
     let response = from_app!(app.get(format!("/api/v1/sellers/{id}?lat={LAT}&lng={LNG}"))).await;
@@ -674,6 +676,10 @@ async fn e31_shows_the_profile_and_every_saved_spot(app: Application) -> laravel
     assert_eq!(data["completion"]["label"], "Pedagang baru");
 
     // AT3-05: primary spot first; distance to the nearest spot (Gang Mawar).
+    let nearest = geo::distance_m(
+        Coordinate::new(-6.89, 107.594).unwrap(),
+        Coordinate::new(-6.887, 107.59).unwrap(),
+    );
     let spots = data["spots"].as_array().unwrap();
     assert_eq!(spots.len(), 2);
     assert_eq!(spots[0]["name"], "Pasar Sederhana");
@@ -688,16 +694,24 @@ async fn e31_shows_the_profile_and_every_saved_spot(app: Application) -> laravel
             "photo_url": null,
             "lat": -6.887,
             "lng": 107.59,
+            // 0.5.1: metres from the rounded centre to this spot.
+            "distance_m": nearest.round() as u64,
             "is_current": false,
-            "schedules": [],
-            "schedule_label": "Jadwal tidak tetap",
+            // 0.5.2: PLAN-02 schedules, stall time (KPT-142 overnight row).
+            "schedules": [{
+                "days": [6],
+                "days_label": "Sab",
+                "start": "18:00",
+                "end": "02:00",
+                "hours_label": "18.00–02.00",
+                "crosses_midnight": true,
+            }],
+            "schedule_label": "Sab 18.00–02.00",
             "is_today": false,
         })
     );
-    let nearest = geo::distance_m(
-        Coordinate::new(-6.89, 107.594).unwrap(),
-        Coordinate::new(-6.887, 107.59).unwrap(),
-    );
+    assert_eq!(spots[0]["is_today"], true);
+    assert_eq!(spots[0]["schedule_label"], "Sen–Jum 06.00–10.00");
     assert!((data["distance_m"].as_f64().unwrap() - nearest).abs() <= 1.0);
 
     assert!(!response.text().contains("+62"));

@@ -68,6 +68,22 @@
     --color-w-bg: #f5f2ed;
     --color-w-bg-2: #ede7df;
 
+    /* PLAN-02 (SPEC-PLAN-02-admin "Usulan token baru") */
+    --color-row-hidden: #fff6f5;
+    --color-row-new: #f0fdf4;
+    --color-row-off: #8a786b;
+    --color-night: #ede9fe;
+    --color-night-fg: #4c1d95;
+    --color-spot-current: #f4fbf6;
+    --color-toast-ok: #86efac;
+    --color-toast-info: #fcd34d;
+    --color-map-bg: #f3ece2;
+    --color-map-road: #ffffff;
+    --color-map-edge: #e2d4c3;
+    --color-map-park: #dcefd9;
+    --color-map-water: #bfddeb;
+    --color-map-label: #8f7766;
+
     --text-cap: 13px;
     --text-cap--line-height: 18px;
     --text-sm: 14px;
@@ -104,7 +120,11 @@
     --spacing-sidebar-mini: 104px;
     --spacing-right: 340px;
     --spacing-row: 48px;
+    --spacing-drawer: 540px;
+    --spacing-drawer-wide: 640px;
+    --spacing-time: 92px;
 
+    --breakpoint-narrow: 900px;
     --breakpoint-tablet: 960px;
     --breakpoint-desk: 1100px;
     --breakpoint-wide: 1360px;
@@ -467,6 +487,10 @@
         @apply border-st-merah-dot bg-st-merah-dot;
     }
 
+    .tl li.adm::before {
+        @apply border-info bg-info;
+    }
+
     .tl li.wait::before {
         @apply border-st-kuning-dot bg-st-kuning-dot;
     }
@@ -493,5 +517,209 @@
     .sb-menu:hover,
     .sb-menu:focus-within {
         scrollbar-color: #d9cbbd transparent;
+    }
+
+    /* PLAN-02 lapak (mockup 25-plan02-admin.html) */
+    .stabs {
+        @apply mb-[18px] flex gap-1 overflow-x-auto border-b-[1.5px] border-line;
+        scrollbar-width: none;
+    }
+
+    .stab {
+        @apply -mb-[1.5px] inline-flex h-[46px] cursor-pointer items-center gap-2 border-b-[3px] border-transparent px-4 text-base font-bold whitespace-nowrap text-muted no-underline hover:text-ink;
+    }
+
+    .stab[aria-current='page'] {
+        @apply border-primary text-primary-hover;
+    }
+
+    .stab-n {
+        @apply inline-grid h-5 min-w-[22px] place-items-center rounded-full bg-surface-2 px-1.5 text-xs font-extrabold text-muted;
+    }
+
+    .chip.lg {
+        @apply h-8 px-3.5 text-[14.5px];
+    }
+
+    .chip.sm {
+        @apply h-[22px] text-xs;
+    }
+
+    .seg2 {
+        @apply inline-flex flex-wrap gap-1 rounded-md border border-line bg-surface-2 p-1;
+    }
+
+    .seg2 > button {
+        @apply inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-sm border-0 bg-transparent px-3.5 text-sm font-bold text-muted;
+    }
+
+    .seg2 > button[aria-pressed='true'] {
+        @apply bg-white text-ink shadow-card;
+    }
+
+    .seg2 .n {
+        @apply text-xs font-extrabold text-muted;
+    }
+
+    .uchip {
+        @apply h-8 cursor-pointer rounded-full border-[1.5px] border-line bg-white px-3 text-cap font-bold text-muted;
+    }
+
+    .uchip[aria-pressed='true'] {
+        @apply border-primary bg-primary-soft text-primary-hover;
+    }
+
+    .dchip {
+        @apply h-10 min-w-[46px] cursor-pointer rounded-sm border-[1.5px] border-line-strong bg-white px-2 text-sm font-bold text-muted;
+    }
+
+    .dchip[aria-pressed='true'] {
+        @apply border-primary bg-primary-soft text-primary-hover;
+    }
+
+    .sugg {
+        @apply mt-1.5 inline-flex h-[30px] cursor-pointer items-center gap-1.5 rounded-full border-[1.5px] border-info bg-info-soft px-2.5 text-cap font-bold text-st-biru-fg;
+    }
+
+    .kbd {
+        @apply inline-block rounded-[6px] border border-b-2 border-line-strong bg-white px-1.5 py-[3px] font-mono text-[11.5px] leading-none font-bold text-ink;
+    }
+
+    .who {
+        @apply mr-1 inline-flex h-5 items-center rounded-[6px] px-[7px] align-[1px] text-[11.5px] font-extrabold whitespace-nowrap;
+    }
+
+    .who.a {
+        @apply bg-info-soft text-st-biru-fg;
+    }
+
+    .who.p {
+        @apply bg-secondary-soft text-secondary;
+    }
+
+    .who.s {
+        @apply bg-st-abu-bg text-st-abu-fg;
+    }
+
+    .night {
+        @apply inline-flex h-[22px] items-center gap-1 rounded-[6px] bg-night px-[7px] text-xs font-extrabold whitespace-nowrap text-night-fg;
+    }
+
+    .fth {
+        @apply relative grid size-12 shrink-0 place-items-center overflow-hidden rounded-input bg-surface-2 text-muted;
+    }
+
+    .fth.off {
+        @apply opacity-55 grayscale;
+    }
+
+    .fth-add {
+        @apply grid size-12 shrink-0 cursor-pointer place-items-center rounded-input border-[1.5px] border-dashed border-line-strong bg-surface-2 p-0 text-center text-[11px] leading-[13px] font-extrabold text-muted hover:border-primary hover:bg-primary-soft hover:text-primary-hover;
+    }
+
+    .fth .pc {
+        @apply absolute right-[3px] bottom-[3px] rounded-[5px] bg-ink/70 px-1 py-0.5 text-[10px] leading-none font-extrabold text-white;
+    }
+
+    .dtable tr.row-off .pn,
+    .dtable tr.row-off td.pr {
+        @apply text-row-off;
+    }
+
+    .dtable tbody tr.row-hidden td {
+        @apply bg-row-hidden;
+    }
+
+    .dtable tbody tr.row-new td {
+        @apply bg-row-new;
+    }
+
+    .dtable tbody tr.row-new td:first-child {
+        box-shadow: inset 4px 0 0 var(--color-success);
+    }
+
+    .dtable tbody tr.row-drop td {
+        @apply bg-info-soft;
+    }
+
+    .tag.wrap {
+        @apply h-auto min-h-6 py-0.5 whitespace-normal;
+    }
+
+    .facts {
+        @apply m-0 flex list-none flex-col gap-2 rounded-md bg-surface-2 px-3.5 py-3 text-sm;
+    }
+
+    .facts li {
+        @apply flex items-start gap-2;
+    }
+
+    .rcard {
+        @apply flex min-h-14 cursor-pointer items-center gap-2.5 rounded-md border-[1.5px] border-line-strong bg-white px-3 py-2.5 text-left text-sm leading-[18px] font-bold;
+    }
+
+    .rcard[aria-pressed='true'] {
+        @apply border-2 border-primary bg-primary-soft;
+    }
+
+    .rcard .ic {
+        @apply grid size-[34px] shrink-0 place-items-center rounded-sm bg-surface-2 text-secondary;
+    }
+
+    .rcard[aria-pressed='true'] .ic {
+        @apply bg-primary text-white;
+    }
+
+    .cnt {
+        @apply float-right text-[12.5px] font-semibold text-muted;
+    }
+
+    .drawer {
+        @apply m-0 ml-auto h-dvh max-h-none w-full max-w-none overflow-hidden bg-surface p-0 text-ink shadow-modal backdrop:bg-ink/40 narrow:w-(--spacing-drawer) narrow:rounded-l-xl;
+    }
+
+    .drawer.wide {
+        @apply narrow:w-(--spacing-drawer-wide);
+    }
+
+    .btn-icon {
+        @apply grid size-10 shrink-0 cursor-pointer place-items-center rounded-input border-[1.5px] border-line bg-white p-0 text-muted hover:text-ink;
+    }
+
+    .inp.time {
+        @apply w-(--spacing-time) px-2 text-center font-extrabold tabular-nums;
+    }
+
+    .inp.warnb {
+        @apply border-warning;
+    }
+
+    /* W05 Sesi sekarang: left bar = visible (green) / resting or hidden (yellow) / off (grey). */
+    .sess {
+        @apply grid gap-5 border-l-[6px] border-l-line-strong desk:grid-cols-[minmax(0,1fr)_320px];
+    }
+
+    .sess.on {
+        @apply border-l-success;
+    }
+
+    .sess.warn {
+        @apply border-l-st-kuning-dot;
+    }
+
+    .vis {
+        @apply inline-flex items-center gap-1.5 font-extrabold;
+    }
+
+    .vis.y {
+        @apply text-success;
+    }
+
+    .vis.n {
+        @apply text-warning;
+    }
+
+    .dl dd small {
+        @apply mt-0.5 block text-[12.5px] leading-[18px] font-semibold text-muted;
     }
 }
