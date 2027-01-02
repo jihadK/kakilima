@@ -185,15 +185,21 @@ export default function SellersProducts({
                 preserveScroll: true,
                 preserveState: true,
                 onSuccess: (page) => {
-                    if (page.flash.problem) revert();
-                },
-                onError: () => {
+                    const problem = page.flash.problem;
+                    if (!problem) return;
                     revert();
-                    showToast({ kind: 'error', message: 'Belum tersimpan. Coba lagi.' });
+                    // The server usually flashes its own toast with the problem; only fill the gap.
+                    if (!page.flash.toast) showToast({ kind: 'error', message: problem.message });
+                },
+                onError: (errors) => {
+                    revert();
+                    // A refusal the admin must act on (e.g. "Stok masih 0. Isi jumlah stok dulu.").
+                    const message = errors.is_available ?? Object.values(errors).find(Boolean);
+                    showToast({ kind: 'error', message: message ?? 'Belum tersimpan. Coba lagi.' });
                 },
                 onNetworkError: () => {
                     revert();
-                    showToast({ kind: 'error', message: 'Belum tersimpan. Coba lagi.' });
+                    showToast({ kind: 'error', message: 'Belum tersimpan. Periksa koneksi lalu coba lagi.' });
                 },
             },
         );
@@ -437,7 +443,10 @@ export default function SellersProducts({
                                 disabled={atLimit}
                                 aria-invalid={quick.errors.price ? true : undefined}
                                 aria-describedby={quick.errors.price ? 'quick-price-err' : undefined}
-                                onChange={(event) => quick.setData('price', priceInput(event.target.value))}
+                                onChange={(event) => {
+                                    quick.setData('price', priceInput(event.target.value));
+                                    quick.clearErrors('price');
+                                }}
                             />
                         </div>
                         <FieldError id="quick-price-err" message={quick.errors.price} />
@@ -445,7 +454,11 @@ export default function SellersProducts({
                             <button
                                 type="button"
                                 className="sugg"
-                                onClick={() => quick.setData('price', priceInput(String(quickSuggestion)))}
+                                onClick={() => {
+                                    quick.setData('price', priceInput(String(quickSuggestion)));
+                                    quick.clearErrors('price');
+                                    document.getElementById('quick-price')?.focus();
+                                }}
                             >
                                 Maksud Anda Rp{priceInput(String(quickSuggestion))}?
                             </button>

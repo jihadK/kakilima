@@ -409,7 +409,7 @@ Komponen baru untuk DESIGN_SYSTEM §12.3 (usulan): Tab lapak, Panel samping, Kot
 | Layar | Komponen Inertia | Props |
 |---|---|---|
 | W13 | `Admin/Sellers/Products` | `seller`, `products[]`, `summary: { total, available, unavailable, hidden_by_admin, without_photo, label }`, `limits: { max_products, max_photos }`, `hide_reasons[]: { code, label }`, `change_log`, `notification` |
-| W14 | `Admin/Sellers/Spots` | `seller`, `spots[]`, `limits: { max_spots }`, `removal_suggestion: id \| null` (hanya terisi bila penuh, KPT-139), `mangkal_radius_m`, `notification` |
+| W14 | `Admin/Sellers/Spots` | `seller`, `spots[]`, `limits: { max_spots }`, `removal_suggestion: id \| null` (hanya terisi bila penuh, KPT-139), `primary_successor_id: number \| null` (BUG-014: calon tempat utama bila tempat utama sekarang dihapus — aturan yang sama dengan server AT2-15: `last_used_at` terbaru, lalu `created_at` terbaru, lalu id terbesar; `null` = tidak ada tempat utama atau tidak ada tempat lain; pakai ini untuk dialog Hapus, jangan menghitung di klien), `mangkal_radius_m`, `notification` |
 | W15 | `Admin/Sellers/Settings` | `seller`, `settings`, `categories[]: { id, name }` (aktif saja), `change_log`, `notification` |
 | W05 *(tambahan)* | `Admin/Sellers/Show` | props lama + `lapak` (= `seller` di atas), `products_summary` (= `summary` W13), `spots_summary: { total, primary: null \| { id, name, schedule_label }, without_schedule }`, `session: null \| CurrentSession`, `recent_sessions[]` (10), `stall_photo_public_url` |
 | W03 *(tambahan)* | `Admin/Sellers/Index` | filter baru `selling=aktif\|tidak`, `products=kosong`; baris baru `selling_status`, `selling_mode` (`null` bila tidak sesi), `product_count`; prop `selling_count` |
@@ -417,7 +417,10 @@ Komponen baru untuk DESIGN_SYSTEM §12.3 (usulan): Tab lapak, Panel samping, Kot
 
 `products[]`: `{ id, name, price, price_label, unit, description, is_available, availability_label, track_stock, stock_qty, sort_order, photos[]: { id, url, thumb_url }, hidden_by_admin: null | { reason_code, reason_label, note, at, by }, updated_by_admin, created_at, updated_at }` — urut `sort_order` (sama dengan app).
 
-`spots[]`: `{ id, name, address, landmark, area_code, area_label, custom_area_name, lat, lng, photo_url, photo_thumb_url, is_primary, is_current, source: "ADMIN"|"PEDAGANG", last_used_at, schedules[]: { days: [1..7], days_label, start, end, hours_label, crosses_midnight }, schedule_label, has_schedule, updated_by_admin, created_at, updated_at }` — hari 1 = Senin … 7 = Minggu.
+`spots[]`: `{ id, name, address, landmark, area_code, area_label, custom_area_name, lat, lng, photo_url, photo_thumb_url, is_primary, is_current, source: "ADMIN"|"PEDAGANG", last_used_at, in_use_since, schedules[]: { days: [1..7], days_label, start, end, hours_label, crosses_midnight }, schedule_label, has_schedule, updated_by_admin, created_at, updated_at }` — hari 1 = Senin … 7 = Minggu.
+
+- `in_use_since: string (ISO) | null` (BUG-017): waktu sesi Mangkal yang sedang berjalan mulai memakai tempat ini = `last_used_at` tempat bila ≥ mulai sesi, selain itu `started_at` sesi. Hanya terisi bila `is_current`; tempat lain selalu `null`. Kartu: "Dipakai sejak {jam} {zona} hari ini"; dialog 409 `TEMPAT_SEDANG_DIPAKAI`: "… sejak {jam}".
+- `last_used_at` untuk tempat yang sedang dipakai tidak pernah lebih lama dari `in_use_since` (tidak lagi `null` walau kolom DB kosong, mis. data `demo_sesi`). `primary_successor_id` memakai nilai yang sama.
 
 `settings`: `{ business_name, owner_name, category: { id, name, is_active }, seller_type, delivery_enabled, delivery_fee, delivery_radius_km, delivery_radius_default_km, show_contact, timezone, timezone_label, timezone_source, stall_photo: { url (640), thumb_url (160), original_url (privat, hanya Admin), changed: null | { by, at } }, updated_at }`. `settings.updated_at` = **versi pengaturan** (`settings_updated_at`): hanya naik saat isian W15 disimpan, tidak oleh penutupan sesi, V3–V7, atau job — jadi tidak ada bentrok palsu.
 
@@ -431,7 +434,7 @@ Komponen baru untuk DESIGN_SYSTEM §12.3 (usulan): Tab lapak, Panel samping, Kot
 |---|---|---|---|
 | Tambah dagangan | `POST …/products` | `name`, `price` (teks; titik ribuan boleh), `unit`, `description`, `is_available`, `track_stock`, `stock_qty`, `photos[]` | redirect W13, toast, flash `created: { id, name }` (untuk **Batalkan** = hapus) |
 | Ubah dagangan | `PATCH …/products/{product}` | isian di atas + `remove_photo_ids[]`, `photo_order[]` (id foto lama, urutan baru), `updated_at` | redirect W13, toast |
-| Tersedia/Habis | `PATCH …/products/{product}/availability` | `is_available` (tanpa `updated_at`) | redirect back, tanpa toast |
+| Tersedia/Habis | `PATCH …/products/{product}/availability` | `is_available` (tanpa `updated_at`) | redirect back, tanpa toast. Ditolak (hitung stok nyala, stok 0 → Tersedia): error field `errors.is_available = "Stok masih 0. Isi jumlah stok dulu."` (422 `DATA_TIDAK_VALID`, tanpa flash `problem`, tanpa toast) — lihat catatan BUG-013 di bawah |
 | Tambah foto dari baris | `POST …/products/{product}/photos` | `photos[]` (1–5) | back, toast |
 | Sembunyikan / Tampilkan lagi | `PUT` / `DELETE …/products/{product}/visibility` | PUT: `reason_code`, `note` | back, toast |
 | Hapus dagangan | `DELETE …/products/{product}` | — | redirect W13, toast |
@@ -442,9 +445,13 @@ Komponen baru untuk DESIGN_SYSTEM §12.3 (usulan): Tab lapak, Panel samping, Kot
 | Simpan pengaturan | `PATCH …/settings` | `business_name`, `owner_name`, `category_id`, `seller_type`, `delivery_enabled`, `delivery_fee`, `delivery_radius_km`, `show_contact`, `timezone`, `timezone_source` (`ADMIN` = zona dipilih; `OTOMATIS` = "Kembalikan ke otomatis"), `stall_photo`, `updated_at` | redirect W15, toast |
 | Hentikan sesi | `DELETE …/session` | `note` (opsional ≤ 255, hanya audit) | back, toast |
 | Cari daerah (panel W14) | `GET /admin/areas?q=&limit=` | — | JSON `{ data: AreaHit[] }` (sama dengan E19) |
-| Daerah otomatis titik | `GET /admin/areas/nearest?lat=&lng=` | — | JSON `{ data: null \| { area_code, area_name, automatic_name } }` |
+| Daerah otomatis titik | `GET /admin/areas/nearest?lat=&lng=&seller=` (`seller` = id lapak, opsional) | — | JSON `{ data: null \| { area_code, area_name, automatic_name, source: "KELURAHAN" \| "TEMPAT_LAIN" \| "KECAMATAN" } }` — rantai BUG-011: kelurahan terdekat ≤ 5 km ("Dekat {kelurahan}") → daerah tempat lain milik lapak yang sama ≤ 1 km (nama tetap "Tempat jualan {n}") → kecamatan terdekat ≤ 10 km ("Dekat {kecamatan}") → `null`. Tempat baru tanpa nama/daerah di W14 memakai rantai yang sama |
 
 Kirim `updated_at` **apa adanya** seperti yang dimuat (jangan diformat ulang).
+
+**Simpan tanpa perubahan (BUG-015).** Ubah dagangan, ubah tempat, dan Simpan pengaturan yang isinya sama persis dengan data tersimpan tetap redirect sukses, tetapi **tidak** menulis audit, tidak memasang "Diubah Admin", tidak menaikkan `updated_at`/`settings_updated_at`, dan tidak memicu notifikasi gabungan. Toast W13/W14 tetap "{nama} disimpan."; W15 memberi toast "Tidak ada perubahan.".
+
+**Audit jadwal (BUG-016).** Jadwal yang tersimpan dicatat sebagai `schedule.replace` (dengan `changes.spot_id`, `before`, `after`): saat tambah tempat berjadwal (bersama `spot.create`) dan saat ubah tempat bila jadwal berubah. `spot.update` hanya ditulis bila isian tempat (nama, titik, patokan, alamat, daerah, utama, foto) berubah. Tag "Diubah Admin" tempat memperhitungkan keduanya.
 
 ### Bentuk error (keputusan teknis kl-api)
 
@@ -461,6 +468,8 @@ Inertia memakai HTTP 409 untuk memuat ulang aset, jadi portal **tidak** menerima
 | Urutan tidak lengkap | flash `problem: { code: "DATA_BERUBAH" }` + toast error, halaman dimuat ulang |
 
 `problem` hanya ada di respons setelah aksi yang ditolak; periksa `page.flash.problem?.code`.
+
+**Penolakan Tersedia saat stok 0 (BUG-013).** Server menjawab dengan error validasi Inertia `errors.is_available = "Stok masih 0. Isi jumlah stok dulu."` (padanan 422 `DATA_TIDAK_VALID` E43) — **tanpa** flash `problem` dan tanpa toast dari server. Halaman membaca `errors.is_available` lebih dulu, lalu `flash.problem.message` (untuk penolakan lain seperti `TIDAK_DITEMUKAN`); pesan umum "Belum tersimpan. Coba lagi." hanya untuk galat jaringan/server.
 
 ## Referensi
 

@@ -200,7 +200,7 @@ pub async fn list(profile_id: u64) -> laravel::Result<Vec<ProductView>> {
     let products = active_products(profile_id).await?;
     let ids: Vec<u64> = products.iter().map(|product| product.id).collect();
     let mut photos = photo_views(&ids).await?;
-    let marks = lapak::admin_marks(profile_id, "product_id", "product.").await?;
+    let marks = lapak::admin_marks(profile_id, "product_id", &["product."]).await?;
     let labels = reason_labels().await?;
     let names = admin_names(products.iter().filter_map(|product| product.hidden_by_admin_id)).await?;
 
@@ -467,6 +467,15 @@ pub async fn update(
         Err(PhotoPlanError::Limit) => return Ok(Err(Rejection::Limit(catalog::PHOTO_LIMIT_MESSAGE.to_owned()))),
         Err(PhotoPlanError::Order) => return Ok(Err(Rejection::field("photo_order", catalog::PHOTO_ORDER_MESSAGE))),
     };
+    // BUG-015: nothing to change → success without audit, "Diubah Admin" mark, or notification.
+    let unchanged_photos = plan.len() == existing_ids.len()
+        && plan
+            .iter()
+            .zip(&existing_ids)
+            .all(|(slot, id)| *slot == PhotoSlot::Existing(*id));
+    if snapshot(&before) == snapshot(&next) && unchanged_photos {
+        return view(profile.id, product.id).await;
+    }
     let copies = match media::store_many(Folder::Products, &photos.uploads).await? {
         Ok(copies) => copies,
         Err(refused) => return Ok(Err(photo_rejection("photos", &photos.uploads, refused))),

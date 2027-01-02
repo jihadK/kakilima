@@ -243,15 +243,16 @@ struct MarkRow {
     created_at: Timestamp,
 }
 
-/// Latest audit row per item (`changes->>item_key`) for the stall, kept only when an Admin made it
+/// Latest audit row per item (`changes->>item_key`) among the actions starting with one of
+/// `action_prefixes`, kept only when an Admin made it
 /// within [`ADMIN_MARK_DAYS`] (a later change by the merchant clears it, KPT-160).
 pub async fn admin_marks(
     profile_id: u64,
     item_key: &str,
-    action_prefix: &str,
+    action_prefixes: &[&str],
 ) -> laravel::Result<HashMap<i64, AdminMark>> {
     let profile = i64::try_from(profile_id).unwrap_or_default();
-    let pattern = format!("{action_prefix}%");
+    let patterns: Vec<String> = action_prefixes.iter().map(|prefix| format!("{prefix}%")).collect();
     let since = laravel::now().timestamp() - SignedDuration::from_hours(24 * ADMIN_MARK_DAYS);
     let rows = db::query!(
         "SELECT DISTINCT ON (item_id) item_id, actor_type, actor_name, created_at FROM (
@@ -260,7 +261,7 @@ pub async fn admin_marks(
              FROM tbh_audit_logs a
              LEFT JOIN tbm_admins ad ON a.actor_type = 'ADMIN' AND ad.id = a.actor_id
              WHERE a.subject_type = 'seller_profile' AND a.subject_id = {profile}
-               AND a.action LIKE {pattern} AND (a.changes ->> {item_key}) IS NOT NULL
+               AND a.action LIKE ANY (ARRAY[{...patterns}]::text[]) AND (a.changes ->> {item_key}) IS NOT NULL
          ) x
          ORDER BY item_id, created_at DESC, id DESC"
     )

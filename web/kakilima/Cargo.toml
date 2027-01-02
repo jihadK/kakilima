@@ -30,6 +30,12 @@ tracing = "0.1"
 # PT2-01 / KPT-158: pure-Rust decode (JPEG zune-jpeg, PNG, WEBP) + resize + JPEG encode for public photo copies.
 # MIT OR Apache-2.0 (deps: MIT/Apache/Zlib/BSD-3); no system library.
 image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp"] }
+# BUG-008 / AT2-27: `image` decodes JPEG leniently (a cut-off file comes out grey). The same
+# zune-jpeg it uses is called directly in strict mode to refuse such files. Already in Cargo.lock.
+zune-core = { version = "0.5", default-features = false }
+zune-jpeg = "0.5"
+# BUG-009: decode a request path the way the disk mounts do. Already in Cargo.lock.
+percent-encoding = "2"
 
 # Line tables keep panic and backtrace locations while making builds faster and binaries smaller.
 [profile.dev]

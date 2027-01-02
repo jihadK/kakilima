@@ -100,6 +100,8 @@ export interface Spot {
     photo_thumb_url: string | null;
     is_primary: boolean;
     is_current: boolean;
+    /** Start of the live mangkal at this spot (ISO UTC) while `is_current`; BUG-017. Older servers omit it. */
+    in_use_since?: string | null;
     source: 'ADMIN' | 'PEDAGANG';
     last_used_at: string | null;
     schedules: ScheduleGroup[];

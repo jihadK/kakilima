@@ -100,6 +100,24 @@ pub fn check_upload(bytes: &[u8]) -> Result<(), PhotoError> {
     Ok(())
 }
 
+fn reader_is_jpeg(bytes: &[u8]) -> bool {
+    bytes.starts_with(&[0xFF, 0xD8, 0xFF])
+}
+
+/// BUG-008 / AT2-27: `image` runs zune-jpeg leniently, so a file cut off mid-scan still decodes
+/// (the missing rows come out grey). Decoding once more in strict mode refuses truncated or
+/// corrupt entropy data. PNG and WEBP decoders already fail on a short file.
+fn check_jpeg_complete(bytes: &[u8]) -> Result<(), PhotoError> {
+    let options = zune_core::options::DecoderOptions::default()
+        .set_strict_mode(true)
+        .set_max_width(usize::MAX)
+        .set_max_height(usize::MAX);
+    zune_jpeg::JpegDecoder::new_with_options(zune_core::bytestream::ZCursor::new(bytes), options)
+        .decode()
+        .map(drop)
+        .map_err(|_| PhotoError::Unreadable)
+}
+
 /// Decodes, orients, scales, and encodes both copies. CPU-bound: call through [`store_copies`].
 pub fn render(bytes: &[u8]) -> Result<Rendered, PhotoError> {
     check_upload(bytes)?;
@@ -115,6 +133,9 @@ pub fn render(bytes: &[u8]) -> Result<Rendered, PhotoError> {
     let mut decoder = reader.into_decoder().map_err(|_| PhotoError::Unreadable)?;
     let (width, height) = decoder.dimensions();
     media::check_dimensions(width, height).map_err(|_| PhotoError::Unreadable)?;
+    if reader_is_jpeg(bytes) {
+        check_jpeg_complete(bytes)?;
+    }
     let orientation = decoder
         .orientation()
         .unwrap_or(image::metadata::Orientation::NoTransforms);
@@ -367,6 +388,43 @@ mod tests {
             PhotoError::TooLarge.message("gerobak.jpg"),
             "gerobak.jpg lebih dari 5 MB. Pilih foto lain atau perkecil dulu."
         );
+    }
+
+    fn photo_jpeg(width: u32, height: u32) -> Vec<u8> {
+        let image = RgbImage::from_fn(width, height, |x, y| Rgb([(x % 256) as u8, (y % 256) as u8, 90]));
+        let mut out = Vec::new();
+        JpegEncoder::new_with_quality(&mut out, 85)
+            .encode_image(&image)
+            .unwrap();
+        out
+    }
+
+    /// BUG-008: a JPEG cut off mid-scan must be refused, not rendered half grey.
+    #[test]
+    fn truncated_photos_are_refused() {
+        let whole = photo_jpeg(800, 600);
+        assert!(render(&whole).is_ok(), "a whole JPEG is fine");
+        for cut in [3_000, whole.len() / 2, whole.len() - 2] {
+            assert_eq!(
+                render(&whole[..cut]).err(),
+                Some(PhotoError::Unreadable),
+                "JPEG cut at {cut} of {}",
+                whole.len()
+            );
+        }
+
+        let whole_png = png(300, 200);
+        assert_eq!(
+            render(&whole_png[..whole_png.len() / 2]).err(),
+            Some(PhotoError::Unreadable)
+        );
+
+        let mut webp = Vec::new();
+        DynamicImage::ImageRgb8(RgbImage::from_pixel(300, 200, Rgb([1, 2, 3])))
+            .write_to(&mut Cursor::new(&mut webp), ImageFormat::WebP)
+            .unwrap();
+        assert!(render(&webp).is_ok());
+        assert_eq!(render(&webp[..webp.len() / 2]).err(), Some(PhotoError::Unreadable));
     }
 
     #[test]

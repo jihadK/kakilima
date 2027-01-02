@@ -723,3 +723,71 @@
         @apply mt-0.5 block text-[12.5px] leading-[18px] font-semibold text-muted;
     }
 }
+
+/*
+ * Sidebar icon mode below the desk breakpoint (mockup 22/25 "≤ 1099 px", BUG-012).
+ * Labels stay in the accessibility tree (visually hidden) so links keep their names.
+ *
+ * Unlayered on purpose: it must override the utility classes on the sidebar elements.
+ */
+.nav-group-link {
+    display: none;
+}
+
+.sb-cta-mini {
+    display: none;
+}
+
+.sb {
+    @variant max-desk {
+        width: calc(var(--spacing-sidebar-mini) - 20px);
+
+        .sb-head {
+            @apply flex-col gap-2.5 px-0;
+        }
+
+        .sb-brand,
+        .nav-chev,
+        .nav-sub,
+        .nav-group-toggle,
+        .sb-cta,
+        .sb-cta-compact {
+            display: none;
+        }
+
+        .nav-group-link {
+            display: flex;
+        }
+
+        .sb-cta-mini {
+            @apply mx-auto grid size-14 place-items-center rounded-md bg-primary text-white hover:bg-primary-hover;
+        }
+
+        .sb-menu {
+            @apply pr-1.5 pl-3;
+        }
+
+        .nav-item {
+            @apply mx-auto w-14 justify-center p-0;
+        }
+
+        .nav-lbl {
+            @apply sr-only;
+        }
+
+        .nav-item .badge-count {
+            @apply absolute top-[3px] right-px h-[18px] min-w-[18px] px-[5px] text-[11px];
+        }
+
+        .sb-sep {
+            @apply mx-auto w-10;
+        }
+    }
+}
+
+/* Short screens: the menu already links to "Daftarkan pedagang", so the footer button gives its room back. */
+@media (height < 720px) {
+    .sb-cta-compact {
+        display: none;
+    }
+}

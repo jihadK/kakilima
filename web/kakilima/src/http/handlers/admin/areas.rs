@@ -32,11 +32,15 @@ pub async fn index(Query(search): Query<AreaSearch>) -> laravel::Result<Response
 pub struct Point {
     lat: Option<f64>,
     lng: Option<f64>,
+    /// BUG-011: the stall whose own spots may lend their area.
+    seller: Option<u64>,
 }
 
 pub async fn nearest(Query(point): Query<Point>) -> laravel::Result<Json<serde_json::Value>> {
     let (Some(lat), Some(lng)) = (point.lat, point.lng) else {
         return Ok(Json(json!({ "data": null })));
     };
-    Ok(Json(json!({ "data": spots::guess_area(lat, lng).await? })))
+    Ok(Json(
+        json!({ "data": spots::guess_area(lat, lng, point.seller).await? }),
+    ))
 }

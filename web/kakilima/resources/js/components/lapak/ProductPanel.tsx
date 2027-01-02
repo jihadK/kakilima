@@ -469,7 +469,10 @@ export default function ProductPanel({
                                 placeholder="15.000"
                                 value={data.price}
                                 {...aria('price')}
-                                onChange={(event) => setData('price', priceInput(event.target.value))}
+                                onChange={(event) => {
+                                    setData('price', priceInput(event.target.value));
+                                    form.clearErrors('price');
+                                }}
                             />
                         </div>
                         <FieldError id={`${uid}-price-err`} message={fieldError('price')} />
@@ -477,7 +480,11 @@ export default function ProductPanel({
                             <button
                                 type="button"
                                 className="sugg"
-                                onClick={() => setData('price', priceInput(String(suggestion)))}
+                                onClick={() => {
+                                    setData('price', priceInput(String(suggestion)));
+                                    form.clearErrors('price');
+                                    document.getElementById(`${uid}-price`)?.focus();
+                                }}
                             >
                                 Maksud Anda Rp{priceInput(String(suggestion))}?
                             </button>

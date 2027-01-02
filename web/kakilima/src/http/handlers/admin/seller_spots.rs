@@ -26,6 +26,7 @@ pub async fn index(Params(id): Params<u64>) -> laravel::Result<Page> {
     } else {
         None
     };
+    let primary_successor_id = spots::primary_successor(&spots);
     let mangkal_radius_m = spots::mangkal_radius_m().await?;
     let notification = lapak::notify_state(profile.user_id).await?;
 
@@ -36,6 +37,7 @@ pub async fn index(Params(id): Params<u64>) -> laravel::Result<Page> {
             spots,
             limits => json!({ "max_spots": Lapak::current().max_spots }),
             removal_suggestion,
+            primary_successor_id,
             mangkal_radius_m,
             notification,
         },

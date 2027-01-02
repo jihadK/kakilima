@@ -65,7 +65,7 @@ pub async fn view(profile: &SellerProfile) -> laravel::Result<SettingsView> {
     let owner = User::find_or_fail(profile.user_id).await?;
     let category = Category::find_or_fail(profile.category_id).await?;
     let params = crate::services::browse::params().await?;
-    let marks = lapak::admin_marks(profile.id, "photo", "seller.settings_update").await?;
+    let marks = lapak::admin_marks(profile.id, "photo", &["seller.settings_update"]).await?;
     Ok(SettingsView {
         business_name: profile.business_name.clone(),
         owner_name: owner.name,
@@ -182,12 +182,13 @@ fn code<T: Serialize>(value: &T) -> serde_json::Value {
     serde_json::to_value(value).unwrap_or_default()
 }
 
+/// W15 "Simpan". `Ok(Ok(false))` = nothing differed, so nothing was written (BUG-015).
 pub async fn update(
     profile: &SellerProfile,
     fields: &SettingsFields,
     expected: Option<Timestamp>,
     actor: Actor<'_>,
-) -> laravel::Result<Outcome<()>> {
+) -> laravel::Result<Outcome<bool>> {
     // `settings_updated_at`, not `updated_at`: sessions and status changes also touch the row.
     if version::check(expected, profile.settings_updated_at).is_err() {
         return Ok(Err(Rejection::changed()));
@@ -286,6 +287,19 @@ pub async fn update(
             ),
         };
 
+        let settings_after = json!({
+            "delivery_enabled": fields.delivery_enabled,
+            "delivery_fee": checked.fee.to_i64(),
+            "delivery_radius_km": checked.radius.as_ref().and_then(Decimal::to_f64),
+            "show_contact": fields.show_contact,
+            "timezone": code(&timezone),
+            "timezone_source": code(&timezone_source),
+        });
+
+        // BUG-015: an unchanged form writes nothing (no audit, version bump, or notification).
+        if identity_before == identity_after && settings_before == settings_after && photo.is_none() {
+            return Ok(Ok(None));
+        }
         update!(locked {
             business_name: checked.business_name.clone(),
             category_id: fields.category_id,
@@ -305,15 +319,6 @@ pub async fn update(
         if owner.name.as_deref() != Some(checked.owner_name.as_str()) {
             update!(User::query().filter(User::id.eq(owner.id)) { name: Some(checked.owner_name.clone()) }).await?;
         }
-
-        let settings_after = json!({
-            "delivery_enabled": fields.delivery_enabled,
-            "delivery_fee": checked.fee.to_i64(),
-            "delivery_radius_km": checked.radius.as_ref().and_then(Decimal::to_f64),
-            "show_contact": fields.show_contact,
-            "timezone": code(&timezone),
-            "timezone_source": code(&timezone_source),
-        });
 
         let mut changed = false;
         if identity_before != identity_after {
@@ -399,18 +404,19 @@ pub async fn update(
                 .await?;
             lapak::notify_change(profile.user_id, Area::Settings).await?;
         }
-        Ok(Ok(old_photo))
+        Ok(Ok(Some(old_photo)))
     })
     .await;
 
     match saved {
-        Ok(Ok(old_photo)) => {
+        Ok(Ok(None)) => Ok(Ok(false)),
+        Ok(Ok(Some(old_photo))) => {
             if photo.is_some() {
                 let [original, medium, small] = old_photo;
                 let public = [medium, small].into_iter().filter(|path| !path.is_empty()).collect();
                 media::delete_later(public, vec![original]).await?;
             }
-            Ok(Ok(()))
+            Ok(Ok(true))
         }
         Ok(Err(rejection)) => {
             discard(photo.as_ref()).await?;

@@ -5,7 +5,7 @@ use laravel::{Application, inertia, model};
 
 use crate::config::proxies::Proxies;
 use crate::http::api_errors;
-use crate::http::middleware::{HandleInertiaRequests, example_middleware};
+use crate::http::middleware::{HandleInertiaRequests, example_middleware, files_only_on_mounts};
 use crate::models::Admin;
 use crate::routes;
 
@@ -50,6 +50,8 @@ pub fn configure() -> ApplicationBuilder {
             {
                 panic!("TRUSTED_PROXIES: {error}");
             }
+            // BUG-009: folders under /media, /storage answer 404, never a 500 with a disk path.
+            middleware.append(files_only_on_mounts);
             middleware.web(|web| {
                 web.append(inertia::middleware(HandleInertiaRequests))
                     .append(example_middleware);

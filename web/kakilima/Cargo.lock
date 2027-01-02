@@ -2316,6 +2316,7 @@ dependencies = [
  "jiff",
  "laravel-rust",
  "mimalloc",
+ "percent-encoding",
  "serde",
  "serde_json",
  "sha2",
@@ -2323,6 +2324,8 @@ dependencies = [
  "thiserror",
  "tokio",
  "tracing",
+ "zune-core",
+ "zune-jpeg",
 ]
 
 [[package]]

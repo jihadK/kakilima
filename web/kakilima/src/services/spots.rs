@@ -18,7 +18,7 @@ use serde_json::json;
 
 use crate::config::lapak::Lapak;
 use crate::domain::browse;
-use crate::domain::geo::Coordinate;
+use crate::domain::geo::{self, BoundingBox, Coordinate};
 use crate::domain::media::Folder;
 use crate::domain::params::TimeOfDay;
 use crate::domain::schedule::{self, Entry, OtherSpot, RowInput, ScheduleError};
@@ -71,6 +71,8 @@ pub struct SpotView {
     /// `ADMIN` (W04/W14) or `PEDAGANG` (from the phone's GPS).
     pub source: SpotSource,
     pub last_used_at: Option<Timestamp>,
+    /// BUG-017: when the running session started using this spot (`null` unless `is_current`).
+    pub in_use_since: Option<Timestamp>,
     pub schedules: Vec<ScheduleGroup>,
     pub schedule_label: String,
     pub has_schedule: bool,
@@ -138,6 +140,25 @@ pub async fn entries_by_spot(profile_id: u64) -> laravel::Result<HashMap<i64, Ve
     Ok(map)
 }
 
+/// The spot the running Mangkal session stands on and when the session started.
+async fn current_use(profile_id: u64) -> laravel::Result<Option<(i64, Timestamp)>> {
+    #[derive(db::FromRow)]
+    struct Row {
+        current_spot_id: i64,
+        started_at: Timestamp,
+    }
+    let id = i64::try_from(profile_id).unwrap_or_default();
+    Ok(db::query!(
+        "SELECT l.current_spot_id, s.started_at
+         FROM tbr_seller_live_positions l
+         JOIN tbr_selling_sessions s ON s.id = l.session_id
+         WHERE l.seller_profile_id = {id} AND l.current_spot_id IS NOT NULL"
+    )
+    .select_one_as::<Row>()
+    .await?
+    .map(|row| (row.current_spot_id, row.started_at)))
+}
+
 /// The spot of the running Mangkal session, if any.
 pub async fn current_spot_id(profile_id: u64) -> laravel::Result<Option<i64>> {
     let id = i64::try_from(profile_id).unwrap_or_default();
@@ -182,11 +203,18 @@ async fn rows(profile_id: u64) -> laravel::Result<Vec<SpotRow>> {
 pub async fn list(profile_id: u64) -> laravel::Result<Vec<SpotView>> {
     let rows = rows(profile_id).await?;
     let mut entries = entries_by_spot(profile_id).await?;
-    let current = current_spot_id(profile_id).await?;
-    let marks = lapak::admin_marks(profile_id, "spot_id", "spot.").await?;
+    let current = current_use(profile_id).await?;
+    let marks = lapak::admin_marks(profile_id, "spot_id", &["spot.", "schedule."]).await?;
     let mut views = Vec::with_capacity(rows.len());
     for row in rows {
         let spot_entries = entries.remove(&row.id).unwrap_or_default();
+        let is_current = current.is_some_and(|(spot, _)| spot == row.id);
+        // BUG-017: a missing or older `last_used_at` on the spot in use (seeded sessions, a
+        // session that moved here) falls back to the session start.
+        let in_use_since = current
+            .filter(|_| is_current)
+            .map(|(_, started)| row.last_used_at.filter(|at| *at >= started).unwrap_or(started));
+        let last_used_at = in_use_since.max(row.last_used_at);
         views.push(SpotView {
             id: row.id as u64,
             area_label: browse::area_label(
@@ -196,7 +224,8 @@ pub async fn list(profile_id: u64) -> laravel::Result<Vec<SpotView>> {
             ),
             photo_url: media::url(row.photo_public_path.as_deref()).await?,
             photo_thumb_url: media::url(row.photo_thumb_path.as_deref()).await?,
-            is_current: current == Some(row.id),
+            is_current,
+            in_use_since,
             source: if row.source == "PEDAGANG" {
                 SpotSource::Pedagang
             } else {
@@ -214,7 +243,7 @@ pub async fn list(profile_id: u64) -> laravel::Result<Vec<SpotView>> {
             lat: row.lat,
             lng: row.lng,
             is_primary: row.is_primary,
-            last_used_at: row.last_used_at,
+            last_used_at,
             created_at: row.created_at,
             updated_at: row.updated_at,
         });
@@ -237,6 +266,14 @@ fn rule_spots(views: &[SpotView]) -> Vec<Spot> {
             })
         })
         .collect()
+}
+
+/// BUG-014 / AT2-15: the spot that becomes primary if the primary one is deleted, by the same
+/// rule as [`delete`] (`None` without a primary or without another spot).
+pub fn primary_successor(views: &[SpotView]) -> Option<u64> {
+    let primary = views.iter().find(|view| view.is_primary)?;
+    let remaining: Vec<SpotView> = views.iter().filter(|view| view.id != primary.id).cloned().collect();
+    spots::next_primary(&rule_spots(&remaining)).map(|id| id as u64)
 }
 
 /// KPT-139 banner: the spot the Admin is advised to delete when the stall is full.
@@ -435,25 +472,131 @@ fn check(fields: &SpotFields) -> Result<Checked, Vec<(String, String)>> {
 struct NearestArea {
     code: String,
     name: String,
+    lat: f64,
+    lng: f64,
 }
 
-/// AT2-14: nearest active village with coordinates (within about 5 km), for the automatic name
-/// and `area_code`.
-async fn nearest_village(position: Coordinate) -> laravel::Result<Option<NearestArea>> {
+/// AT2-14 / BUG-011: how far the automatic area may be from the point.
+const VILLAGE_MAX_M: f64 = 5_000.0;
+const DISTRICT_MAX_M: f64 = 10_000.0;
+/// Another spot of the same stall this close shares its area.
+pub const SAME_STALL_AREA_MAX_M: f64 = 1_000.0;
+
+/// Nearest active area of `level` whose centroid lies within `max_m` of `position`.
+async fn nearest_area(level: &str, position: Coordinate, max_m: f64) -> laravel::Result<Option<NearestArea>> {
     let (lat, lng) = (position.lat(), position.lng());
-    let (min_lat, max_lat, min_lng, max_lng) = (lat - 0.05, lat + 0.05, lng - 0.05, lng + 0.05);
-    db::query!(
-        "SELECT code, name FROM tbm_areas
-         WHERE is_active AND level = 'KELURAHAN' AND lat IS NOT NULL AND lng IS NOT NULL
+    let bounds = BoundingBox::around(position, max_m);
+    let (min_lat, max_lat, min_lng, max_lng) = (bounds.min_lat, bounds.max_lat, bounds.min_lng, bounds.max_lng);
+    let found = db::query!(
+        "SELECT code, name, lat::float8 AS lat, lng::float8 AS lng FROM tbm_areas
+         WHERE is_active AND level = {level} AND lat IS NOT NULL AND lng IS NOT NULL
            AND lat BETWEEN {min_lat}::numeric AND {max_lat}::numeric
            AND lng BETWEEN {min_lng}::numeric AND {max_lng}::numeric
-         ORDER BY (lat - {lat}::numeric)^2 + (lng - {lng}::numeric)^2
+         ORDER BY (lat - {lat}::numeric)^2 + ((lng - {lng}::numeric) * cos(radians({lat})))^2
          LIMIT 1"
     )
     .select_one_as::<NearestArea>()
-    .await
+    .await?;
+    Ok(found.filter(|area| {
+        Coordinate::new(area.lat, area.lng).is_ok_and(|centre| geo::within_radius(position, centre, max_m))
+    }))
 }
 
+/// The area of the stall's own nearest spot within [`SAME_STALL_AREA_MAX_M`] that has one.
+async fn same_stall_area(profile_id: u64, position: Coordinate) -> laravel::Result<Option<(String, String)>> {
+    #[derive(Debug, db::FromRow)]
+    struct Row {
+        area_code: String,
+        area_name: String,
+        lat: f64,
+        lng: f64,
+    }
+    let id = i64::try_from(profile_id).unwrap_or_default();
+    let rows = db::query!(
+        "SELECT s.area_code, a.name AS area_name, s.lat::float8 AS lat, s.lng::float8 AS lng
+         FROM tbm_seller_spots s
+         JOIN tbm_areas a ON a.code = s.area_code AND a.is_active
+         WHERE s.seller_profile_id = {id} AND s.deleted_at IS NULL"
+    )
+    .select_as::<Row>()
+    .await?;
+    Ok(rows
+        .into_iter()
+        .filter_map(|row| {
+            let distance = geo::distance_m(position, Coordinate::new(row.lat, row.lng).ok()?);
+            (distance <= SAME_STALL_AREA_MAX_M).then_some((distance, row.area_code, row.area_name))
+        })
+        .min_by(|a, b| a.0.total_cmp(&b.0))
+        .map(|(_, code, name)| (code, name)))
+}
+
+/// Where an automatic area comes from (BUG-011 fallback chain).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "SCREAMING_SNAKE_CASE")]
+pub enum AreaSource {
+    /// Nearest village centroid (none are loaded yet: `tbm_areas` has no village coordinates).
+    Kelurahan,
+    /// Another spot of the same stall close by.
+    TempatLain,
+    /// Nearest district centroid.
+    Kecamatan,
+}
+
+/// W14 panel: the area picked automatically for a point, and the automatic spot name (AT2-14).
+#[derive(Debug, Clone, Serialize)]
+pub struct AreaGuess {
+    pub area_code: String,
+    pub area_name: String,
+    pub automatic_name: String,
+    pub source: AreaSource,
+}
+
+/// AT2-14 with the BUG-011 fallbacks: nearest village (≤ 5 km) → "Dekat {kelurahan}"; else the
+/// area of the stall's own spot ≤ 1 km away (name stays "Tempat jualan {n}"); else the nearest
+/// district (≤ 10 km) → "Dekat {kecamatan}". `None` = no area, name "Tempat jualan {n}".
+async fn resolve_area(
+    position: Coordinate,
+    stall: Option<u64>,
+    active_count: usize,
+) -> laravel::Result<Option<AreaGuess>> {
+    if let Some(village) = nearest_area("KELURAHAN", position, VILLAGE_MAX_M).await? {
+        return Ok(Some(AreaGuess {
+            automatic_name: spots::fallback_name(Some(&village.name), active_count),
+            area_code: village.code,
+            area_name: village.name,
+            source: AreaSource::Kelurahan,
+        }));
+    }
+    if let Some(profile_id) = stall
+        && let Some((code, name)) = same_stall_area(profile_id, position).await?
+    {
+        return Ok(Some(AreaGuess {
+            automatic_name: spots::fallback_name(None, active_count),
+            area_code: code,
+            area_name: name,
+            source: AreaSource::TempatLain,
+        }));
+    }
+    Ok(nearest_area("KECAMATAN", position, DISTRICT_MAX_M)
+        .await?
+        .map(|district| AreaGuess {
+            automatic_name: spots::fallback_name(Some(&district.name), active_count),
+            area_code: district.code,
+            area_name: district.name,
+            source: AreaSource::Kecamatan,
+        }))
+}
+
+/// The automatic name for a new spot: "Dekat {area}" for a village or district, "Tempat jualan
+/// {n}" when the area only came from another spot of the stall (or there is none).
+fn automatic_name(guess: Option<&AreaGuess>, active_count: usize) -> String {
+    match guess {
+        Some(guess) if guess.source != AreaSource::TempatLain => {
+            spots::fallback_name(Some(&guess.area_name), active_count)
+        }
+        _ => spots::fallback_name(None, active_count),
+    }
+}
 async fn area_exists(code: &str) -> laravel::Result<bool> {
     Ok(db::query!("SELECT 1 FROM tbm_areas WHERE code = {code} AND is_active")
         .scalar::<i32>()
@@ -521,6 +664,46 @@ fn entries_json(entries: &[Entry]) -> serde_json::Value {
     )
 }
 
+fn round7(value: f64) -> f64 {
+    (value * 1e7).round() / 1e7
+}
+
+/// Same rows regardless of the order they were typed or stored in.
+fn same_schedule(a: &[Entry], b: &[Entry]) -> bool {
+    let key = |entry: &Entry| (entry.day(), entry.start().minutes(), entry.end().minutes());
+    let mut a: Vec<_> = a.iter().map(key).collect();
+    let mut b: Vec<_> = b.iter().map(key).collect();
+    a.sort_unstable();
+    b.sort_unstable();
+    a == b
+}
+
+/// BUG-016 / PLAN-02 §6: a saved schedule is audited as `schedule.replace` (with the spot id, so
+/// the "Diubah Admin" mark covers it).
+async fn record_schedule(
+    actor: Actor<'_>,
+    profile_id: u64,
+    spot_id: u64,
+    name: &str,
+    before: &[Entry],
+    after: &[Entry],
+) -> laravel::Result<()> {
+    lapak::record(Change {
+        admin_id: actor.admin_id,
+        profile_id,
+        action: "schedule.replace",
+        summary: format!(
+            "Jadwal {name}: {} → {}",
+            schedule::summary_label(before),
+            schedule::summary_label(after)
+        ),
+        item: Some(("spot_id", spot_id)),
+        details: json!({ "before": entries_json(before), "after": entries_json(after) }),
+        ip: actor.ip,
+    })
+    .await
+}
+
 async fn spot_view(profile_id: u64, spot_id: u64) -> laravel::Result<Outcome<SpotView>> {
     Ok(list(profile_id)
         .await?
@@ -565,7 +748,7 @@ pub async fn create(profile: &SellerProfile, fields: &SpotFields, actor: Actor<'
         Some(_) => return Ok(Err(Rejection::field("area_code", "Pilih daerah dari daftar."))),
         None => None,
     };
-    let village = nearest_village(checked.position).await?;
+    let guess = resolve_area(checked.position, Some(profile.id), 0).await?;
     let radius = mangkal_radius_m().await?;
     let copies = match store_photo(fields.photo.as_ref()).await? {
         Ok(copies) => copies,
@@ -594,7 +777,7 @@ pub async fn create(profile: &SellerProfile, fields: &SpotFields, actor: Actor<'
         };
         let name = match &checked.name {
             Some(name) => name.clone(),
-            None => spots::fallback_name(village.as_ref().map(|v| v.name.as_str()), existing.len()),
+            None => automatic_name(guess.as_ref(), existing.len()),
         };
         let make_primary = primary || fields.is_primary;
         if make_primary {
@@ -612,7 +795,9 @@ pub async fn create(profile: &SellerProfile, fields: &SpotFields, actor: Actor<'
             photo_thumb_path: copies.as_ref().map(|c| c.small.clone()),
             lat: decimal(checked.position.lat()),
             lng: decimal(checked.position.lng()),
-            area_code: area_code.clone().or_else(|| village.as_ref().map(|v| v.code.clone())),
+            area_code: area_code
+                .clone()
+                .or_else(|| guess.as_ref().map(|g| g.area_code.clone())),
             custom_area_name: checked.custom_area_name.clone(),
             is_primary: make_primary,
             source: SpotSource::Admin,
@@ -635,6 +820,9 @@ pub async fn create(profile: &SellerProfile, fields: &SpotFields, actor: Actor<'
             ip: actor.ip,
         })
         .await?;
+        if !checked.entries.is_empty() {
+            record_schedule(actor, profile.id, spot.id, &name, &[], &checked.entries).await?;
+        }
         lapak::notify_change(profile.user_id, Area::Spots).await?;
         Ok(Ok((spot.id, near_existing)))
     })
@@ -724,77 +912,71 @@ pub async fn update(
                 false,
             ),
         };
+        let name = checked.name.clone().unwrap_or_else(|| spot.name.clone());
+        let next_area = area_code.clone().or(spot.area_code.clone());
+        let next_primary = spot.is_primary || fields.is_primary;
+        let before = json!({
+            "name": spot.name,
+            "lat": spot.lat.to_f64().map(round7),
+            "lng": spot.lng.to_f64().map(round7),
+            "landmark": spot.landmark,
+            "address": spot.address,
+            "area_code": spot.area_code,
+            "custom_area_name": spot.custom_area_name,
+            "is_primary": spot.is_primary,
+        });
+        let after = json!({
+            "name": name,
+            "lat": round7(checked.position.lat()),
+            "lng": round7(checked.position.lng()),
+            "landmark": checked.landmark,
+            "address": checked.address,
+            "area_code": next_area,
+            "custom_area_name": checked.custom_area_name,
+            "is_primary": next_primary,
+        });
+        let spot_changed = before != after || replaced;
+        let schedule_changed = !same_schedule(&before_entries, &checked.entries);
+        // BUG-015: saving an unchanged panel writes nothing (no audit, mark, or notification).
+        if !spot_changed && !schedule_changed {
+            return Ok(Ok(Vec::new()));
+        }
         if fields.is_primary && !spot.is_primary {
             update!(SellerSpot::query()
                 .filter(SellerSpot::seller_profile_id.eq(profile.id))
                 .filter(SellerSpot::is_primary.eq(true)) { is_primary: false })
             .await?;
         }
-        let name = checked.name.clone().unwrap_or_else(|| spot.name.clone());
-        let before = json!({
-            "name": spot.name,
-            "lat": spot.lat.to_f64(),
-            "lng": spot.lng.to_f64(),
-            "landmark": spot.landmark,
-            "address": spot.address,
-            "schedules": entries_json(&before_entries),
-        });
         update!(spot {
             name: name.clone(),
             address: checked.address.clone(),
             landmark: checked.landmark.clone(),
             lat: decimal(checked.position.lat()),
             lng: decimal(checked.position.lng()),
-            area_code: area_code.clone().or(spot.area_code.clone()),
+            area_code: next_area,
             custom_area_name: checked.custom_area_name.clone(),
             photo_public_path: public_path,
             photo_thumb_path: thumb_path,
             photo_path: private_path,
-            is_primary: spot.is_primary || fields.is_primary,
+            is_primary: next_primary,
             updated_at: now,
         })
         .await?;
-        let schedule_changed = before_entries != checked.entries;
-        replace_schedule(spot.id, &checked.entries).await?;
-        lapak::record(Change {
-            admin_id: actor.admin_id,
-            profile_id: profile.id,
-            action: "spot.update",
-            summary: format!("Mengubah tempat {name}"),
-            item: Some(("spot_id", spot.id)),
-            details: json!({
-                "before": before,
-                "after": {
-                    "name": name,
-                    "lat": checked.position.lat(),
-                    "lng": checked.position.lng(),
-                    "landmark": checked.landmark,
-                    "address": checked.address,
-                    "schedules": entries_json(&checked.entries),
-                },
-                "photo_replaced": replaced,
-            }),
-            ip: actor.ip,
-        })
-        .await?;
-        if schedule_changed {
+        if spot_changed {
             lapak::record(Change {
                 admin_id: actor.admin_id,
                 profile_id: profile.id,
-                action: "schedule.replace",
-                summary: format!(
-                    "Jadwal {name}: {} → {}",
-                    schedule::summary_label(&before_entries),
-                    schedule::summary_label(&checked.entries)
-                ),
+                action: "spot.update",
+                summary: format!("Mengubah tempat {name}"),
                 item: Some(("spot_id", spot.id)),
-                details: json!({
-                    "before": entries_json(&before_entries),
-                    "after": entries_json(&checked.entries),
-                }),
+                details: json!({ "before": before, "after": after, "photo_replaced": replaced }),
                 ip: actor.ip,
             })
             .await?;
+        }
+        if schedule_changed {
+            replace_schedule(spot.id, &checked.entries).await?;
+            record_schedule(actor, profile.id, spot.id, &name, &before_entries, &checked.entries).await?;
         }
         lapak::notify_change(profile.user_id, Area::Spots).await?;
         let stale: Vec<String> = if replaced {
@@ -928,24 +1110,23 @@ pub async fn delete(profile: &SellerProfile, spot_id: u64, actor: Actor<'_>) -> 
     .await
 }
 
-/// W14 panel: the village picked automatically for a point, and the automatic spot name
-/// ("Otomatis: Dekat Sinduadi", AT2-14). `None` when no village lies within about 5 km.
-#[derive(Debug, Clone, Serialize)]
-pub struct AreaGuess {
-    pub area_code: String,
-    pub area_name: String,
-    pub automatic_name: String,
-}
-
-pub async fn guess_area(lat: f64, lng: f64) -> laravel::Result<Option<AreaGuess>> {
+/// `GET /admin/areas/nearest`: the automatic area for a point; with `seller`, the stall's own
+/// spots count for the fallback and the spot number in "Tempat jualan {n}".
+pub async fn guess_area(lat: f64, lng: f64, seller: Option<u64>) -> laravel::Result<Option<AreaGuess>> {
     let Ok(position) = Coordinate::new(lat, lng) else {
         return Ok(None);
     };
-    Ok(nearest_village(position).await?.map(|village| AreaGuess {
-        automatic_name: spots::fallback_name(Some(&village.name), 0),
-        area_code: village.code,
-        area_name: village.name,
-    }))
+    let active = match seller {
+        Some(profile_id) => {
+            SellerSpot::query()
+                .filter(SellerSpot::seller_profile_id.eq(profile_id))
+                .filter(SellerSpot::deleted_at.is_null())
+                .count()
+                .await? as usize
+        }
+        None => 0,
+    };
+    resolve_area(position, seller, active).await
 }
 
 #[cfg(test)]

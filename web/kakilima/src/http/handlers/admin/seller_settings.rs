@@ -45,11 +45,13 @@ pub struct SettingsForm {
     owner_name: String,
     #[validate(required.message("Pilih kategori."))]
     category_id: Option<u64>,
+    // BUG-019: read as text so an unknown value reaches `one_of` and its message, instead of
+    // failing deserialisation with the framework's "Pilihan seller type tidak valid.".
     #[validate(
         required.message("Pilih tipe lapak."),
-        one_of([SellerType::Keliling, SellerType::Mangkal, SellerType::Keduanya]).message("Pilih tipe lapak.")
+        one_of(["KELILING", "MANGKAL", "KEDUANYA"]).message("Pilih tipe lapak.")
     )]
-    seller_type: Option<SellerType>,
+    seller_type: Option<String>,
     #[serde(default)]
     delivery_enabled: bool,
     delivery_fee: Option<i64>,
@@ -58,13 +60,18 @@ pub struct SettingsForm {
     show_contact: bool,
     #[validate(
         required.message("Pilih zona waktu."),
-        one_of([SellerTimezone::Wib, SellerTimezone::Wita, SellerTimezone::Wit]).message("Pilih zona waktu.")
+        one_of(["Asia/Jakarta", "Asia/Makassar", "Asia/Jayapura"]).message("Pilih zona waktu.")
     )]
-    timezone: Option<SellerTimezone>,
-    #[validate(one_of([TimezoneSource::Otomatis, TimezoneSource::Admin]))]
-    timezone_source: Option<TimezoneSource>,
+    timezone: Option<String>,
+    #[validate(one_of(["OTOMATIS", "ADMIN"]).message("Pilih zona waktu."))]
+    timezone_source: Option<String>,
     stall_photo: Option<UploadedFile>,
     updated_at: Option<String>,
+}
+
+/// A value `one_of` already accepted, as its enum (serde names are the stored codes).
+fn choice<T: serde::de::DeserializeOwned>(value: Option<&str>) -> Option<T> {
+    value.and_then(|text| serde_json::from_value(serde_json::Value::String(text.to_owned())).ok())
 }
 
 pub async fn update(
@@ -82,13 +89,13 @@ pub async fn update(
         business_name: form.business_name.clone(),
         owner_name: form.owner_name.clone(),
         category_id: form.category_id.unwrap_or_default(),
-        seller_type: form.seller_type.unwrap_or(profile.seller_type),
+        seller_type: choice::<SellerType>(form.seller_type.as_deref()).unwrap_or(profile.seller_type),
         delivery_enabled: form.delivery_enabled,
         delivery_fee: form.delivery_fee,
         delivery_radius_km: form.delivery_radius_km,
         show_contact: form.show_contact,
-        timezone: form.timezone.unwrap_or(profile.timezone),
-        timezone_source: form.timezone_source.unwrap_or(TimezoneSource::Admin),
+        timezone: choice::<SellerTimezone>(form.timezone.as_deref()).unwrap_or(profile.timezone),
+        timezone_source: choice::<TimezoneSource>(form.timezone_source.as_deref()).unwrap_or(TimezoneSource::Admin),
         stall_photo,
     };
     let actor = Actor {
@@ -97,7 +104,11 @@ pub async fn update(
     };
     let expected = support::version(form.updated_at.as_deref());
     match stall_settings::update(&profile, &fields, expected, actor).await? {
-        Ok(()) => {
+        Ok(false) => {
+            support::toast("Tidak ada perubahan.")?;
+            Ok(Redirect::to(format!("/admin/sellers/{}/settings", profile.id)))
+        }
+        Ok(true) => {
             support::toast(format!(
                 "Pengaturan lapak disimpan. Pedagang diberi tahu dalam {} menit.",
                 crate::config::lapak::Lapak::current().admin_change_notify_minutes

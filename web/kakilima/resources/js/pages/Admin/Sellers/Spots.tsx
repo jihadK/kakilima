@@ -19,6 +19,13 @@ interface Props {
     spots: Spot[];
     limits: { max_spots: number };
     removal_suggestion: number | null;
+    /**
+     * Spot the server makes primary when the current primary is deleted (AT2-15, BUG-014);
+     * `null` = no other spot. Older servers omit it: the dialog then names nobody.
+     */
+    primary_successor_id?: number | null;
+    /** Page-level variant of `Spot.in_use_since` (only one spot can be in use); either is accepted. */
+    in_use_since?: string | null;
     mangkal_radius_m: number;
     notification: NotifyState;
 }
@@ -28,6 +35,8 @@ export default function SellersSpots({
     spots,
     limits,
     removal_suggestion,
+    primary_successor_id,
+    in_use_since,
     mangkal_radius_m,
     notification,
 }: Props) {
@@ -40,7 +49,8 @@ export default function SellersSpots({
     const [panel, setPanel] = useState<{ spot: Spot | null; seq: number } | null>(null);
     const [deleting, setDeleting] = useState<Spot | null>(null);
     const [busy, setBusy] = useState(false);
-    const [inUse, setInUse] = useState<Spot | null>(null);
+    const [inUseId, setInUseId] = useState<number | null>(null);
+    const inUse = spots.find((spot) => spot.id === inUseId) ?? null;
     const [warnings, setWarnings] = useState<string[]>([]);
     const seq = useRef(0);
 
@@ -54,18 +64,26 @@ export default function SellersSpots({
         setPanel({ spot, seq: seq.current });
     };
 
+    /** "sejak 14.05 WIB" (+ day when not today) for the spot in use now; `null` when the server sent no time. */
+    const inUseSince = (spot: Spot) => {
+        const since = spot.in_use_since ?? (spot.is_current ? in_use_since : null);
+        if (!since) return null;
+        const at = `${timeOnly(since, zone.iana)} ${zone.label}`;
+        return isToday(since, zone.iana) ? `sejak ${at} hari ini` : `sejak ${dayName(since, zone.iana)} · ${at}`;
+    };
+
     const lastUsed = (spot: Spot) => {
+        if (spot.is_current) {
+            const since = inUseSince(spot);
+            return since ? `Dipakai ${since}` : 'Sedang dipakai sekarang';
+        }
         if (!spot.last_used_at) return 'Belum pernah dipakai';
         const at = `${timeOnly(spot.last_used_at, zone.iana)} ${zone.label}`;
-        if (spot.is_current) {
-            return isToday(spot.last_used_at, zone.iana)
-                ? `Dipakai sejak ${at} hari ini`
-                : `Dipakai sejak ${dayName(spot.last_used_at, zone.iana)} · ${at}`;
-        }
         return `Terakhir dipakai ${dayName(spot.last_used_at, zone.iana)} · ${at}`;
     };
 
-    const nextPrimary = (spot: Spot) => (spot.is_primary ? (spots.find((s) => s.id !== spot.id)?.name ?? null) : null);
+    // The successor comes from the server so the dialog and the result always agree (BUG-014).
+    const successor = spots.find((spot) => spot.id === primary_successor_id) ?? null;
 
     const confirmDelete = () => {
         if (!deleting) return;
@@ -78,7 +96,7 @@ export default function SellersSpots({
             onSuccess: (page) => {
                 setDeleting(null);
                 if (page.flash.problem?.code === 'TEMPAT_SEDANG_DIPAKAI') {
-                    setInUse(target);
+                    setInUseId(target.id);
                 } else {
                     setPanel(null);
                 }
@@ -92,7 +110,7 @@ export default function SellersSpots({
 
     const reload = () => {
         router.reload({
-            only: ['spots', 'seller', 'removal_suggestion'],
+            only: ['spots', 'seller', 'removal_suggestion', 'primary_successor_id', 'in_use_since'],
             onSuccess: (page) => {
                 const fresh = (page.props.spots as Spot[]).find((s) => s.id === panel?.spot?.id) ?? null;
                 if (fresh) {
@@ -349,21 +367,24 @@ export default function SellersSpots({
                 onConfirm={confirmDelete}
             >
                 Jadwalnya ikut terhapus dan tidak tampil lagi ke pembeli.
-                {deleting && nextPrimary(deleting) && (
+                {deleting?.is_primary && successor && successor.id !== deleting.id && (
                     <>
                         {' '}
-                        <b className="text-ink">{nextPrimary(deleting)}</b> menjadi tempat utama.
+                        <b className="text-ink">{successor.name}</b> menjadi tempat utama.
                     </>
+                )}
+                {deleting?.is_primary && !successor && primary_successor_id === undefined && spots.length > 1 && (
+                    <> Tempat yang paling baru dipakai menjadi tempat utama.</>
                 )}
             </ConfirmDialog>
 
             <Modal
                 open={inUse !== null}
                 title="Tempat ini sedang dipakai"
-                onClose={() => setInUse(null)}
+                onClose={() => setInUseId(null)}
                 footer={
                     <>
-                        <button type="button" className="btn btn-ghost" onClick={() => setInUse(null)}>
+                        <button type="button" className="btn btn-ghost" onClick={() => setInUseId(null)}>
                             Tutup
                         </button>
                         <Link href={base} className="btn btn-outline">
@@ -374,8 +395,8 @@ export default function SellersSpots({
             >
                 <p className="m-0 text-sm text-muted">
                     <b className="text-ink">{inUse?.name}</b> sedang dipakai pedagang untuk mangkal
-                    {inUse?.last_used_at ? ` sejak ${timeOnly(inUse.last_used_at, zone.iana)} ${zone.label}` : ''}.
-                    Tempat bisa dihapus setelah pedagang pindah, berhenti, atau sesinya dihentikan.
+                    {inUse && inUseSince(inUse) ? ` ${inUseSince(inUse)}` : ''}. Tempat bisa dihapus setelah pedagang
+                    pindah, berhenti, atau sesinya dihentikan.
                 </p>
             </Modal>
         </AdminLayout>

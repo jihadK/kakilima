@@ -50,9 +50,10 @@ function NavLink({ item, sub = false }: { item: MenuLink; sub?: boolean }) {
             href={item.href}
             className={`nav-item ${active ? 'active' : ''}`}
             aria-current={active ? 'page' : undefined}
+            title={sub ? undefined : item.label}
         >
             {!sub && item.icon && <Icon name={item.icon} />}
-            <span className="min-w-0 flex-1 truncate">{item.label}</span>
+            <span className="nav-lbl min-w-0 flex-1 truncate">{item.label}</span>
             {item.badge !== undefined && item.badge > 0 && (
                 <span className="badge-count" aria-label={`${item.badge} menunggu`}>
                     {item.badge}
@@ -64,23 +65,38 @@ function NavLink({ item, sub = false }: { item: MenuLink; sub?: boolean }) {
 
 function NavGroup({ group }: { group: MenuGroup }) {
     const [open, setOpen] = useState(true);
+    const path = usePage().url.split('?')[0] ?? '';
+    const active = group.children.some((child) => child.match(path));
+    const first = group.children[0];
     return (
         <li>
             <button
                 type="button"
-                className="nav-item"
+                className="nav-item nav-group-toggle"
                 aria-expanded={open}
                 aria-controls={group.id}
                 onClick={() => setOpen(!open)}
             >
                 <Icon name={group.icon} />
-                <span className="min-w-0 flex-1 truncate">{group.label}</span>
+                <span className="nav-lbl min-w-0 flex-1 truncate">{group.label}</span>
                 <Icon
                     name="chev-right"
                     size="sm"
-                    className={`text-muted transition-transform ${open ? 'rotate-90' : ''}`}
+                    className={`nav-chev text-muted transition-transform ${open ? 'rotate-90' : ''}`}
                 />
             </button>
+            {/* Icon mode (≤ 1099 px) has no submenu: the group icon opens its first page. */}
+            {first && (
+                <Link
+                    href={first.href}
+                    className={`nav-item nav-group-link ${active ? 'active' : ''}`}
+                    aria-current={active ? 'page' : undefined}
+                    title={group.label}
+                >
+                    <Icon name={group.icon} />
+                    <span className="nav-lbl">{group.label}</span>
+                </Link>
+            )}
             {open && (
                 <ul
                     id={group.id}
@@ -169,18 +185,18 @@ export default function AdminLayout({ children, crumbs = [], aside }: Props) {
 
     return (
         <div
-            className={`grid min-h-screen grid-cols-[var(--spacing-sidebar)_minmax(0,1fr)] ${aside ? 'wide:grid-cols-[var(--spacing-sidebar)_minmax(0,1fr)_var(--spacing-right)]' : ''}`}
+            className={`grid min-h-screen grid-cols-[var(--spacing-sidebar)_minmax(0,1fr)] max-desk:grid-cols-[var(--spacing-sidebar-mini)_minmax(0,1fr)] ${aside ? 'wide:grid-cols-[var(--spacing-sidebar)_minmax(0,1fr)_var(--spacing-right)]' : ''}`}
         >
             <div className="min-w-0">
                 <aside
                     aria-label="Menu admin"
-                    className="fixed top-5 bottom-5 left-5 z-20 flex w-[calc(var(--spacing-sidebar)-20px)] flex-col overflow-hidden rounded-2xl bg-surface pt-[18px] pb-3.5 shadow-float"
+                    className="sb fixed top-5 bottom-5 left-5 z-20 flex w-[calc(var(--spacing-sidebar)-20px)] flex-col overflow-hidden rounded-2xl bg-surface pt-[18px] pb-3.5 shadow-float"
                 >
-                    <div className="flex items-center gap-2.5 pr-3.5 pb-3.5 pl-5">
+                    <div className="sb-head flex items-center gap-2.5 pr-3.5 pb-3.5 pl-5">
                         <span className="grid size-10 shrink-0 place-items-center rounded-input bg-primary text-white">
                             <Icon name="gerobak" />
                         </span>
-                        <span className="min-w-0 flex-1 truncate text-[19px] leading-[22px] font-extrabold tracking-[0.3px]">
+                        <span className="sb-brand min-w-0 flex-1 truncate text-[19px] leading-[22px] font-extrabold tracking-[0.3px]">
                             KAKI LIMA
                             <span className="block text-xs leading-[14px] font-semibold tracking-normal text-muted">
                                 Portal Admin
@@ -192,20 +208,26 @@ export default function AdminLayout({ children, crumbs = [], aside }: Props) {
                         aria-label="Menu utama"
                     >
                         <Menu entries={main} />
-                        <div className="mx-2 my-3 h-px bg-line" />
+                        <div className="sb-sep mx-2 my-3 h-px bg-line" />
                         <Menu entries={system} />
-                        <div className="mx-2 my-3 h-px bg-line" />
+                        <div className="sb-sep mx-2 my-3 h-px bg-line" />
                         <ul className="m-0 list-none p-0">
                             <li>
-                                <Link href="/admin/logout" method="post" as="button" className="nav-item">
+                                <Link
+                                    href="/admin/logout"
+                                    method="post"
+                                    as="button"
+                                    className="nav-item"
+                                    title="Keluar"
+                                >
                                     <Icon name="logout" />
-                                    <span className="min-w-0 flex-1 truncate">Keluar</span>
+                                    <span className="nav-lbl min-w-0 flex-1 truncate">Keluar</span>
                                 </Link>
                             </li>
                         </ul>
                     </nav>
                     <div className="shrink-0 px-3.5 pt-2">
-                        <div className="cta-grad hidden flex-col rounded-xl px-4 pt-3 pb-4 text-white [@media(min-height:860px)]:flex">
+                        <div className="sb-cta cta-grad hidden flex-col rounded-xl px-4 pt-3 pb-4 text-white [@media(min-height:860px)]:flex">
                             <div className="mb-2 flex h-24 items-end justify-center">
                                 <img src={ilustrasi} alt="" className="h-24 w-[133px]" />
                             </div>
@@ -223,10 +245,18 @@ export default function AdminLayout({ children, crumbs = [], aside }: Props) {
                         </div>
                         <Link
                             href="/admin/sellers/create"
-                            className="btn btn-primary w-full [@media(min-height:860px)]:hidden"
+                            className="sb-cta-compact btn btn-primary w-full [@media(min-height:860px)]:hidden"
                         >
                             <Icon name="plus" size="sm" />
                             Daftarkan pedagang
+                        </Link>
+                        <Link
+                            href="/admin/sellers/create"
+                            className="sb-cta-mini"
+                            aria-label="Daftarkan pedagang baru"
+                            title="Daftarkan pedagang baru"
+                        >
+                            <Icon name="plus" />
                         </Link>
                     </div>
                 </aside>

@@ -927,6 +927,50 @@ async fn u2_56_private_files_are_never_served_publicly(app: Application) -> lara
     Ok(())
 }
 
+/// BUG-009: a folder under a disk mount is a clean 404, never a 500 naming a disk path.
+#[laravel::test]
+async fn bug_009_folders_under_the_mounts_are_not_found(app: Application) -> laravel::Result<()> {
+    lapak().await?;
+    let public = storage::fake("public")?;
+    let token = "a".repeat(32);
+    let copy = format!("stall/{token}_640.jpg");
+    storage::disk("media")?.put(&copy, b"jpeg".to_vec()).await?;
+    storage::disk("media")?.put("products/.keep", Vec::new()).await?;
+    public.put(&format!("media/{copy}"), b"jpeg".to_vec()).await?;
+    storage::disk("local")?
+        .put("sellers/ktp/uji.jpg", b"rahasia".to_vec())
+        .await?;
+
+    for url in [
+        "/media",
+        "/media/",
+        "/media/stall",
+        "/media/stall/",
+        "/media/stall//",
+        "/media/./stall/",
+        "/media/stall%2F",
+        "/media/products/",
+        "/storage/",
+        "/storage/media/",
+        "/storage/media/stall/",
+        "/storage/private/local/",
+        "/storage/private/local/sellers/",
+    ] {
+        let response = app.get(url).await;
+        response.assert_status(404);
+        let body = response.text();
+        for leak in ["storage/app", "os error", "Access is denied", "can't read", "stall`"] {
+            assert!(!body.contains(leak), "{url} leaked `{leak}`: {body}");
+        }
+    }
+
+    app.get(format!("/media/{copy}")).await.assert_ok();
+    app.get(format!("/media/stall/{}_160.jpg", "b".repeat(32)))
+        .await
+        .assert_status(404);
+    Ok(())
+}
+
 #[laravel::test]
 async fn media_buat_salinan_is_idempotent(app: Application) -> laravel::Result<()> {
     let Lapak { seller, .. } = lapak().await?;
@@ -1049,5 +1093,390 @@ async fn w02_activity_names_lapak_changes_in_everyday_words(app: Application) ->
             summary.starts_with("Menambah dagangan Es teh")
         })
         .missing("activity.1");
+    Ok(())
+}
+
+// ---------------------------------------------------------------------------------------------
+// QA PLAN-02a server fixes (BUG-008..019)
+
+fn jpeg(width: u32, height: u32) -> Vec<u8> {
+    let picture = image::RgbImage::from_fn(width, height, |x, y| image::Rgb([(x % 256) as u8, (y % 256) as u8, 90]));
+    let mut out = Vec::new();
+    image::codecs::jpeg::JpegEncoder::new_with_quality(&mut out, 85)
+        .encode_image(&picture)
+        .unwrap();
+    out
+}
+
+async fn audits(action: &str) -> laravel::Result<i64> {
+    Ok(
+        db::query!("SELECT count(*) FROM tbh_audit_logs WHERE action = {action}")
+            .scalar::<i64>()
+            .await?
+            .unwrap_or(0),
+    )
+}
+
+/// BUG-008 / AT2-27: a cut-off JPEG is refused on W13 (product), W14 (spot) and W15 (stall).
+#[laravel::test]
+async fn bug_008_a_truncated_jpeg_is_refused_everywhere(app: Application) -> laravel::Result<()> {
+    let Lapak { admin, seller } = lapak().await?;
+    let cut = jpeg(800, 600)[..3_000].to_vec();
+    let unreadable = "Foto tidak bisa dibaca. Coba foto lain.";
+
+    app.post(products(&seller))
+        .acting_as(&admin)
+        .form([("name", "Es teh"), ("price", "5000")])
+        .attach("photos[]", Attachment::from_data(cut.clone(), "terpotong.jpg"))
+        .await
+        .assert_invalid_messages(&[("photos", unreadable)]);
+    app.assert_database_missing("tbm_products", json!({ "name": "Es teh" }))
+        .await;
+
+    app.post(spots(&seller))
+        .acting_as(&admin)
+        .form([("name", "Depan SD"), ("lat", "-7.7712"), ("lng", "110.3778")])
+        .attach("photo", Attachment::from_data(cut.clone(), "terpotong.jpg"))
+        .await
+        .assert_invalid_messages(&[("photo", unreadable)]);
+
+    let category = seller.category_id.to_string();
+    let version = seller.settings_updated_at.to_string();
+    app.patch(settings(&seller))
+        .acting_as(&admin)
+        .attach("stall_photo", Attachment::from_data(cut, "terpotong.jpg"))
+        .form(settings_form(&seller, &category, &version))
+        .await
+        .assert_invalid_messages(&[("stall_photo", unreadable)]);
+    let saved = SellerProfile::find_or_fail(seller.id).await?;
+    assert_eq!(saved.stall_photo_public_path, seller.stall_photo_public_path);
+
+    // The whole file is still accepted.
+    app.post(products(&seller))
+        .acting_as(&admin)
+        .form([("name", "Es teh"), ("price", "5000")])
+        .attach("photos[]", Attachment::from_data(jpeg(800, 600), "utuh.jpg"))
+        .await
+        .assert_redirect_to(products(&seller));
+    Ok(())
+}
+
+async fn kecamatan_areas() -> laravel::Result<()> {
+    db::query!(
+        "INSERT INTO tbm_areas (code, level, parent_code, name, district_name, city_name, province_name, lat, lng, timezone, search_text) VALUES
+         ('32', 'PROVINSI', NULL, 'Jawa Barat', NULL, NULL, NULL, -6.9, 107.6, 'Asia/Jakarta', 'jawa barat'),
+         ('32.73', 'KABKOTA', '32', 'Kota Bandung', NULL, NULL, 'Jawa Barat', -6.91, 107.61, 'Asia/Jakarta', 'kota bandung'),
+         ('32.73.07', 'KECAMATAN', '32.73', 'Sukajadi', NULL, 'Kota Bandung', 'Jawa Barat', -6.8883309, 107.5900203, 'Asia/Jakarta', 'sukajadi'),
+         ('32.73.07.1002', 'KELURAHAN', '32.73.07', 'Sukagalih', 'Sukajadi', 'Kota Bandung', 'Jawa Barat', NULL, NULL, 'Asia/Jakarta', 'sukagalih'),
+         ('73', 'PROVINSI', NULL, 'Sulawesi Selatan', NULL, NULL, NULL, NULL, NULL, 'Asia/Makassar', 'sulawesi selatan'),
+         ('73.71', 'KABKOTA', '73', 'Kota Makassar', NULL, NULL, 'Sulawesi Selatan', NULL, NULL, 'Asia/Makassar', 'kota makassar'),
+         ('73.71.01', 'KECAMATAN', '73.71', 'Mariso', NULL, 'Kota Makassar', 'Sulawesi Selatan', NULL, NULL, 'Asia/Makassar', 'mariso')"
+    )
+    .insert()
+    .await?;
+    Ok(())
+}
+
+/// BUG-011 / AT2-14: villages have no coordinates, so the district (≤ 10 km) and then the stall's
+/// own spot (≤ 1 km) fill the area; nothing is invented when neither exists.
+#[laravel::test]
+async fn bug_011_the_automatic_area_falls_back_to_district_and_own_spots(app: Application) -> laravel::Result<()> {
+    let Lapak { admin, seller } = lapak().await?;
+    kecamatan_areas().await?;
+
+    let near = app
+        .get("/admin/areas/nearest?lat=-6.8902&lng=107.5960")
+        .acting_as(&admin)
+        .await;
+    near.assert_ok();
+    assert_eq!(near.json()["data"]["area_code"], "32.73.07");
+    assert_eq!(near.json()["data"]["automatic_name"], "Dekat Sukajadi");
+    assert_eq!(near.json()["data"]["source"], "KECAMATAN");
+
+    app.post(spots(&seller))
+        .acting_as(&admin)
+        .form([("lat", "-6.8902"), ("lng", "107.5960")])
+        .await
+        .assert_redirect_to(spots(&seller));
+    app.assert_database_has(
+        "tbm_seller_spots",
+        json!({ "seller_profile_id": seller.id, "name": "Dekat Sukajadi", "area_code": "32.73.07" }),
+    )
+    .await;
+
+    // Makassar: no area has a point there.
+    let far = app
+        .get("/admin/areas/nearest?lat=-5.1477&lng=119.4327")
+        .acting_as(&admin)
+        .await;
+    assert!(far.json()["data"].is_null(), "{}", far.text());
+
+    // …until the stall has a spot with a chosen area 300 m away.
+    app.post(spots(&seller))
+        .acting_as(&admin)
+        .form([
+            ("name", "Pantai Losari"),
+            ("lat", "-5.1477"),
+            ("lng", "119.4327"),
+            ("area_code", "73.71.01"),
+        ])
+        .await
+        .assert_redirect_to(spots(&seller));
+    let own = app
+        .get(format!(
+            "/admin/areas/nearest?lat=-5.1450&lng=119.4327&seller={}",
+            seller.id
+        ))
+        .acting_as(&admin)
+        .await;
+    assert_eq!(own.json()["data"]["area_code"], "73.71.01");
+    assert_eq!(own.json()["data"]["source"], "TEMPAT_LAIN");
+    assert_eq!(own.json()["data"]["automatic_name"], "Tempat jualan 3");
+    app.post(spots(&seller))
+        .acting_as(&admin)
+        .form([("lat", "-5.1450"), ("lng", "119.4327")])
+        .await
+        .assert_redirect_to(spots(&seller));
+    app.assert_database_has(
+        "tbm_seller_spots",
+        json!({ "seller_profile_id": seller.id, "name": "Tempat jualan 3", "area_code": "73.71.01" }),
+    )
+    .await;
+    Ok(())
+}
+
+/// BUG-013: the refusal reads as a field error the page can show (not a generic toast).
+#[laravel::test]
+async fn bug_013_available_with_zero_stock_names_the_reason(app: Application) -> laravel::Result<()> {
+    let Lapak { admin, seller } = lapak().await?;
+    let item = create!(Product {
+        seller_profile_id: seller.id,
+        name: "Bakso urat".to_owned(),
+        price: Decimal::from(15_000),
+        sort_order: 1,
+        is_available: false,
+        track_stock: true,
+        stock_qty: Some(0),
+    })
+    .await?;
+
+    app.patch(format!("{}/{}/availability", products(&seller), item.id))
+        .acting_as(&admin)
+        .from(&products(&seller))
+        .json(json!({ "is_available": true }))
+        .await
+        .assert_invalid_messages(&[("is_available", "Stok masih 0. Isi jumlah stok dulu.")]);
+    app.assert_database_has("tbm_products", json!({ "id": item.id, "is_available": false }))
+        .await;
+    Ok(())
+}
+
+/// BUG-014 / AT2-15: the page names the spot the server will make primary.
+#[laravel::test]
+async fn bug_014_the_primary_successor_matches_the_delete(app: Application) -> laravel::Result<()> {
+    let Lapak { admin, seller } = lapak().await?;
+    let first = spot(&seller, "Tempat A", -7.70, 110.30).await?;
+    let first_id = first.id as i64;
+    db::query!("UPDATE tbm_seller_spots SET is_primary = true WHERE id = {first_id}")
+        .update()
+        .await?;
+    spot(&seller, "Tempat B", -7.71, 110.31).await?;
+    let newest = spot(&seller, "Tempat C", -7.72, 110.32).await?;
+
+    app.get(spots(&seller))
+        .acting_as(&admin)
+        .await
+        .assert_inertia()
+        .equals("primary_successor_id", newest.id);
+
+    app.delete(format!("{}/{}", spots(&seller), first.id))
+        .acting_as(&admin)
+        .await
+        .assert_redirect_to(spots(&seller));
+    app.assert_database_has("tbm_seller_spots", json!({ "id": newest.id, "is_primary": true }))
+        .await;
+    Ok(())
+}
+
+fn spot_form(name: &str, version: &str, start: &str) -> Vec<(&'static str, String)> {
+    vec![
+        ("name", name.to_owned()),
+        ("lat", "-7.7712".to_owned()),
+        ("lng", "110.3778".to_owned()),
+        ("schedules[0][days][]", "1".to_owned()),
+        ("schedules[0][start]", start.to_owned()),
+        ("schedules[0][end]", "10.00".to_owned()),
+        ("updated_at", version.to_owned()),
+    ]
+}
+
+/// BUG-015: an unchanged save on W13, W14 and W15 writes no audit, mark, or notification.
+#[laravel::test]
+async fn bug_015_saving_without_changes_has_no_side_effects(app: Application) -> laravel::Result<()> {
+    let Lapak { admin, seller } = lapak().await?;
+    let item = product(&seller, "Bakso urat").await?;
+
+    app.patch(format!("{}/{}", products(&seller), item.id))
+        .acting_as(&admin)
+        .form([
+            ("name", "Bakso urat"),
+            ("price", "15000"),
+            ("updated_at", &item.updated_at.to_string()),
+        ])
+        .await
+        .assert_redirect_to(products(&seller));
+    assert_eq!(audits("product.update").await?, 0);
+    let same = Product::find_or_fail(item.id).await?;
+    assert!(same.updated_by_admin_at.is_none(), "no \"Diubah Admin\" mark");
+
+    app.post(spots(&seller))
+        .acting_as(&admin)
+        .form(spot_form("Depan SD", "", "06.00"))
+        .await
+        .assert_redirect_to(spots(&seller));
+    let place = SellerSpot::query()
+        .filter(SellerSpot::name.eq("Depan SD"))
+        .first()
+        .await?
+        .expect("spot");
+    db::query!("DELETE FROM tbr_notifications").delete().await?;
+    app.patch(format!("{}/{}", spots(&seller), place.id))
+        .acting_as(&admin)
+        .form(spot_form("Depan SD", &place.updated_at.to_string(), "0600"))
+        .await
+        .assert_redirect_to(spots(&seller));
+    assert_eq!(audits("spot.update").await?, 0);
+    assert_eq!(audits("schedule.replace").await?, 1, "only the create");
+    assert_eq!(SellerSpot::find_or_fail(place.id).await?.updated_at, place.updated_at);
+
+    let category = seller.category_id.to_string();
+    app.patch(settings(&seller))
+        .acting_as(&admin)
+        .form(settings_form(
+            &seller,
+            &category,
+            &seller.settings_updated_at.to_string(),
+        ))
+        .await
+        .assert_redirect_to(settings(&seller));
+    let first = SellerProfile::find_or_fail(seller.id).await?;
+    let (settings_audits, profile_audits) = (
+        audits("seller.settings_update").await?,
+        audits("seller.profile_update").await?,
+    );
+    db::query!("DELETE FROM tbr_notifications").delete().await?;
+    app.patch(settings(&seller))
+        .acting_as(&admin)
+        .form(settings_form(
+            &seller,
+            &category,
+            &first.settings_updated_at.to_string(),
+        ))
+        .await
+        .assert_redirect_to(settings(&seller));
+    assert_eq!(audits("seller.settings_update").await?, settings_audits);
+    assert_eq!(audits("seller.profile_update").await?, profile_audits);
+    assert_eq!(
+        SellerProfile::find_or_fail(seller.id).await?.settings_updated_at,
+        first.settings_updated_at
+    );
+    assert_eq!(notifications(seller.user_id, "LAPAK_DIPERBARUI_ADMIN").await?, 0);
+    Ok(())
+}
+
+/// BUG-016: saving a schedule is audited as `schedule.replace`, on create and on change.
+#[laravel::test]
+async fn bug_016_schedule_saves_are_audited_as_schedule_replace(app: Application) -> laravel::Result<()> {
+    let Lapak { admin, seller } = lapak().await?;
+    app.post(spots(&seller))
+        .acting_as(&admin)
+        .form(spot_form("Depan SD", "", "06.00"))
+        .await
+        .assert_redirect_to(spots(&seller));
+    assert_eq!(audits("schedule.replace").await?, 1);
+    let place = SellerSpot::query()
+        .filter(SellerSpot::name.eq("Depan SD"))
+        .first()
+        .await?
+        .expect("spot");
+
+    app.patch(format!("{}/{}", spots(&seller), place.id))
+        .acting_as(&admin)
+        .form(spot_form("Depan SD", &place.updated_at.to_string(), "07.00"))
+        .await
+        .assert_redirect_to(spots(&seller));
+    assert_eq!(audits("schedule.replace").await?, 2);
+    assert_eq!(audits("spot.update").await?, 0, "only the schedule changed");
+    app.get(spots(&seller))
+        .acting_as(&admin)
+        .await
+        .assert_inertia()
+        .has("spots.0.updated_by_admin.at");
+    Ok(())
+}
+
+/// BUG-017: the spot in use tells since when, and counts as used.
+#[laravel::test]
+async fn bug_017_the_spot_in_use_has_in_use_since(app: Application) -> laravel::Result<()> {
+    let Lapak { admin, seller } = lapak().await?;
+    let here = spot(&seller, "Pasar Kranggan", -7.78, 110.37).await?;
+    let other = spot(&seller, "Depan SD", -7.77, 110.38).await?;
+    selling_sessions::simulate(
+        seller.id,
+        seller.user_id,
+        &Simulation {
+            spot_id: Some(here.id),
+            started_minutes_ago: 45,
+            ..Simulation::default()
+        },
+    )
+    .await?
+    .expect("session started");
+    // As in `demo_sesi`: the seeded spot was never marked used.
+    db::query!("UPDATE tbm_seller_spots SET last_used_at = NULL")
+        .update()
+        .await?;
+    let started = db::query!("SELECT started_at FROM tbr_selling_sessions WHERE ended_at IS NULL")
+        .scalar::<laravel::time::Timestamp>()
+        .await?
+        .expect("running session");
+
+    let same_instant = move |text: String| text.parse::<laravel::time::Timestamp>().ok() == Some(started);
+    // Same SQL order as before (primary, last_used_at, id): `here` comes first.
+    let page = app.get(spots(&seller)).acting_as(&admin).await.assert_inertia();
+    page.equals("spots.0.id", here.id)
+        .equals("spots.0.is_current", true)
+        .satisfies("spots.0.in_use_since", same_instant)
+        .satisfies("spots.0.last_used_at", same_instant)
+        .equals("spots.1.id", other.id)
+        .equals("spots.1.in_use_since", serde_json::Value::Null)
+        .equals("spots.1.last_used_at", serde_json::Value::Null);
+    Ok(())
+}
+
+/// BUG-019: invalid choices get the SPEC's Indonesian messages.
+#[laravel::test]
+async fn bug_019_bad_type_and_zone_use_the_spec_messages(app: Application) -> laravel::Result<()> {
+    let Lapak { admin, seller } = lapak().await?;
+    let category = seller.category_id.to_string();
+    let version = seller.settings_updated_at.to_string();
+    let mut form = settings_form(&seller, &category, &version);
+    for (field, value) in &mut form {
+        match *field {
+            "seller_type" => *value = "X".to_owned(),
+            "timezone" => *value = "UTC".to_owned(),
+            "timezone_source" => *value = "LAINNYA".to_owned(),
+            _ => {}
+        }
+    }
+    app.patch(settings(&seller))
+        .acting_as(&admin)
+        .form(form)
+        .await
+        .assert_invalid_messages(&[
+            ("seller_type", "Pilih tipe lapak."),
+            ("timezone", "Pilih zona waktu."),
+            ("timezone_source", "Pilih zona waktu."),
+        ]);
     Ok(())
 }

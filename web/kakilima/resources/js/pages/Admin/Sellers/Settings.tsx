@@ -75,10 +75,12 @@ export default function SellersSettings({ seller, settings, categories, change_l
     const photoRef = useRef<HTMLInputElement>(null);
     const bypass = useRef(false);
 
-    // Fresh props after a save or "Muat data terbaru" become the new baseline.
+    // Fresh props after a save or "Muat data terbaru" become the new baseline. Set data explicitly:
+    // `reset()` would read the defaults of this render (the pre-save values) and undo the save (BUG-010).
     useEffect(() => {
-        form.setDefaults(fieldsOf(settings));
-        form.reset();
+        const fresh = fieldsOf(settings);
+        form.setDefaults(fresh);
+        form.setData(fresh);
         setPhoto(null);
         setPreview(null);
         // eslint-disable-next-line react-hooks/exhaustive-deps
