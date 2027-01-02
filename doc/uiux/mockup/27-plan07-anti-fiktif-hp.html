@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KAKI LIMA — PLAN-07 Anti pesanan fiktif · App Pembeli &amp; App Pedagang (mockup)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* =========================================================
+   KAKI LIMA — mockup PLAN-07 Anti pesanan fiktif (kedua app)
+   Token = DESIGN_SYSTEM.md v2.5 §2.3, §6.3. Gaya = mockup 26.
+   Spesifikasi: ../SPEC-PLAN-07-anti-fiktif.md
+   ========================================================= */
+:root {
+  --c-primary:#C2410C; --c-primary-hover:#9A3412; --c-primary-soft:#FFEDD5; --c-on-primary:#FFFFFF;
+  --c-secondary:#7C2D12; --c-secondary-soft:#F5E6D8;
+  --c-bg:#FFF8F0; --c-surface:#FFFFFF; --c-surface-2:#FBF1E6;
+  --c-border:#EBDCCD; --c-border-strong:#8F7766;
+  --hero-top:#FFE4CC; --hero-grad:linear-gradient(180deg,#FFE4CC 0%,#FFEFE0 55%,#FFF8F0 100%);
+  --c-text:#2A1D14; --c-text-muted:#6B5547; --c-text-disabled:#A8978A; --c-ink:#2A1D14; --c-on-ink:#FFFFFF;
+  --c-success:#15803D; --c-success-strong:#166534; --c-success-soft:#DCFCE7; --c-on-success:#FFFFFF;
+  --c-warning:#B45309; --c-warning-soft:#FEF3C7;
+  --c-danger:#B91C1C; --c-danger-soft:#FEE2E2; --c-on-danger:#FFFFFF;
+  --c-info:#1D4ED8; --c-info-soft:#DBEAFE;
+  --st-kuning-bg:#FEF3C7; --st-kuning-fg:#78350F; --st-kuning-dot:#D97706;
+  --st-biru-bg:#DBEAFE; --st-biru-fg:#1E3A8A; --st-biru-dot:#2563EB;
+  --st-hijau-bg:#15803D; --st-hijau-fg:#FFFFFF; --st-hijau-dot:#FFFFFF;
+  --st-hijaumuda-bg:#DCFCE7; --st-hijaumuda-fg:#166534; --st-hijaumuda-dot:#22C55E;
+  --st-merah-bg:#FEE2E2; --st-merah-fg:#991B1B; --st-merah-dot:#DC2626;
+  --st-abu-bg:#E7E5E4; --st-abu-fg:#44403C; --st-abu-dot:#78716C;
+  --photo-bg:linear-gradient(135deg,#6B4A33 0%,#A57650 60%,#C99566 100%);
+  --font:"Plus Jakarta Sans",Roboto,"Segoe UI",system-ui,sans-serif;
+  --fs-caption:14px; --fs-small:16px; --fs-body:18px; --fs-title:20px; --fs-h2:24px; --fs-h1:28px;
+  --r-sm:10px; --r-md:14px; --r-lg:20px; --r-xl:28px; --r-pill:999px;
+  --tap-min:48px; --btn-h:56px; --btn-h-lg:64px;
+  --shadow-1:0 1px 3px rgba(124,45,18,.08); --shadow-2:0 8px 24px rgba(124,45,18,.10); --shadow-up:0 -8px 24px rgba(124,45,18,.08);
+}
+[data-theme="dark"] {
+  --c-primary:#FB923C; --c-primary-hover:#FDBA74; --c-primary-soft:#431407; --c-on-primary:#1C0F06;
+  --c-secondary:#FDBA74; --c-secondary-soft:#3A2418;
+  --c-bg:#15100C; --c-surface:#211812; --c-surface-2:#2B2018; --c-border:#3E3027; --c-border-strong:#8A7363;
+  --hero-top:#2A1A10; --hero-grad:linear-gradient(180deg,#2E1B10 0%,#21150D 55%,#15100C 100%);
+  --c-text:#F8EEE4; --c-text-muted:#CDB9A8; --c-text-disabled:#7A685B; --c-ink:#F8EEE4; --c-on-ink:#15100C;
+  --c-success:#4ADE80; --c-success-strong:#BBF7D0; --c-success-soft:#052E16; --c-on-success:#052E16;
+  --c-warning:#FBBF24; --c-warning-soft:#422006; --c-danger:#F87171; --c-danger-soft:#450A0A; --c-on-danger:#2A0606;
+  --c-info:#93C5FD; --c-info-soft:#172554;
+  --st-kuning-bg:#422006; --st-kuning-fg:#FDE68A; --st-kuning-dot:#FBBF24;
+  --st-biru-bg:#172554; --st-biru-fg:#BFDBFE; --st-biru-dot:#60A5FA;
+  --st-hijau-bg:#4ADE80; --st-hijau-fg:#052E16; --st-hijau-dot:#052E16;
+  --st-hijaumuda-bg:#052E16; --st-hijaumuda-fg:#BBF7D0; --st-hijaumuda-dot:#4ADE80;
+  --st-merah-bg:#450A0A; --st-merah-fg:#FECACA; --st-merah-dot:#F87171;
+  --st-abu-bg:#292524; --st-abu-fg:#D6D3D1; --st-abu-dot:#A8A29E;
+  --shadow-1:0 1px 3px rgba(0,0,0,.5); --shadow-2:0 8px 24px rgba(0,0,0,.5); --shadow-up:0 -8px 24px rgba(0,0,0,.4);
+}
+* { box-sizing:border-box; }
+html, body { margin:0; }
+[hidden] { display:none !important; }
+body { font-family:var(--font); background:#EFE3D6; color:#2A1D14; }
+.rv { display:grid; grid-template-columns:290px minmax(0,1fr); min-height:100vh; }
+.rv-nav { position:sticky; top:0; height:100vh; overflow-y:auto; background:#FFF8F0; border-right:1px solid #EBDCCD; padding:24px 14px 40px; scrollbar-width:thin; }
+.rv-nav h1 { margin:0 8px; font-size:20px; line-height:26px; }
+.rv-nav .sub { margin:4px 8px 12px; font-size:13px; line-height:18px; color:#6B5547; }
+.rv-nav .tool { display:flex; gap:6px; margin:0 8px 8px; }
+.rv-nav .tool button { font:inherit; font-size:13px; font-weight:700; height:34px; padding:0 12px; border-radius:999px; border:1.5px solid #8F7766; background:#FFF; cursor:pointer; color:#2A1D14; }
+.rv-nav .tool button[aria-pressed="true"] { background:#2A1D14; color:#FFF; border-color:#2A1D14; }
+.rv-nav .grp { margin:18px 8px 6px; font-size:11.5px; font-weight:800; letter-spacing:.6px; text-transform:uppercase; color:#8F7766; }
+.rv-nav a { display:flex; align-items:center; gap:10px; padding:7px 8px; border-radius:10px; text-decoration:none; color:#2A1D14; font-size:14px; line-height:18px; font-weight:600; }
+.rv-nav a:hover { background:#FBF1E6; }
+.code { display:inline-block; min-width:44px; padding:3px 6px; border-radius:6px; background:#FFEDD5; color:#9A3412; font:800 12px/14px ui-monospace,Consolas,monospace; text-align:center; flex:0 0 auto; }
+.code.alt { background:#F5E6D8; color:#7C2D12; }
+.rv-main { padding:32px 32px 80px; min-width:0; }
+.rv-main > header h1 { margin:0 0 4px; font-size:26px; }
+.rv-main > header p { margin:0 0 8px; color:#6B5547; max-width:980px; line-height:24px; }
+.legend-row { display:flex; flex-wrap:wrap; gap:8px 20px; margin:12px 0 32px; font-size:14px; color:#6B5547; }
+.legend-row b { color:#2A1D14; }
+.flow { margin-bottom:56px; }
+.flow > h2 { margin:0 0 4px; font-size:22px; }
+.flow > p { margin:0 0 20px; color:#6B5547; max-width:980px; line-height:23px; font-size:15px; }
+.phones { display:flex; flex-wrap:wrap; gap:36px 32px; align-items:flex-start; }
+.pc { width:414px; display:flex; flex-direction:column; gap:10px; scroll-margin-top:20px; }
+.pc-cap { display:flex; align-items:center; gap:8px; font-weight:800; font-size:16px; line-height:20px; }
+.states { display:flex; flex-wrap:wrap; gap:6px; }
+.states button { font:inherit; font-size:13px; font-weight:700; height:34px; padding:0 12px; border-radius:999px; border:1.5px solid #8F7766; background:#FFF; color:#2A1D14; cursor:pointer; }
+.states button[aria-pressed="true"] { background:#2A1D14; color:#FFF; border-color:#2A1D14; }
+.pc-note { font-size:13.5px; line-height:20px; color:#6B5547; background:#FFF8F0; border-radius:14px; padding:10px 12px; }
+.pc-note b { color:#2A1D14; }
+.qbox { margin-top:8px; padding:16px 18px; border-radius:20px; background:#FEF3C7; border-left:4px solid #B45309; font-size:15px; line-height:22px; max-width:980px; }
+.qbox ol { margin:6px 0 0; padding-left:20px; } .qbox li { margin-bottom:6px; }
+@media (max-width:900px) { .rv { grid-template-columns:1fr; } .rv-nav { position:static; height:auto; } .rv-main { padding:20px 12px 60px; } }
+.device { width:414px; padding:12px; border-radius:52px; background:#1B1310; box-shadow:0 30px 60px rgba(42,29,20,.28), inset 0 0 0 2px #3a2c24; }
+@media (max-width:440px) { .pc, .device { width:100%; } .device { padding:6px; border-radius:36px; } }
+.screen { width:390px; max-width:100%; height:844px; border-radius:40px; overflow:hidden; position:relative; background:var(--c-bg); color:var(--c-text); display:flex; flex-direction:column; font-family:var(--font); font-size:var(--fs-body); line-height:26px; }
+.screen.buyer { font-size:var(--fs-small); line-height:24px; }
+.sysbar { position:absolute; top:0; left:0; right:0; height:36px; z-index:50; padding:0 26px; display:flex; align-items:center; justify-content:space-between; background:var(--c-bg); color:var(--c-text); font-size:14px; font-weight:700; }
+.sysbar.hero { background:var(--hero-top); }
+.sysbar .icons { display:flex; gap:6px; }
+.sysbar svg { width:16px; height:16px; fill:currentColor; }
+.scroll { flex:1; overflow-y:auto; scrollbar-width:none; position:relative; }
+.scroll::-webkit-scrollbar { display:none; }
+svg.i { width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; flex:0 0 auto; }
+svg.i.sm { width:20px; height:20px; } svg.i.xs { width:16px; height:16px; } svg.i.lg { width:28px; height:28px; }
+.btn { -webkit-appearance:none; appearance:none; font-family:inherit; font-size:var(--fs-body); font-weight:800; line-height:1.15; min-height:var(--btn-h); padding:0 18px; border-radius:var(--r-md); border:2px solid transparent; display:inline-flex; align-items:center; justify-content:center; gap:10px; cursor:pointer; text-align:center; }
+.btn-lg { min-height:var(--btn-h-lg); font-size:var(--fs-title); border-radius:var(--r-lg); }
+.btn-b { min-height:60px; border-radius:var(--r-lg); }
+.btn-sm { min-height:48px; font-size:var(--fs-small); padding:0 14px; }
+.btn-block { width:100%; }
+.btn-primary { background:var(--c-primary); color:var(--c-on-primary); box-shadow:0 6px 16px rgba(194,65,12,.25); }
+.btn-outline { background:var(--c-surface); color:var(--c-primary); border-color:var(--c-primary); }
+.btn-success { background:var(--c-success); color:var(--c-on-success); }
+.btn-danger { background:var(--c-danger); color:var(--c-on-danger); }
+.btn-danger-outline { background:var(--c-surface); color:var(--c-danger); border-color:var(--c-danger); }
+.btn-ink { background:var(--c-ink); color:var(--c-on-ink); }
+.btn-ghost { background:var(--c-surface); color:var(--c-text); border:2px solid var(--c-border-strong); }
+.btn:disabled { background:var(--c-surface-2); color:var(--c-text-disabled); border-color:var(--c-border); box-shadow:none; cursor:not-allowed; }
+.btn:focus-visible, .rbtn:focus-visible, .slot:focus-visible { outline:3px solid var(--c-info); outline-offset:2px; }
+.link { display:flex; align-items:center; justify-content:center; gap:6px; width:100%; min-height:var(--tap-min); background:none; border:0; font:inherit; font-size:var(--fs-small); font-weight:700; color:var(--c-text-muted); text-decoration:underline; cursor:pointer; }
+.link.pri { color:var(--c-primary); } .link.red { color:var(--c-danger); }
+.link.left { justify-content:flex-start; }
+.icon-btn { width:var(--tap-min); height:var(--tap-min); border-radius:var(--r-pill); background:var(--c-surface); color:var(--c-text); border:0; box-shadow:var(--shadow-1); display:grid; place-items:center; cursor:pointer; flex:0 0 auto; }
+.icon-btn.flat { box-shadow:none; background:transparent; }
+.spin { width:22px; height:22px; border-radius:50%; border:3px solid currentColor; border-right-color:transparent; animation:spin .8s linear infinite; flex:0 0 auto; }
+@keyframes spin { to { transform:rotate(360deg); } }
+@media (prefers-reduced-motion:reduce) { .spin, .skel { animation:none !important; } }
+.chip { display:inline-flex; align-items:center; gap:6px; height:32px; padding:0 12px; border-radius:var(--r-pill); font-size:15px; font-weight:800; line-height:1; white-space:nowrap; }
+.chip::before { content:""; width:8px; height:8px; border-radius:50%; }
+.chip.kuning { background:var(--st-kuning-bg); color:var(--st-kuning-fg); } .chip.kuning::before { background:var(--st-kuning-dot); }
+.chip.biru { background:var(--st-biru-bg); color:var(--st-biru-fg); } .chip.biru::before { background:var(--st-biru-dot); }
+.chip.hijau { background:var(--st-hijau-bg); color:var(--st-hijau-fg); } .chip.hijau::before { background:var(--st-hijau-dot); }
+.chip.hijaumuda { background:var(--st-hijaumuda-bg); color:var(--st-hijaumuda-fg); } .chip.hijaumuda::before { background:var(--st-hijaumuda-dot); }
+.chip.merah { background:var(--st-merah-bg); color:var(--st-merah-fg); } .chip.merah::before { background:var(--st-merah-dot); }
+.chip.abu { background:var(--st-abu-bg); color:var(--st-abu-fg); } .chip.abu::before { background:var(--st-abu-dot); }
+.chip.lg { height:38px; font-size:16px; padding:0 14px; }
+.chip.sm { height:26px; font-size:13px; padding:0 9px; }
+/* label tanda = atribut, bentuk kotak (bukan pil) agar tidak dikira status */
+.tag { display:inline-flex; align-items:center; gap:6px; height:28px; padding:0 10px; border-radius:8px; font-size:14px; font-weight:800; white-space:nowrap; }
+.tag.kuning { background:var(--st-kuning-bg); color:var(--st-kuning-fg); border:1.5px solid var(--st-kuning-dot); }
+.tag.biru { background:var(--st-biru-bg); color:var(--st-biru-fg); border:1.5px solid var(--st-biru-dot); }
+.tag.merah { background:var(--st-merah-bg); color:var(--st-merah-fg); border:1.5px solid var(--st-merah-dot); }
+.tag.abu { background:var(--st-abu-bg); color:var(--st-abu-fg); border:1.5px solid var(--st-abu-dot); }
+.top { flex:0 0 auto; display:flex; align-items:center; gap:8px; padding:44px 12px 8px 8px; background:var(--c-bg); }
+.top .t { flex:1; min-width:0; font-size:var(--fs-title); font-weight:800; line-height:26px; }
+.top .t small { display:block; font-size:var(--fs-caption); font-weight:600; color:var(--c-text-muted); line-height:18px; }
+.top.big { padding:46px 20px 10px; }
+.top.big .t { font-size:var(--fs-h2); line-height:30px; }
+.body { padding:8px 16px 24px; }
+.screen.buyer .body { padding:8px 20px 24px; }
+.sec-t { margin:22px 4px 8px; font-size:var(--fs-title); font-weight:800; line-height:26px; }
+.help { margin-top:8px; font-size:var(--fs-caption); line-height:20px; color:var(--c-text-muted); }
+.center { text-align:center; }
+.err-msg { display:flex; gap:8px; align-items:flex-start; margin-top:8px; font-size:var(--fs-small); line-height:22px; font-weight:700; color:var(--c-danger); }
+.count { text-align:right; font-size:var(--fs-caption); color:var(--c-text-muted); margin-top:6px; }
+.field { margin-top:16px; }
+.field .lb { display:block; font-size:var(--fs-small); font-weight:800; margin-bottom:8px; }
+.field .lb span { font-weight:500; color:var(--c-text-muted); }
+.input { display:flex; align-items:center; gap:10px; min-height:56px; padding:0 14px; border-radius:var(--r-md); border:2px solid var(--c-border-strong); background:var(--c-surface); }
+.input textarea { flex:1; min-width:0; border:0; background:transparent; color:var(--c-text); font:inherit; font-size:var(--fs-small); font-weight:600; outline:none; resize:none; padding:12px 0; line-height:22px; }
+.input textarea::placeholder { color:var(--c-text-disabled); }
+.input.focus { border-color:var(--c-primary); box-shadow:0 0 0 3px var(--c-primary-soft); }
+.input.err { border-color:var(--c-danger); background:var(--c-danger-soft); }
+.banner { display:flex; gap:12px; align-items:flex-start; padding:14px 16px; border-radius:var(--r-lg); font-size:var(--fs-small); line-height:22px; }
+.banner b { display:block; }
+.banner.info { background:var(--c-info-soft); color:var(--c-text); } .banner.info > svg { color:var(--c-info); }
+.banner.warn { background:var(--st-kuning-bg); color:var(--st-kuning-fg); border:1.5px solid var(--st-kuning-dot); }
+.banner.danger { background:var(--c-danger-soft); color:var(--st-merah-fg); border:1.5px solid var(--st-merah-dot); }
+.banner.neutral { background:var(--st-abu-bg); color:var(--st-abu-fg); }
+.banner.ok { background:var(--c-success-soft); color:var(--c-success-strong); }
+.card { background:var(--c-surface); border:1px solid var(--c-border); border-radius:var(--r-xl); box-shadow:var(--shadow-2); padding:18px; }
+.card + .card, .banner + .card, .card + .banner, .banner + .banner { margin-top:12px; }
+.card.flat { box-shadow:none; }
+.status-tx { margin-top:8px; font-size:var(--fs-body); font-weight:800; line-height:24px; }
+.greybox { margin-top:12px; padding:12px 14px; border-radius:var(--r-md); background:var(--c-surface-2); font-size:15px; line-height:21px; color:var(--c-text-muted); }
+.greybox b { color:var(--c-text); display:block; font-size:var(--fs-small); }
+.bill { list-style:none; margin:0; padding:0; }
+.bill li { display:flex; justify-content:space-between; gap:10px; padding:5px 0; }
+.bill .q { font-weight:800; margin-right:6px; }
+.bill .p { font-variant-numeric:tabular-nums; font-weight:700; }
+.grand { display:flex; justify-content:space-between; align-items:baseline; margin-top:8px; padding-top:12px; border-top:1.5px dashed var(--c-border); }
+.grand .amt { font-size:var(--fs-h2); font-weight:800; }
+.tl { list-style:none; margin:14px 0 0; padding:0; }
+.tl li { position:relative; padding:0 0 14px 28px; font-size:15px; line-height:20px; color:var(--c-text-muted); }
+.tl li::before { content:""; position:absolute; left:5px; top:4px; width:12px; height:12px; border-radius:50%; background:var(--c-success); }
+.tl li::after { content:""; position:absolute; left:10px; top:18px; bottom:-2px; width:2px; background:var(--c-border); }
+.tl li:last-child::after { display:none; }
+.tl li b { color:var(--c-text); font-size:var(--fs-small); }
+.tl li .tm { float:right; font-weight:700; }
+.tl li.bad::before { background:var(--c-danger); }
+.tl li.now::before { left:3px; top:2px; width:16px; height:16px; background:var(--c-primary); box-shadow:0 0 0 4px var(--c-primary-soft); }
+.tl li.next::before { background:var(--c-surface); border:2px solid var(--c-border-strong); }
+/* Kartu sanggah */
+.dispute { margin-top:14px; padding:16px; border-radius:var(--r-lg); border:2px solid var(--st-kuning-dot); background:var(--st-kuning-bg); color:var(--st-kuning-fg); }
+.dispute h4 { margin:0; font-size:var(--fs-body); line-height:24px; font-weight:800; }
+.dispute p { margin:4px 0 0; font-size:15px; line-height:21px; }
+.dispute .btn { margin-top:12px; }
+.dispute.biru { border-color:var(--st-biru-dot); background:var(--st-biru-bg); color:var(--st-biru-fg); }
+.dispute.merah { border-color:var(--st-merah-dot); background:var(--st-merah-bg); color:var(--st-merah-fg); }
+.dispute.abu { border-color:var(--st-abu-dot); background:var(--st-abu-bg); color:var(--st-abu-fg); }
+/* Lembar, dialog, toast */
+.backdrop { position:absolute; inset:0; z-index:30; background:rgba(42,29,20,.5); }
+.sheet { position:absolute; left:0; right:0; bottom:0; z-index:31; background:var(--c-surface); border-radius:28px 28px 0 0; padding:10px 20px 24px; max-height:90%; overflow-y:auto; scrollbar-width:none; }
+.sheet .grab { width:44px; height:5px; border-radius:3px; background:var(--c-border-strong); opacity:.6; margin:0 auto 14px; }
+.sheet h3 { margin:0; font-size:var(--fs-h2); line-height:30px; font-weight:800; }
+.sheet .lead2 { margin:4px 0 0; font-size:var(--fs-small); line-height:22px; color:var(--c-text-muted); }
+.rlist { display:flex; flex-direction:column; gap:10px; margin-top:16px; }
+.rbtn { display:flex; align-items:center; gap:12px; width:100%; min-height:64px; padding:8px 16px; border-radius:var(--r-lg); border:2px solid var(--c-border-strong); background:var(--c-surface); color:var(--c-text); font:inherit; font-size:var(--fs-body); font-weight:800; text-align:left; cursor:pointer; line-height:22px; }
+.rbtn small { display:block; font-size:var(--fs-caption); font-weight:600; color:var(--c-text-muted); line-height:18px; }
+.rbtn .tx { flex:1; min-width:0; }
+.rbtn svg.i { color:var(--c-secondary); }
+.rbtn.red { border-color:var(--c-danger); color:var(--c-danger); } .rbtn.red svg.i { color:var(--c-danger); }
+.rbtn .rad { width:28px; height:28px; border-radius:50%; border:2.5px solid var(--c-border-strong); flex:0 0 auto; display:grid; place-items:center; }
+.rbtn.sel { border-color:var(--c-primary); background:var(--c-primary-soft); }
+.rbtn.sel .rad { border-color:var(--c-primary); background:var(--c-primary); color:#FFF; }
+.rbtn.sel .rad svg.i { color:#FFF; }
+.ck { display:flex; align-items:center; gap:12px; min-height:56px; padding:6px 0; font-size:var(--fs-small); font-weight:700; line-height:22px; }
+.ck .box { width:28px; height:28px; border-radius:8px; border:2.5px solid var(--c-border-strong); display:grid; place-items:center; flex:0 0 auto; background:var(--c-surface); }
+.ck.on .box { background:var(--c-danger); border-color:var(--c-danger); color:#FFF; }
+.ck .tx small { display:block; font-size:var(--fs-caption); font-weight:600; color:var(--c-text-muted); line-height:18px; }
+.dialog { position:absolute; left:20px; right:20px; top:50%; transform:translateY(-50%); z-index:31; background:var(--c-surface); border-radius:var(--r-xl); padding:24px 20px 18px; box-shadow:0 20px 50px rgba(0,0,0,.3); }
+.dialog h3 { margin:0; font-size:var(--fs-h2); line-height:30px; font-weight:800; }
+.dialog p { margin:8px 0 0; font-size:var(--fs-small); line-height:24px; color:var(--c-text-muted); }
+.dialog .acts { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; margin-top:20px; }
+.dialog .acts .btn { min-height:60px; padding:0 10px; font-size:var(--fs-small); }
+.dialog .di { width:56px; height:56px; border-radius:50%; background:var(--c-primary-soft); color:var(--c-primary); display:grid; place-items:center; margin-bottom:12px; }
+.dialog .di.red { background:var(--c-danger-soft); color:var(--c-danger); }
+.toast { position:absolute; left:16px; right:16px; bottom:30px; z-index:45; display:flex; gap:10px; align-items:center; padding:12px 16px; border-radius:var(--r-md); background:var(--c-ink); color:var(--c-on-ink); font-size:var(--fs-small); font-weight:700; line-height:22px; }
+.toast .tx { flex:1; }
+.offline-bar { position:absolute; left:0; right:0; top:36px; z-index:15; display:flex; align-items:center; gap:10px; padding:10px 18px; background:var(--c-ink); color:var(--c-on-ink); font-size:15px; font-weight:700; line-height:20px; }
+.hu { position:absolute; top:42px; left:10px; right:10px; z-index:46; background:var(--c-surface); border-radius:22px; padding:14px 14px 12px; box-shadow:0 14px 36px rgba(42,29,20,.30); border:1px solid var(--c-border); }
+.hu .app { display:flex; align-items:center; gap:8px; font-size:13px; font-weight:600; color:var(--c-text-muted); }
+.hu .app .lg { width:22px; height:22px; border-radius:6px; background:#C2410C; color:#FFF; display:grid; place-items:center; }
+.hu .app .lg.d { background:#7C2D12; }
+.hu .app .lg svg { width:14px; height:14px; }
+.hu h4 { margin:8px 0 2px; font-size:var(--fs-body); line-height:24px; font-weight:800; }
+.hu p { margin:0; font-size:var(--fs-small); line-height:22px; color:var(--c-text-muted); }
+.hu .acts { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; margin-top:12px; }
+.hu .acts.one { grid-template-columns:1fr; }
+.hu .acts button { font:inherit; font-size:15px; font-weight:800; line-height:18px; min-height:52px; padding:4px 6px; border-radius:var(--r-md); border:1.5px solid var(--c-border-strong); background:var(--c-surface); color:var(--c-text); cursor:pointer; }
+.dimapp { position:absolute; inset:0; z-index:44; background:rgba(0,0,0,.35); }
+.bottomnav { flex:0 0 auto; height:80px; display:grid; grid-template-columns:repeat(4,1fr); background:var(--c-surface); box-shadow:var(--shadow-up); padding-bottom:8px; position:relative; z-index:8; }
+.bottomnav.five { grid-template-columns:repeat(5,1fr); }
+.bottomnav a { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; text-decoration:none; color:var(--c-text-muted); font-size:15px; font-weight:600; position:relative; }
+.bottomnav.five a { font-size:14px; }
+.bottomnav a .pl { width:64px; height:34px; border-radius:var(--r-pill); display:grid; place-items:center; }
+.bottomnav.five a .pl { width:56px; height:32px; }
+.bottomnav a.active { color:var(--c-primary); font-weight:800; }
+.bottomnav a.active .pl { background:var(--c-primary-soft); }
+.bottomnav .n { position:absolute; top:6px; left:calc(50% + 6px); min-width:22px; height:22px; padding:0 6px; border-radius:999px; background:var(--c-danger); color:#FFF; font-size:13px; font-weight:800; display:grid; place-items:center; border:2px solid var(--c-surface); }
+.addbar { flex:0 0 auto; padding:12px 20px 18px; background:var(--c-surface); box-shadow:var(--shadow-up); position:relative; z-index:7; border-radius:24px 24px 0 0; }
+.addbar .help { text-align:center; margin:6px 0 0; }
+.skel { border-radius:10px; background:linear-gradient(90deg,var(--c-surface-2) 0%,var(--c-border) 50%,var(--c-surface-2) 100%); background-size:200% 100%; animation:shim 1.3s linear infinite; }
+@keyframes shim { from { background-position:200% 0; } to { background-position:-200% 0; } }
+.big-ic { width:88px; height:88px; border-radius:50%; margin:6px auto 0; display:grid; place-items:center; }
+.big-ic svg { width:44px; height:44px; }
+.big-ic.pri { background:var(--c-primary-soft); color:var(--c-primary); }
+.big-ic.abu { background:var(--st-abu-bg); color:var(--st-abu-fg); }
+.big-ic.ok { background:var(--c-success-soft); color:var(--c-success); }
+.big-ic.warn { background:var(--st-kuning-bg); color:var(--st-kuning-dot); }
+.big-ic.red { background:var(--c-danger-soft); color:var(--c-danger); }
+.empty { text-align:center; padding:30px 16px; }
+.empty .ilus { width:180px; margin:0 auto; display:block; }
+.empty h3 { margin:8px 0 0; font-size:var(--fs-title); line-height:26px; font-weight:800; }
+.empty p { margin:6px 0 0; font-size:var(--fs-small); line-height:22px; color:var(--c-text-muted); }
+.empty .btn { margin-top:14px; }
+.notif { list-style:none; margin:0; padding:0; }
+.notif li { display:flex; gap:14px; padding:14px 20px; border-bottom:1px solid var(--c-border); position:relative; }
+.notif li.unread { background:var(--c-primary-soft); }
+.notif li.unread::before { content:""; position:absolute; left:8px; top:24px; width:8px; height:8px; border-radius:50%; background:var(--c-primary); }
+.notif .ic { width:44px; height:44px; border-radius:50%; display:grid; place-items:center; flex:0 0 auto; background:var(--c-surface-2); color:var(--c-secondary); }
+.notif .ic.ok { background:var(--c-success-soft); color:var(--c-success); }
+.notif .ic.bad { background:var(--c-danger-soft); color:var(--c-danger); }
+.notif .ic.grey { background:var(--st-abu-bg); color:var(--st-abu-fg); }
+.notif .ic.info { background:var(--c-info-soft); color:var(--c-info); }
+.notif .t1 { font-size:var(--fs-small); line-height:22px; font-weight:700; }
+.notif li.unread .t1 { font-weight:800; }
+.notif .t2 { font-size:15px; line-height:21px; color:var(--c-text-muted); margin-top:2px; }
+.notif .t3 { font-size:13px; color:var(--c-text-muted); margin-top:4px; }
+.notif .na { display:flex; gap:8px; margin-top:8px; }
+.notif .na .btn { min-height:44px; font-size:15px; padding:0 12px; }
+/* Foto laporan */
+.slots { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
+.slot { position:relative; aspect-ratio:1; border-radius:var(--r-md); border:2px dashed var(--c-border-strong); background:var(--c-surface); color:var(--c-text-muted); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; font:inherit; font-size:14px; font-weight:700; cursor:pointer; }
+.slot.has { border:0; background:var(--photo-bg); }
+.slot .x { position:absolute; top:6px; right:6px; width:32px; height:32px; border-radius:50%; background:rgba(0,0,0,.6); color:#FFF; display:grid; place-items:center; border:0; }
+.slot.bad { border:2px solid var(--c-danger); background:var(--c-danger-soft); color:var(--c-danger); font-size:13px; }
+.slot .pbar { position:absolute; left:8px; right:8px; bottom:8px; height:6px; border-radius:3px; background:rgba(255,255,255,.4); overflow:hidden; }
+.slot .pbar i { display:block; height:100%; background:#FFF; }
+/* Baris daftar */
+.lrow { display:flex; gap:12px; align-items:center; padding:14px 0; border-bottom:1px solid var(--c-border); min-height:72px; }
+.lrow .tx { flex:1; min-width:0; font-size:15px; color:var(--c-text-muted); line-height:21px; }
+.lrow .tx b { display:block; font-size:var(--fs-small); color:var(--c-text); line-height:22px; }
+.lrow .ava { width:46px; height:46px; border-radius:50%; background:var(--c-secondary-soft); color:var(--c-secondary); display:grid; place-items:center; font-weight:800; font-size:17px; flex:0 0 auto; }
+.lrow .btn { min-height:48px; font-size:var(--fs-small); padding:0 14px; }
+.acc { background:var(--c-surface); border:1px solid var(--c-border); border-radius:var(--r-xl); overflow:hidden; }
+.acc a { display:flex; align-items:center; gap:14px; min-height:64px; padding:0 18px; color:var(--c-text); text-decoration:none; font-weight:700; }
+.acc a + a { border-top:1px solid var(--c-border); }
+.acc a .tx { flex:1; } .acc a .tx small { display:block; font-size:var(--fs-caption); color:var(--c-text-muted); font-weight:600; line-height:18px; }
+.acc a svg.i:first-child { color:var(--c-secondary); }
+.acc .cnt { min-width:28px; height:28px; padding:0 8px; border-radius:999px; background:var(--c-surface-2); font-size:14px; font-weight:800; display:grid; place-items:center; }
+/* Menu */
+.menu { position:absolute; right:12px; top:92px; z-index:31; width:270px; background:var(--c-surface); border-radius:var(--r-lg); box-shadow:0 14px 36px rgba(42,29,20,.30); padding:6px; }
+.menu button { display:flex; align-items:center; gap:12px; width:100%; min-height:56px; padding:0 14px; border:0; border-radius:var(--r-md); background:none; color:var(--c-text); font:inherit; font-size:var(--fs-body); font-weight:700; text-align:left; cursor:pointer; }
+.menu button.red { color:var(--c-danger); }
+.menu button:disabled { color:var(--c-text-disabled); }
+.buyerl { display:flex; align-items:flex-start; gap:12px; }
+.buyerl .ava { width:46px; height:46px; border-radius:50%; background:var(--c-secondary-soft); color:var(--c-secondary); display:grid; place-items:center; font-weight:800; font-size:17px; flex:0 0 auto; }
+.buyerl .bx { flex:1; min-width:0; }
+.buyerl .bn { font-weight:800; line-height:24px; }
+.buyerl .bm { font-size:var(--fs-small); color:var(--c-text-muted); font-weight:700; line-height:22px; }
+.rec { margin-top:12px; padding:10px 12px; border-radius:var(--r-md); background:var(--st-kuning-bg); display:flex; gap:8px; align-items:flex-start; font-size:var(--fs-small); line-height:22px; }
+.rec svg { color:var(--c-warning); margin-top:1px; }
+.b-hero { position:relative; padding:46px 20px 16px; background:var(--hero-grad); }
+.b-hero h1 { margin:10px 0 2px; font-size:26px; line-height:32px; font-weight:800; }
+.b-hero .sub { color:var(--c-text-muted); font-size:15px; }
+.mrow { display:flex; align-items:center; gap:12px; padding:12px 20px; min-height:84px; background:var(--c-surface); border-bottom:1px solid var(--c-border); }
+.mrow .th { width:64px; height:64px; border-radius:var(--r-md); background:var(--photo-bg); flex:0 0 auto; }
+.mrow .nm { font-weight:800; } .mrow .pr { font-weight:800; color:var(--c-primary); }
+.kpanel { max-width:1240px; background:#FFF8F0; border-radius:24px; padding:24px; box-shadow:0 8px 24px rgba(124,45,18,.10); }
+.kpanel .kgrid { display:grid; grid-template-columns:repeat(auto-fill,minmax(360px,1fr)); gap:20px; }
+.kpanel .kc { background:var(--c-bg); color:var(--c-text); border-radius:20px; padding:16px; font-family:var(--font); font-size:var(--fs-body); line-height:26px; border:1px solid var(--c-border); }
+.kpanel .kc > .cap { font-size:13px; font-weight:800; color:var(--c-text-muted); text-transform:uppercase; letter-spacing:.5px; margin-bottom:10px; line-height:18px; }
+.chipwrap { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="s-wifi" viewBox="0 0 24 24"><path d="M12 21 1 8a16 16 0 0 1 22 0z"/></symbol>
+    <symbol id="s-sig" viewBox="0 0 24 24"><path d="M3 21h3v-5H3zm5 0h3v-9H8zm5 0h3V8h-3zm5 0h3V3h-3z"/></symbol>
+    <symbol id="s-bat" viewBox="0 0 24 24"><path d="M8 3h8v2h2v16H6V5h2z"/></symbol>
+    <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3"/><path d="M12 9v4M12 17h.01"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></symbol>
+    <symbol id="i-flag" viewBox="0 0 24 24"><path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 8 2a6 6 0 0 0 3.6-1.2.5.5 0 0 1 .4.4v10.6a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a8 8 0 0 0-4 1"/></symbol>
+    <symbol id="i-ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .7-1.5l7-6a2 2 0 0 1 2.6 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+    <symbol id="i-receipt" viewBox="0 0 24 24"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 7h8M8 11h8M8 15h5"/></symbol>
+    <symbol id="i-basket" viewBox="0 0 24 24"><path d="m15 11-1 9M19 11l-4-7M2 11h20M3.5 11l1.6 7.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6l1.7-7.4M4.5 15.5h15M5 11l4-7M9 11l1 9"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></symbol>
+    <symbol id="i-user-x" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m17 8 5 5M22 8l-5 5"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></symbol>
+    <symbol id="i-phone-off" viewBox="0 0 24 24"><path d="M10.7 13.3a16 16 0 0 0 3.4 2.6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 5.2 8.6 19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9M22 2 2 22"/></symbol>
+    <symbol id="i-wa" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></symbol>
+    <symbol id="i-msg" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
+    <symbol id="i-pin-off" viewBox="0 0 24 24"><path d="M12.8 21.6A2 2 0 0 1 12 22s-8-6-8-12a8 8 0 0 1 .8-3.5M7.5 3.3A8 8 0 0 1 20 10a12 12 0 0 1-1.6 5.7M2 2l20 20"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
+    <symbol id="i-box-x" viewBox="0 0 24 24"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m10 10 4 4M14 10l-4 4"/></symbol>
+    <symbol id="i-cash" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/></symbol>
+    <symbol id="i-frown" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M16 16s-1.5-2-4-2-4 2-4 2M9 9h.01M15 9h.01"/></symbol>
+    <symbol id="i-repeat" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4M21 13v1a4 4 0 0 1-4 4H3"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.7 9a1 1 0 0 1-.6 0C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.2-2.7a1.2 1.2 0 0 1 1.6 0C14.5 3.8 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+    <symbol id="i-chev-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+    <symbol id="i-wifi-off" viewBox="0 0 24 24"><path d="M12 20h.01M8.5 16.4a5 5 0 0 1 7 0M5 12.9a10 10 0 0 1 5.2-2.7M19 12.9a10 10 0 0 0-2.3-1.6M2 8.8a15 15 0 0 1 4.2-2.8M22 8.8a15 15 0 0 0-11.3-3.8M2 2l20 20"/></symbol>
+    <symbol id="i-gerobak" viewBox="0 0 24 24"><rect x="9" y="5" width="12" height="9" rx="1.5"/><path d="M9 8H6.5L5 6"/><circle cx="12" cy="18" r="2"/><circle cx="18" cy="18" r="2"/><path d="M2 11h4M3 14.5h3"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M3 12h.01M3 18h.01M3 6h.01M8 12h13M8 18h13M8 6h13"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+    <symbol id="i-bag-check" viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18M9 13l2 2 4-4"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3-3a2 2 0 0 0-3 0L6 21"/></symbol>
+  </defs>
+</svg>
+
+<div class="rv">
+<nav class="rv-nav" aria-label="Daftar layar">
+  <h1>Anti fiktif · PLAN-07</h1>
+  <p class="sub">App Pembeli &amp; App Pedagang. Tema v2.5 · 390×844. Spesifikasi: <code>SPEC-PLAN-07-anti-fiktif.md</code>. Lanjutan mockup 26.</p>
+  <div class="tool"><button id="themeLight" aria-pressed="true">Terang</button><button id="themeDark" aria-pressed="false">Gelap</button></div>
+  <div class="grp">Komponen</div>
+  <a href="#komp"><span class="code alt">v2.5</span>Label tanda &amp; laporan</a>
+  <div class="grp">Pembeli</div>
+  <a href="#h46"><span class="code">H46</span>Tidak Datang + sanggah</a>
+  <a href="#h60"><span class="code">H60</span>Pilih masalah</a>
+  <a href="#h61"><span class="code">H61</span>Tulis laporan</a>
+  <a href="#h62"><span class="code">H62</span>Laporan saya</a>
+  <a href="#h63"><span class="code">H63</span>Detail laporan</a>
+  <a href="#h64"><span class="code">H64</span>Catatan pesanan saya</a>
+  <a href="#blok"><span class="code">H40</span>Diblokir &amp; pesan netral</a>
+  <a href="#h10p"><span class="code">H10</span>Notifikasi pembeli</a>
+  <div class="grp">Pedagang</div>
+  <a href="#h54"><span class="code">H54</span>Menu ⋯ &amp; blokir</a>
+  <a href="#h52"><span class="code">H52</span>Tolak &amp; blokir</a>
+  <a href="#h65"><span class="code">H65</span>Laporkan pembeli</a>
+  <a href="#h66"><span class="code">H66</span>Pembeli yang diblokir</a>
+  <a href="#h11d"><span class="code">H11</span>Akun pedagang</a>
+  <div class="grp">Lainnya</div>
+  <a href="#tanya"><span class="code alt">?</span>Pertanyaan terbuka</a>
+</nav>
+
+<main class="rv-main">
+<header>
+  <h1>KAKI LIMA — layar PLAN-07 Anti pesanan fiktif</h1>
+  <p>Pembeli yang ditandai <b>Tidak Datang</b> bisa menyanggah dalam 24 jam; siapa pun bisa <b>Laporkan Masalah</b> (5 jenis, foto opsional maks. 3). Pedagang bisa <b>memblokir</b> pembeli untuk lapaknya dan membuka blokirnya sendiri (KPT-203). Pembeli yang diblokir pedagang hanya melihat <b>pesan netral</b> (KPT-193) — tidak pernah kata "diblokir". Admin (mockup 28) yang meninjau. Data contoh.</p>
+  <div class="legend-row"><span><b>Pil</b> = status (pesanan/laporan)</span><span><b>Kotak bergaris</b> = label tanda tidak datang (atribut, bukan status, KPT-206)</span><span>Bahasa tenang — tidak menuduh</span></div>
+</header>
+
+<section class="flow" id="komp">
+  <h2>0 · Label tanda &amp; status laporan (DESIGN_SYSTEM v2.5 §2.3, §6.3)</h2>
+  <div class="kpanel"><div class="kgrid">
+    <div class="kc"><div class="cap">Label tanda tidak datang (atribut)</div>
+      <div class="chipwrap"><span class="tag kuning"><svg class="i xs"><use href="#i-clock"/></svg>Bisa dilaporkan sampai besok 16.50</span><span class="tag biru">Sedang ditinjau</span><span class="tag merah">Tercatat tidak datang</span><span class="tag abu">Catatan dihapus</span></div>
+      <div class="help">MASA_SANGGAH · DISANGGAH · BERLAKU · DIHAPUS (PLAN-07 §4.2). Selalu di samping chip <span class="chip merah sm">Tidak Datang</span>. Teks dari server (<code>no_show.state_label</code>).</div>
+    </div>
+    <div class="kc"><div class="cap">Status laporan (STATUS_FLOW §6)</div>
+      <div class="chipwrap"><span class="chip kuning">Laporan Dikirim</span><span class="chip biru">Sedang Ditinjau</span><span class="chip hijau">Selesai Ditinjau</span></div>
+    </div>
+    <div class="kc"><div class="cap">Banner blokir · pesan netral</div>
+      <div class="banner danger"><svg class="i"><use href="#i-lock"/></svg><span><b>Anda belum bisa memesan sampai Sab, 17 Jan 16.00</b>Karena 2 pesanan tidak diambil dalam 30 hari.</span></div>
+      <div class="banner neutral" style="margin-top:10px"><svg class="i"><use href="#i-info"/></svg><span>Lapak ini sedang tidak menerima pesanan dari Anda.</span></div>
+    </div>
+  </div></div>
+</section>
+
+<section class="flow">
+  <h2>1 · Pembeli — sanggah &amp; lapor</h2>
+  <p>Kartu sanggah hanya tampil di pesanan <b>Tidak Datang</b> selama 24 jam. Tautan <b>Laporkan Masalah</b> ada di detail pesanan yang sudah final (kecuali Tidak Direspons). Satu laporan per pesanan; maks. 5 laporan terbuka.</p>
+  <div class="phones">
+
+    <div class="pc" id="h46">
+      <div class="pc-cap"><span class="code">H46</span>Detail pesanan — Tidak Datang</div>
+      <div class="states"><button data-s="ms">Masa sanggah</button><button data-s="ds">Sudah disanggah</button><button data-s="bl">Tercatat</button><button data-s="dh">Dihapus</button><button data-s="sel">Selesai + Laporkan</button></div>
+      <div class="device"><div class="screen buyer">
+        <div class="sysbar"><span>18.40</span><span class="icons"><svg><use href="#s-wifi"/></svg><svg><use href="#s-sig"/></svg><svg><use href="#s-bat"/></svg></span></div>
+        <div class="top"><button class="icon-btn flat" aria-label="Kembali"><svg class="i"><use href="#i-arrow-left"/></svg></button><div class="t">Bakso Pak Darto<small>KL-9QW4ZM · Sab, 9 Jan 16.02</small></div></div>
+        <div class="scroll"><div class="body" style="padding-top:4px">
+          <div class="chipwrap" data-st="ms ds bl dh"><span class="chip merah lg">Tidak Datang</span><span class="tag kuning" data-st="ms"><svg class="i xs"><use href="#i-clock"/></svg>Bisa dilaporkan sampai besok 16.50</span><span class="tag biru" data-st="ds">Sedang ditinjau</span><span class="tag merah" data-st="bl">Tercatat tidak datang</span><span class="tag abu" data-st="dh">Catatan dihapus</span></div>
+          <div class="chipwrap" data-st="sel"><span class="chip hijau lg">Selesai</span></div>
+          <div class="status-tx" data-st="ms ds bl dh">Pedagang menandai pesanan ini tidak diambil.</div>
+          <div class="status-tx" data-st="sel">Terima kasih sudah belanja.</div>
+
+          <div class="dispute" data-st="ms"><h4><svg class="i sm" style="vertical-align:-4px"><use href="#i-clock"/></svg> Ditandai tidak datang</h4><p>Sudah datang? Laporkan sebelum <b>besok 16.50</b>.</p><button class="btn btn-primary btn-b btn-block">Saya sudah datang, laporkan</button></div>
+          <div class="dispute biru" data-st="ds"><h4>Sedang ditinjau Admin</h4><p>Catatan ini tidak dihitung selama ditinjau. Admin akan meninjau dalam 2 hari kerja.</p><a href="#h63" style="display:inline-block;margin-top:8px;color:inherit;font-weight:800">Lihat laporan</a></div>
+          <div class="dispute merah" data-st="bl"><h4>Tercatat tidak datang</h4><p>Hangus dari hitungan pada 9 Feb 2027.</p><a href="#h64" style="display:inline-block;margin-top:8px;color:inherit;font-weight:800">Catatan pesanan saya</a></div>
+          <div class="dispute abu" data-st="dh"><h4>Catatan dihapus</h4><p>Admin menerima laporan Anda.</p></div>
+
+          <div class="card flat" style="margin-top:14px;padding:14px 16px">
+            <ul class="bill"><li><span><span class="q">3×</span>Bakso urat</span><span class="p">Rp45.000</span></li></ul>
+            <div class="grand"><span style="font-weight:800">Total · Ambil sendiri</span><span class="amt">Rp45.000</span></div>
+          </div>
+          <ul class="tl">
+            <li><b>Pesanan dikirim</b><span class="tm">16.02</span></li>
+            <li><b>Diterima</b><span class="tm">16.03</span></li>
+            <li><b>Siap diambil</b><span class="tm">16.15</span></li>
+            <li class="bad" data-st="ms ds bl dh"><b>Ditandai tidak datang</b><span class="tm">16.50</span></li>
+            <li data-st="sel"><b>Selesai</b><span class="tm">16.31</span></li>
+          </ul>
+          <button class="link left" data-st="ms bl sel"><svg class="i sm"><use href="#i-flag"/></svg>Laporkan Masalah</button>
+          <a class="greybox" href="#h63" style="display:flex;align-items:center;gap:10px;text-decoration:none" data-st="ds dh"><span style="flex:1"><b>Laporan Anda</b>Saya sudah datang · 16.52</span><span class="chip biru sm" data-st="ds">Sedang Ditinjau</span><span class="chip hijau sm" data-st="dh">Selesai Ditinjau</span></a>
+        </div></div>
+        <nav class="bottomnav"><a><span class="pl"><svg class="i"><use href="#i-home"/></svg></span>Beranda</a><a class="active"><span class="pl"><svg class="i"><use href="#i-receipt"/></svg></span>Pesanan</a><a><span class="pl"><svg class="i"><use href="#i-bell"/></svg></span>Notifikasi</a><a><span class="pl"><svg class="i"><use href="#i-user"/></svg></span>Akun</a></nav>
+      </div></div>
+      <div class="pc-note"><b>Saya sudah datang, laporkan</b> → H61 dengan jenis <code>SANGGAH_TIDAK_DATANG</code> terpilih. Lewat batas → tombol <b>hilang</b> (bukan mati). Tautan Laporkan Masalah (abu bergaris bawah 48 dp) hanya bila <code>report_options</code> tidak kosong. Nomor pedagang tidak ditampilkan lagi — pesanan sudah final (KPT-179). Bukti (posisi) tidak pernah tampil di app (AT7-64).</div>
+    </div>
+
+    <div class="pc" id="h60">
+      <div class="pc-cap"><span class="code">H60</span>Pilih masalah</div>
+      <div class="states"><button data-s="td">Dari Tidak Datang</button><button data-s="bat">Dari Dibatalkan pedagang</button><button data-s="sel">Dari Selesai</button></div>
+      <div class="device"><div class="screen buyer">
+        <div class="sysbar"><span>18.41</span><span class="icons"><svg><use href="#s-wifi"/></svg><svg><use href="#s-sig"/></svg><svg><use href="#s-bat"/></svg></span></div>
+        <div class="scroll"><div class="b-hero"><h1>Bakso Pak Darto</h1></div></div>
+        <div class="backdrop"></div>
+        <div class="sheet">
+          <div class="grab"></div>
+          <h3>Ada masalah apa?</h3>
+          <p class="lead2">Pilih satu. Admin akan meninjau.</p>
+          <div class="rlist">
+            <button class="rbtn" data-st="td"><svg class="i"><use href="#i-bag-check"/></svg><span class="tx">Saya sudah datang<small>Tapi ditandai tidak datang</small></span><svg class="i sm"><use href="#i-chev-right"/></svg></button>
+            <button class="rbtn" data-st="td bat"><svg class="i"><use href="#i-pin-off"/></svg><span class="tx">Pedagang tidak ada / tidak datang<small>Tidak ada di tempat atau tidak mengantar</small></span><svg class="i sm"><use href="#i-chev-right"/></svg></button>
+            <button class="rbtn" data-st="bat"><svg class="i"><use href="#i-x"/></svg><span class="tx">Dibatalkan sepihak<small>Pedagang membatalkan tanpa alasan jelas</small></span><svg class="i sm"><use href="#i-chev-right"/></svg></button>
+            <button class="rbtn" data-st="sel"><svg class="i"><use href="#i-box-x"/></svg><span class="tx">Barang tidak sesuai<small>Isi atau jumlah berbeda</small></span><svg class="i sm"><use href="#i-chev-right"/></svg></button>
+          </div>
+          <p class="help"><span data-st="td">Bisa dilaporkan sampai besok 16.50.</span><span data-st="bat sel">Bisa dilaporkan sampai Sab, 16 Jan 16.31.</span></p>
+          <button class="link">Kembali</button>
+        </div>
+      </div></div>
+      <div class="pc-note">Hanya jenis dari <code>report_options</code> (KPT-196: 5 jenis total, pembeli maks. 4, tanpa "Lainnya"). <b>Saya sudah datang</b> hanya untuk Tidak Datang ≤ 24 jam. <b>Dibatalkan sepihak</b> tidak ditawarkan bila alasan batal = "Pembeli minta batal" (pertanyaan #4). Satu ketukan → H61.</div>
+    </div>
+
+    <div class="pc" id="h61">
+      <div class="pc-cap"><span class="code">H61</span>Tulis laporan</div>
+      <div class="states"><button data-s="kosong">Kosong (sanggah)</button><button data-s="isi">Terisi + 3 foto</button><button data-s="err">Barang tidak sesuai · wajib</button><button data-s="bad">Foto tak terbaca</button><button data-s="up">Mengirim</button><button data-s="ok">Terkirim → H63</button><button data-s="maks">5 laporan ditinjau</button><button data-s="lewat">Batas lewat</button><button data-s="off">Offline</button></div>
+      <div class="device"><div class="screen buyer">
+        <div class="sysbar"><span>16.58</span><span class="icons"><svg><use href="#s-wifi"/></svg><svg><use href="#s-sig"/></svg><svg><use href="#s-bat"/></svg></span></div>
+        <div class="offline-bar" data-st="off"><svg class="i sm"><use href="#i-wifi-off"/></svg>Tidak ada internet. Draf laporan disimpan di HP.</div>
+        <div class="top" data-st="kosong isi bad up maks lewat off"><button class="icon-btn flat" aria-label="Kembali"><svg class="i"><use href="#i-arrow-left"/></svg></button><div class="t">Saya sudah datang<small>Pesanan KL-9QW4ZM · Bakso Pak Darto</small></div></div>
+        <div class="top" data-st="err"><button class="icon-btn flat" aria-label="Kembali"><svg class="i"><use href="#i-arrow-left"/></svg></button><div class="t">Barang tidak sesuai<small>Pesanan KL-2MN7QC · Sayur Bu Tini</small></div></div>
+        <div class="top" data-st="ok"><button class="icon-btn flat" aria-label="Kembali"><svg class="i"><use href="#i-arrow-left"/></svg></button><div class="t">Laporan<small>Pesanan KL-9QW4ZM · Bakso Pak Darto</small></div></div>
+        <div class="scroll" data-st="kosong isi err bad up maks lewat off"><div class="body">
+          <div class="banner warn" data-st="maks" style="margin-bottom:6px"><svg class="i"><use href="#i-alert"/></svg><span><b>Anda masih punya 5 laporan yang sedang ditinjau.</b>Tunggu hasilnya dulu. <a href="#h62" style="color:inherit;font-weight:800">Laporan saya</a></span></div>
+          <div class="field" style="margin-top:4px"><span class="lb" data-st="kosong isi bad up maks lewat off">Ceritakan singkat <span>(boleh dikosongkan)</span></span><span class="lb" data-st="err">Ceritakan singkat <span>(wajib)</span></span>
+            <div class="input" data-st="kosong maks lewat off"><textarea rows="4" placeholder="Contoh: Saya sudah di depan gerobak jam 16.20, pedagang tidak ada."></textarea></div>
+            <div class="input focus" data-st="isi bad up"><textarea rows="4">Saya sampai 16.35 di depan Masjid Al-Ikhlas, gerobak sudah tidak ada. Sudah telepon 2 kali tidak diangkat.</textarea></div>
+            <div class="input err" data-st="err"><textarea rows="4" placeholder="Contoh: Pesan 2 ikat kangkung, datang 1."></textarea></div>
+            <div class="err-msg" data-st="err"><svg class="i sm"><use href="#i-alert"/></svg>Ceritakan singkat masalahnya (10–500 huruf).</div>
+            <div class="count" data-st="kosong err maks lewat off">0/500</div><div class="count" data-st="isi bad up">104/500</div>
+          </div>
+          <div class="field"><span class="lb">Foto <span>(boleh dikosongkan)</span></span>
+            <div class="slots" data-st="kosong err maks lewat off"><button class="slot"><svg class="i"><use href="#i-camera"/></svg>Tambah</button></div>
+            <div class="slots" data-st="isi"><span class="slot has"><button class="x" aria-label="Hapus foto 1"><svg class="i xs"><use href="#i-x"/></svg></button></span><span class="slot has"><button class="x" aria-label="Hapus foto 2"><svg class="i xs"><use href="#i-x"/></svg></button></span><span class="slot has"><button class="x" aria-label="Hapus foto 3"><svg class="i xs"><use href="#i-x"/></svg></button></span></div>
+            <div class="slots" data-st="bad"><span class="slot has"><button class="x" aria-label="Hapus foto 1"><svg class="i xs"><use href="#i-x"/></svg></button></span><span class="slot bad"><svg class="i"><use href="#i-alert"/></svg>Tidak terbaca<button class="x" aria-label="Hapus foto 2"><svg class="i xs"><use href="#i-x"/></svg></button></span><button class="slot"><svg class="i"><use href="#i-camera"/></svg>Tambah</button></div>
+            <div class="slots" data-st="up"><span class="slot has"><span class="pbar"><i style="width:100%"></i></span></span><span class="slot has"><span class="pbar"><i style="width:55%"></i></span></span><span class="slot has"><span class="pbar"><i style="width:10%"></i></span></span></div>
+            <div class="err-msg" data-st="bad"><svg class="i sm"><use href="#i-alert"/></svg>Foto tidak bisa dibaca. Coba foto lain.</div>
+            <div class="help">Foto hanya dilihat Admin. Maks. 3.</div>
+          </div>
+          <div class="banner info" style="margin-top:16px"><svg class="i"><use href="#i-shield"/></svg><span>Admin akan meninjau dalam <b style="display:inline">2 hari kerja</b>. Bukti pesanan terlampir otomatis.</span></div>
+        </div></div>
+        <div class="scroll" data-st="ok"><div class="body">
+          <span class="chip kuning lg">Laporan Dikirim</span>
+          <div class="card flat" style="margin-top:14px;padding:16px"><div style="font-weight:800">Saya sudah datang</div><p style="margin:6px 0 0;font-size:15px;line-height:22px;color:var(--c-text-muted)">Saya sampai 16.35 di depan Masjid Al-Ikhlas, gerobak sudah tidak ada. Sudah telepon 2 kali tidak diangkat.</p><div class="help">3 foto terkirim</div></div>
+        </div></div>
+        <div class="toast" data-st="ok"><svg class="i"><use href="#i-check-circle"/></svg><span class="tx">Laporan terkirim</span></div>
+        <div class="addbar" data-st="kosong isi err bad up maks off lewat">
+          <button class="btn btn-primary btn-b btn-block" data-st="kosong isi err bad lewat">Kirim Laporan</button>
+          <button class="btn btn-primary btn-b btn-block" data-st="up"><span class="spin"></span>Mengirim…</button>
+          <button class="btn btn-b btn-block" disabled data-st="maks off">Kirim Laporan</button>
+          <div class="help" data-st="off">Butuh internet. Tulisan &amp; foto disimpan di HP.</div>
+        </div>
+        <div data-st="lewat"><div class="backdrop" style="z-index:40"></div><div class="dialog" style="z-index:41"><div class="di"><svg class="i"><use href="#i-clock"/></svg></div><h3>Batas waktu melaporkan pesanan ini sudah lewat.</h3><div class="acts" style="grid-template-columns:1fr"><button class="btn btn-primary">Mengerti</button></div></div></div>
+      </div></div>
+      <div class="pc-note">Keterangan <b>opsional</b>, wajib 10–500 huruf hanya untuk <b>Barang tidak sesuai</b>. Foto opsional maks. 3, privat (KPT-197); diperkecil di HP, dikirim bersama laporan (<b>E80 multipart</b>) dengan bilah per foto. Janji tinjau 2 hari kerja (KPT-200). Berhasil → H63 + toast. <code>BATAS_LAPOR_LEWAT</code> → dialog; <code>TERLALU_BANYAK_LAPORAN</code> → banner. Offline → draf di HP.</div>
+    </div>
+
+    <div class="pc" id="h62">
+      <div class="pc-cap"><span class="code">H62</span>Laporan saya</div>
+      <div class="states"><button data-s="n">Ada laporan</button><button data-s="kosong">Kosong</button></div>
+      <div class="device"><div class="screen buyer">
+        <div class="sysbar"><span>18.50</span><span class="icons"><svg><use href="#s-wifi"/></svg><svg><use href="#s-sig"/></svg><svg><use href="#s-bat"/></svg></span></div>
+        <div class="top"><button class="icon-btn flat" aria-label="Kembali"><svg class="i"><use href="#i-arrow-left"/></svg></button><div class="t">Laporan saya</div></div>
+        <div class="scroll"><div class="body" style="padding-top:0">
+          <div data-st="n">
+            <div class="lrow"><span class="tx"><b>Saya sudah datang</b>Pesanan KL-9QW4ZM · Bakso Pak Darto · hari ini 16.58</span><span class="chip kuning sm">Laporan Dikirim</span></div>
+            <div class="lrow"><span class="tx"><b>Dibatalkan sepihak</b>Pesanan KL-4BV8RT · Gorengan Bu Sri · Rab, 6 Jan</span><span class="chip biru sm">Sedang Ditinjau</span></div>
+            <div class="lrow"><span class="tx"><b>Barang tidak sesuai</b>Pesanan KL-2MN7QC · Sayur Bu Tini · 28 Des</span><span class="chip hijau sm">Selesai Ditinjau</span></div>
+          </div>
+          <div class="empty" data-st="kosong"><div class="big-ic abu"><svg class="i"><use href="#i-flag"/></svg></div><h3>Belum ada laporan</h3><p>Kalau ada masalah dengan pesanan, laporkan dari halaman pesanan.</p></div>
+        </div></div>
+      </div></div>
+      <div class="pc-note">Akun → "Laporan saya" (E81). Terbaru di atas; ketuk → H63.</div>
+    </div>
+
+    <div class="pc" id="h63">
+      <div class="pc-cap"><span class="code">H63</span>Detail laporan</div>
+      <div class="states"><button data-s="k">Laporan Dikirim</button><button data-s="b">Sedang Ditinjau</button><button data-s="h">Selesai · catatan dihapus</button><button data-s="t">Selesai · tetap tercatat</button></div>
+      <div class="device"><div class="screen buyer">
+        <div class="sysbar"><span>18.52</span><span class="icons"><svg><use href="#s-wifi"/></svg><svg><use href="#s-sig"/></svg><svg><use href="#s-bat"/></svg></span></div>
+        <div class="top"><button class="icon-btn flat" aria-label="Kembali"><svg class="i"><use href="#i-arrow-left"/></svg></button><div class="t">Laporan<small>Saya sudah datang</small></div></div>
+        <div class="scroll"><div class="body">
+          <span class="chip kuning lg" data-st="k">Laporan Dikirim</span><span class="chip biru lg" data-st="b">Sedang Ditinjau</span><span class="chip hijau lg" data-st="h t">Selesai Ditinjau</span>
+          <div class="banner ok" style="margin-top:14px" data-st="h t"><svg class="i"><use href="#i-shield"/></svg><span><b>Hasil dari Admin</b><span data-st="h">Catatan tidak datang dihapus. Terima kasih sudah melapor.</span><span data-st="t">Catatan tetap berlaku. Pedagang tercatat masih di tempat sampai 16.50.</span></span></div>
+          <button class="link pri left" data-st="h t"><svg class="i sm"><use href="#i-wa"/></svg>Hubungi Admin</button>
+          <a class="greybox" href="#h46" style="display:flex;align-items:center;gap:10px;text-decoration:none"><span style="flex:1"><b>Pesanan KL-9QW4ZM</b>Bakso Pak Darto · 3 Bakso urat · Rp45.000</span><svg class="i sm"><use href="#i-chev-right"/></svg></a>
+          <div class="card flat" style="margin-top:12px;padding:16px">
+            <div style="font-weight:800">Keterangan Anda</div>
+            <p style="margin:6px 0 0;font-size:15px;line-height:22px;color:var(--c-text-muted)">Saya sampai 16.35 di depan Masjid Al-Ikhlas, gerobak sudah tidak ada. Sudah telepon 2 kali tidak diangkat.</p>
+            <div class="help"><svg class="i xs" style="vertical-align:-3px"><use href="#i-image"/></svg> 3 foto terkirim</div>
+          </div>
+          <ul class="tl">
+            <li><b>Dikirim</b><span class="tm">Sab 16.58</span></li>
+            <li class="next" data-st="k"><b style="color:var(--c-text-muted)">Sedang ditinjau</b></li>
+            <li data-st="b" class="now"><b>Sedang ditinjau</b><span class="tm">Min 09.10</span></li>
+            <li data-st="h t"><b>Sedang ditinjau</b><span class="tm">Min 09.10</span></li>
+            <li class="next" data-st="k b"><b style="color:var(--c-text-muted)">Selesai ditinjau</b></li>
+            <li class="now" data-st="h t"><b>Selesai ditinjau</b><span class="tm">Min 10.05</span></li>
+          </ul>
+          <p class="help" data-st="k b">Admin akan meninjau dalam 2 hari kerja. Bukti pesanan terlampir otomatis.</p>
+        </div></div>
+      </div></div>
+      <div class="pc-note">E82. <code>result_message</code> ditulis Admin. Foto tidak ditampilkan ulang (hanya "3 foto terkirim", pertanyaan #5). Pelapor tidak melihat bukti posisi (AT7-64).</div>
+    </div>
+
+    <div class="pc" id="h64">
+      <div class="pc-cap"><span class="code">H64</span>Catatan pesanan saya</div>
+      <div class="states"><button data-s="ok">Bersih</button><button data-s="satu">1 tanda + masa sanggah</button><button data-s="blok">Diblokir</button></div>
+      <div class="device"><div class="screen buyer">
+        <div class="sysbar"><span>19.00</span><span class="icons"><svg><use href="#s-wifi"/></svg><svg><use href="#s-sig"/></svg><svg><use href="#s-bat"/></svg></span></div>
+        <div class="top"><button class="icon-btn flat" aria-label="Kembali"><svg class="i"><use href="#i-arrow-left"/></svg></button><div class="t">Catatan pesanan saya</div></div>
+        <div class="scroll"><div class="body">
+          <div class="center" data-st="ok" style="padding-top:30px"><img src="../assets/ilustrasi-gerobak.svg" alt="" style="width:160px;display:block;margin:0 auto"><div style="font-size:var(--fs-title);font-weight:800;margin-top:12px">Tidak ada catatan</div><p class="help" style="font-size:15px">Terima kasih selalu mengambil pesanan Anda.</p></div>
+          <div class="banner danger" data-st="blok"><svg class="i"><use href="#i-lock"/></svg><span><b>Anda belum bisa memesan sampai Sab, 17 Jan 16.00</b>Karena 2 pesanan tidak diambil dalam 30 hari. Anda tetap bisa melihat pedagang dan pesanan yang sedang berjalan.</span></div>
+          <div class="card flat" style="margin-top:12px;padding:16px" data-st="satu blok">
+            <div style="display:flex;align-items:baseline;gap:10px"><span style="font-size:36px;font-weight:800;line-height:40px" data-st="satu">1</span><span style="font-size:36px;font-weight:800;line-height:40px;color:var(--c-danger)" data-st="blok">2</span><b>catatan tidak datang</b></div>
+            <div class="help" style="font-size:15px">dalam 30 hari terakhir. Bila mencapai 2, Anda tidak bisa memesan selama 7 hari.</div>
+          </div>
+          <div class="sec-t" data-st="satu blok">Daftar catatan</div>
+          <div data-st="satu">
+            <div class="card flat" style="padding:14px 16px"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>Bakso Pak Darto</b><span style="font-size:14px;color:var(--c-text-muted)">Sab, 9 Jan</span></div><div style="margin-top:6px"><span class="tag kuning">Bisa dilaporkan sampai besok 16.50</span></div><button class="btn btn-primary btn-sm btn-block" style="margin-top:10px">Saya sudah datang, laporkan</button></div>
+          </div>
+          <div data-st="blok">
+            <div class="card flat" style="padding:14px 16px"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>Bakso Pak Darto</b><span style="font-size:14px;color:var(--c-text-muted)">Sab, 10 Jan</span></div><div style="margin-top:6px"><span class="tag merah">Tercatat tidak datang</span></div><div class="help">Hangus dari hitungan 9 Feb</div></div>
+            <div class="card flat" style="padding:14px 16px"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>Gorengan Bu Sri</b><span style="font-size:14px;color:var(--c-text-muted)">Kam, 8 Jan</span></div><div style="margin-top:6px"><span class="tag merah">Tercatat tidak datang</span></div><div class="help">Hangus dari hitungan 7 Feb</div></div>
+            <div class="card flat" style="padding:14px 16px"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>Sayur Bu Tini</b><span style="font-size:14px;color:var(--c-text-muted)">Sen, 5 Jan</span></div><div style="margin-top:6px"><span class="tag abu">Catatan dihapus</span></div><div class="help">Tidak dihitung</div></div>
+          </div>
+          <details class="greybox" style="margin-top:16px"><summary style="font-weight:800;color:var(--c-text);min-height:32px;cursor:pointer">Bagaimana catatan dihitung?</summary><ol style="margin:8px 0 0;padding-left:20px"><li>Pedagang menandai pesanan tidak diambil.</li><li>Anda punya 24 jam untuk melapor bila sudah datang.</li><li>Catatan dihitung selama 30 hari. Pesanan yang tidak dijawab pedagang tidak pernah dihitung.</li></ol></details>
+        </div></div>
+      </div></div>
+      <div class="pc-note">Akun → "Catatan pesanan saya" (E87, KPT-204), selalu ada. Ambang "2" &amp; "7 hari" dari server (<code>threshold</code>, <code>block_days</code> — pertanyaan #9). Tidak pernah menampilkan blokir oleh pedagang tertentu (KPT-193).</div>
+    </div>
+
+    <div class="pc" id="blok">
+      <div class="pc-cap"><span class="code">H40</span>Diblokir &amp; pesan netral</div>
+      <div class="states"><button data-s="lapak">Diblokir pedagang (netral)</button><button data-s="global">Diblokir sistem · Pesanan</button><button data-s="h32">Diblokir sistem · lapak</button></div>
+      <div class="device"><div class="screen buyer">
+        <div class="sysbar hero"><span>19.05</span><span class="icons"><svg><use href="#s-wifi"/></svg><svg><use href="#s-sig"/></svg><svg><use href="#s-bat"/></svg></span></div>
+        <div class="scroll" data-st="lapak h32">
+          <div class="b-hero"><h1>Bakso Pak Darto</h1><div class="sub">Bakso &amp; Mie Ayam · Keliling</div></div>
+          <div class="mrow"><span class="th"></span><div style="flex:1"><div class="nm">Bakso urat</div><div class="pr">Rp15.000</div></div></div>
+          <div class="mrow"><span class="th"></span><div style="flex:1"><div class="nm">Es teh manis</div><div class="pr">Rp4.000</div></div></div>
+        </div>
+        <div class="scroll" data-st="global"><div class="top big" style="padding-top:46px"><div class="t">Pesanan</div></div><div class="body" style="padding-top:0">
+          <div class="banner danger"><svg class="i"><use href="#i-lock"/></svg><span><b>Anda belum bisa memesan sampai Sab, 17 Jan 16.00</b>Karena 2 pesanan tidak diambil dalam 30 hari. <a href="#h64" style="color:inherit;font-weight:800">Lihat catatan</a></span></div>
+          <div class="sec-t">Sedang berjalan</div>
+          <div class="lrow"><span class="tx"><b>Es Teh Solo Mas Yudi</b>2 Es teh jumbo · Rp10.000</span><span class="chip biru sm">Sedang Disiapkan</span></div>
+          <div class="sec-t">Riwayat</div>
+          <div class="lrow"><span class="tx"><b>Bakso Pak Darto</b>Sab, 10 Jan · 3 Bakso urat</span><span class="chip merah sm">Tidak Datang</span></div>
+        </div></div>
+        <div data-st="lapak"><div class="backdrop"></div><div class="sheet">
+          <div class="grab"></div>
+          <h3>Keranjang</h3><div class="lead2">Bakso Pak Darto</div>
+          <div class="banner neutral" style="margin-top:16px"><svg class="i"><use href="#i-info"/></svg><span>Lapak ini sedang tidak menerima pesanan dari Anda.</span></div>
+          <button class="btn btn-primary btn-b btn-block" style="margin-top:18px"><svg class="i"><use href="#i-search"/></svg>Cari pedagang lain</button>
+          <button class="link">Kosongkan keranjang</button>
+        </div></div>
+        <nav class="bottomnav" data-st="global"><a><span class="pl"><svg class="i"><use href="#i-home"/></svg></span>Beranda</a><a class="active"><span class="pl"><svg class="i"><use href="#i-receipt"/></svg></span>Pesanan</a><a><span class="pl"><svg class="i"><use href="#i-bell"/></svg></span>Notifikasi</a><a><span class="pl"><svg class="i"><use href="#i-user"/></svg></span>Akun</a></nav>
+        <div class="addbar" data-st="h32"><div class="banner neutral" style="min-height:60px;align-items:center"><svg class="i"><use href="#i-lock"/></svg><span style="font-weight:800">Belum bisa memesan sampai 17 Jan</span></div></div>
+      </div></div>
+      <div class="pc-note"><b>Pesan netral</b> (KPT-193): E31 sama untuk semua pembeli, jadi keranjang bisa diisi; saat <b>Pesan</b> di H40, E60 <code>TIDAK_BISA_DI_LAPAK_INI</code> → kotak abu + Cari pedagang lain. Telepon/WA lapak itu disembunyikan (E33 403, KPT-194). Tanpa merah, tanpa notifikasi. <b>Blokir sistem</b> (E04 <code>order_block</code>) jujur: banner merah di tab Pesanan, tombol + disembunyikan &amp; bar abu di H32 (pertanyaan #2). Pesanan yang sedang berjalan tetap jalan (AT7-10).</div>
+    </div>
+
+    <div class="pc" id="h10p">
+      <div class="pc-cap"><span class="code">H10</span>Notifikasi pembeli</div>
+      <div class="states"><button data-s="hu">Heads-up Tidak Datang</button><button data-s="n">Kotak notifikasi</button></div>
+      <div class="device"><div class="screen buyer">
+        <div class="sysbar"><span>16.50</span><span class="icons"><svg><use href="#s-wifi"/></svg><svg><use href="#s-sig"/></svg><svg><use href="#s-bat"/></svg></span></div>
+        <div class="top big"><div class="t">Notifikasi</div></div>
+        <div class="scroll"><ul class="notif">
+          <li class="unread"><span class="ic bad"><svg class="i"><use href="#i-alert"/></svg></span><div><div class="t1">Pesanan ditandai tidak diambil</div><div class="t2">Bakso Pak Darto menandai Anda tidak datang. Sudah datang? Laporkan sebelum besok 16.50.</div><div class="na"><button class="btn btn-primary">Saya sudah datang, laporkan</button></div><div class="t3">16.50</div></div></li>
+          <li class="unread"><span class="ic info"><svg class="i"><use href="#i-shield"/></svg></span><div><div class="t1">Laporan Anda sudah ditinjau</div><div class="t2">Sayur Bu Tini: Terima kasih, pedagang sudah diberi peringatan.</div><div class="t3">Kemarin</div></div></li>
+          <li><span class="ic ok"><svg class="i"><use href="#i-check"/></svg></span><div><div class="t1">Anda sudah bisa memesan lagi</div><div class="t2">Selamat belanja kembali.</div><div class="t3">Sab, 3 Jan</div></div></li>
+          <li><span class="ic bad"><svg class="i"><use href="#i-lock"/></svg></span><div><div class="t1">Anda belum bisa memesan</div><div class="t2">Sampai Sab, 27 Des 16.00. Alasan: 2 pesanan tidak diambil. Anda tetap bisa melihat pedagang di peta.</div><div class="t3">Sab, 20 Des</div></div></li>
+        </ul></div>
+        <nav class="bottomnav"><a><span class="pl"><svg class="i"><use href="#i-home"/></svg></span>Beranda</a><a><span class="pl"><svg class="i"><use href="#i-receipt"/></svg></span>Pesanan</a><a class="active"><span class="pl"><svg class="i"><use href="#i-bell"/></svg></span>Notifikasi<span class="n">2</span></a><a><span class="pl"><svg class="i"><use href="#i-user"/></svg></span>Akun</a></nav>
+        <div data-st="hu"><div class="dimapp"></div><div class="hu">
+          <div class="app"><span class="lg"><svg class="i"><use href="#i-gerobak"/></svg></span>KAKI LIMA · sekarang</div>
+          <h4>Pesanan ditandai tidak diambil</h4>
+          <p>Bakso Pak Darto menandai Anda tidak datang. Sudah datang? Laporkan sebelum besok 16.50.</p>
+          <div class="acts one"><button>Saya sudah datang, laporkan</button></div>
+        </div></div>
+      </div></div>
+      <div class="pc-note"><code>PESANAN_TIDAK_DATANG</code> (aksi → H61, juga dari app tertutup; lewat batas tombol hilang) · <code>LAPORAN_SELESAI</code> → H63 · <code>BLOKIR_DIBUKA</code> → Beranda · <code>PEMBELI_DIBLOKIR</code> → H64 (blokir sistem saja). Blokir oleh pedagang <b>tidak pernah</b> dikirim (KPT-193).</div>
+    </div>
+  </div>
+</section>
+
+<section class="flow">
+  <h2>2 · Pedagang — blokir &amp; lapor</h2>
+  <p>Fitur ini tidak mengganggu aksi harian: tersimpan di menu ⋯ detail pesanan dan satu baris tambahan di lembar Tolak. Blokir berlaku untuk lapak sendiri, bisa dibuka sendiri kapan saja (KPT-203).</p>
+  <div class="phones">
+
+    <div class="pc" id="h54">
+      <div class="pc-cap"><span class="code">H54</span>Detail pesanan — menu ⋯</div>
+      <div class="states"><button data-s="menu">Menu terbuka</button><button data-s="dlg">Dialog blokir</button><button data-s="ok">Sudah diblokir</button></div>
+      <div class="device"><div class="screen">
+        <div class="sysbar"><span>16.05</span><span class="icons"><svg><use href="#s-wifi"/></svg><svg><use href="#s-sig"/></svg><svg><use href="#s-bat"/></svg></span></div>
+        <div class="top"><button class="icon-btn flat" aria-label="Kembali"><svg class="i"><use href="#i-arrow-left"/></svg></button><div class="t">KL-5TR8NB<small>Hari ini 16.04</small></div><span class="chip kuning sm" data-st="menu dlg">Menunggu Konfirmasi</span><span class="chip merah sm" data-st="ok">Ditolak</span><button class="icon-btn flat" aria-label="Pilihan lain"><svg class="i"><use href="#i-more"/></svg></button></div>
+        <div class="scroll"><div class="body">
+          <div class="card flat" style="padding:16px">
+            <div class="buyerl"><span class="ava">H</span><div class="bx"><div class="bn">Hendra</div><div class="bm">Diantar · 1,8 km</div></div></div>
+            <div class="rec"><svg class="i sm"><use href="#i-alert"/></svg><span>1 pesanan selesai · <b style="color:var(--c-warning)">2× tidak datang</b></span></div>
+          </div>
+          <div class="card flat" style="padding:16px"><ul class="bill"><li><span><span class="q">10×</span>Bakso urat</span><span class="p">Rp150.000</span></li><li><span><span class="q">10×</span>Es teh manis</span><span class="p">Rp40.000</span></li><li><span style="color:var(--c-text-muted)">Ongkir</span><span class="p">Rp5.000</span></li></ul><div class="grand"><span style="font-weight:800">Total</span><span class="amt">Rp195.000</span></div></div>
+        </div></div>
+        <div data-st="menu ok"><div class="backdrop"></div><div class="sheet">
+          <div class="grab"></div>
+          <h3>Pilihan lain</h3>
+          <div class="rlist">
+            <button class="rbtn"><svg class="i"><use href="#i-flag"/></svg><span class="tx">Laporkan pembeli</span><svg class="i sm"><use href="#i-chev-right"/></svg></button>
+            <button class="rbtn red" data-st="menu"><svg class="i"><use href="#i-user-x"/></svg><span class="tx">Blokir pembeli ini</span></button>
+          </div>
+          <div class="greybox" data-st="ok" style="display:flex;align-items:center;gap:10px"><svg class="i"><use href="#i-user-x"/></svg><span style="flex:1"><b>Pembeli ini sudah Anda blokir</b></span><button class="btn btn-ghost btn-sm">Buka blokir</button></div>
+          <button class="link">Tutup</button>
+        </div></div>
+        <div data-st="dlg"><div class="backdrop"></div><div class="dialog">
+          <div class="di red"><svg class="i"><use href="#i-user-x"/></svg></div>
+          <h3>Blokir Hendra?</h3>
+          <p>Ia tidak bisa memesan lagi di lapak Anda. Bisa dibuka lagi kapan saja di Akun.</p>
+          <div class="ck on" style="margin-top:8px"><span class="box"><svg class="i xs"><use href="#i-check"/></svg></span><span class="tx">Tolak juga pesanan ini</span></div>
+          <div class="acts"><button class="btn btn-ghost">Batal</button><button class="btn btn-danger-outline">Blokir</button></div>
+        </div></div>
+        <div class="toast" data-st="ok" style="z-index:46;bottom:auto;top:46px"><svg class="i"><use href="#i-check-circle"/></svg><span class="tx">Hendra diblokir · pesanan ditolak</span></div>
+      </div></div>
+      <div class="pc-note">Tombol ⋯ 48 dp ("Pilihan lain") → lembar. <b>Laporkan pembeli</b> bila <code>report_options</code> berisi <code>PEMBELI_ISENG</code> (≤ 7 hari). Dialog satu langkah dengan centang tercentang — hanya bila pesanan masih Menunggu (pertanyaan #7); pesanan aktif tetap perlu diselesaikan. Keadaan "Sudah diblokir" = lembar yang sama setelah toast.</div>
+    </div>
+
+    <div class="pc" id="h52">
+      <div class="pc-cap"><span class="code">H52</span>Lembar Tolak + blokir</div>
+      <div class="states"><button data-s="n">Lembar</button><button data-s="dlg">Konfirmasi</button></div>
+      <div class="device"><div class="screen">
+        <div class="sysbar"><span>16.05</span><span class="icons"><svg><use href="#s-wifi"/></svg><svg><use href="#s-sig"/></svg><svg><use href="#s-bat"/></svg></span></div>
+        <div class="scroll"></div>
+        <div class="backdrop"></div>
+        <div data-st="dlg"><div class="dialog" style="z-index:33">
+          <div class="di red"><svg class="i"><use href="#i-user-x"/></svg></div>
+          <h3>Tolak pesanan dan blokir Hendra?</h3>
+          <p>Ia tidak bisa memesan lagi di lapak Anda.</p>
+          <div class="acts"><button class="btn btn-ghost">Batal</button><button class="btn btn-danger-outline">Tolak &amp; Blokir</button></div>
+        </div></div>
+        <div class="sheet" data-st="n">
+          <div class="grab"></div>
+          <h3>Kenapa ditolak?</h3>
+          <p class="lead2">Pembeli diberi tahu. Tidak mengurangi nilai Anda.</p>
+          <div class="rlist">
+            <button class="rbtn"><svg class="i"><use href="#i-pin-off"/></svg><span class="tx">Tidak bisa antar, bisa diambil</span></button>
+            <button class="rbtn"><svg class="i"><use href="#i-box-x"/></svg><span class="tx">Barangnya habis</span><svg class="i sm"><use href="#i-chev-right"/></svg></button>
+            <button class="rbtn"><svg class="i"><use href="#i-clock"/></svg><span class="tx">Sedang ramai, tidak sempat</span></button>
+            <button class="rbtn"><svg class="i"><use href="#i-clock"/></svg><span class="tx">Sudah mau tutup</span></button>
+            <button class="rbtn"><svg class="i"><use href="#i-msg"/></svg><span class="tx">Lainnya</span></button>
+          </div>
+          <div style="border-top:1.5px dashed var(--c-border);margin-top:14px;padding-top:12px">
+            <button class="rbtn red" style="min-height:56px"><svg class="i"><use href="#i-user-x"/></svg><span class="tx">Tolak &amp; blokir pembeli ini</span></button>
+          </div>
+          <button class="link">Kembali</button>
+        </div>
+      </div></div>
+      <div class="pc-note">Baris merah bergaris (56 dp) dipisah garis putus agar tidak terketuk tak sengaja → dialog singkat → E73 <code>REJECT</code> (<code>LAINNYA</code>) + E84. Dua ketukan + konfirmasi (U7-54). Pembeli hanya menerima "Pesanan ditolak pedagang. Coba pedagang lain di sekitar Anda." (pertanyaan #8).</div>
+    </div>
+
+    <div class="pc" id="h65">
+      <div class="pc-cap"><span class="code">H65</span>Laporkan pembeli</div>
+      <div class="states"><button data-s="kosong">Kosong</button><button data-s="isi">Terisi + blokir</button><button data-s="kirim">Mengirim</button><button data-s="ok">Terkirim → H54</button><button data-s="off">Offline</button></div>
+      <div class="device"><div class="screen">
+        <div class="sysbar"><span>17.20</span><span class="icons"><svg><use href="#s-wifi"/></svg><svg><use href="#s-sig"/></svg><svg><use href="#s-bat"/></svg></span></div>
+        <div class="offline-bar" data-st="off"><svg class="i sm"><use href="#i-wifi-off"/></svg>Tidak ada internet. Butuh internet untuk mengirim.</div>
+        <div class="top" data-st="kosong isi kirim off"><button class="icon-btn flat" aria-label="Kembali"><svg class="i"><use href="#i-arrow-left"/></svg></button><div class="t">Laporkan pembeli<small>Hendra · KL-5TR8NB</small></div></div>
+        <div class="top" data-st="ok"><button class="icon-btn flat" aria-label="Kembali"><svg class="i"><use href="#i-arrow-left"/></svg></button><div class="t">KL-5TR8NB<small>Hendra · Ditolak</small></div></div>
+        <div class="scroll" data-st="kosong isi kirim off"><div class="body">
+          <div class="field" style="margin-top:4px"><span class="lb">Alasan</span>
+          <div class="rlist" style="margin-top:0">
+            <button class="rbtn" aria-pressed="false" data-st="kosong off"><svg class="i"><use href="#i-pin-off"/></svg><span class="tx">Alamat palsu / tidak ada</span><span class="rad"></span></button>
+            <button class="rbtn sel" aria-pressed="true" data-st="isi kirim"><svg class="i"><use href="#i-pin-off"/></svg><span class="tx">Alamat palsu / tidak ada</span><span class="rad"><svg class="i xs"><use href="#i-check"/></svg></span></button>
+            <button class="rbtn" aria-pressed="false"><svg class="i"><use href="#i-phone-off"/></svg><span class="tx">Tidak bisa dihubungi</span><span class="rad"></span></button>
+            <button class="rbtn" aria-pressed="false"><svg class="i"><use href="#i-repeat"/></svg><span class="tx">Pesan iseng berulang</span><span class="rad"></span></button>
+            <button class="rbtn" aria-pressed="false"><svg class="i"><use href="#i-msg"/></svg><span class="tx">Lainnya</span><span class="rad"></span></button>
+          </div></div>
+          <div class="field"><span class="lb">Ceritakan singkat <span>(boleh dikosongkan)</span></span>
+            <div class="input" data-st="kosong off"><textarea rows="3" placeholder="Contoh: alamat tidak ada, warga tidak kenal."></textarea></div>
+            <div class="input focus" data-st="isi kirim"><textarea rows="3">Gang Mawar No. 30 tidak ada, warga bilang tidak kenal.</textarea></div>
+            <div class="count" data-st="kosong off">0/500</div><div class="count" data-st="isi kirim">55/500</div></div>
+          <div class="field"><span class="lb">Foto <span>(boleh dikosongkan)</span></span>
+            <div class="slots" data-st="kosong off"><button class="slot"><svg class="i"><use href="#i-camera"/></svg>Tambah</button></div>
+            <div class="slots" data-st="isi kirim"><span class="slot has"><button class="x" aria-label="Hapus foto"><svg class="i xs"><use href="#i-x"/></svg></button></span><button class="slot"><svg class="i"><use href="#i-camera"/></svg>Tambah</button></div></div>
+          <div class="ck" style="margin-top:12px;min-height:64px" data-st="kosong off"><span class="box"></span><span class="tx">Blokir juga pembeli ini<small>Ia tidak bisa memesan lagi di lapak Anda.</small></span></div>
+          <div class="ck on" style="margin-top:12px;min-height:64px" data-st="isi kirim"><span class="box"><svg class="i xs"><use href="#i-check"/></svg></span><span class="tx">Blokir juga pembeli ini<small>Ia tidak bisa memesan lagi di lapak Anda.</small></span></div>
+          <p class="help">Admin akan meninjau dalam 2 hari kerja. Pembeli tidak melihat isi laporan Anda.</p>
+        </div></div>
+        <div class="scroll" data-st="ok"><div class="body"><div class="greybox" style="margin-top:0;display:flex;align-items:center;gap:10px"><span style="flex:1"><b>Laporan Anda</b>Alamat palsu / tidak ada</span><span class="chip kuning sm">Laporan Dikirim</span></div></div></div>
+        <div class="toast" data-st="ok"><svg class="i"><use href="#i-check-circle"/></svg><span class="tx">Laporan terkirim · Hendra diblokir</span></div>
+        <div class="addbar" data-st="kosong isi kirim off">
+          <button class="btn btn-lg btn-block" disabled data-st="kosong off">Kirim Laporan</button>
+          <button class="btn btn-primary btn-lg btn-block" data-st="isi">Kirim Laporan</button>
+          <button class="btn btn-primary btn-lg btn-block" data-st="kirim"><span class="spin"></span>Mengirim…</button>
+          <div class="help" data-st="kosong">Pilih alasan dulu.</div>
+        </div>
+      </div></div>
+      <div class="pc-note">E83. Alasan grup <code>LAPOR_PEMBELI</code> berpilihan satu (garis oranye + centang, <b>tidak langsung terkirim</b> karena ada isian opsional). Keterangan &amp; foto <b>boleh kosong</b> (PR-01). "Blokir juga" <b>mati</b> bawaan (AT7-39). Tombol 64 dp. Pedagang tidak punya daftar laporan (pertanyaan #6) — status tampil di H54 + notifikasi <code>LAPORAN_SELESAI</code>.</div>
+    </div>
+
+    <div class="pc" id="h66">
+      <div class="pc-cap"><span class="code">H66</span>Pembeli yang saya blokir</div>
+      <div class="states"><button data-s="n">Ada</button><button data-s="dlg">Buka blokir?</button><button data-s="done">Sudah dibuka</button><button data-s="kosong">Kosong</button><button data-s="load">Memuat</button></div>
+      <div class="device"><div class="screen">
+        <div class="sysbar"><span>20.10</span><span class="icons"><svg><use href="#s-wifi"/></svg><svg><use href="#s-sig"/></svg><svg><use href="#s-bat"/></svg></span></div>
+        <div class="top"><button class="icon-btn flat" aria-label="Kembali"><svg class="i"><use href="#i-arrow-left"/></svg></button><div class="t">Pembeli yang saya blokir</div></div>
+        <div class="scroll"><div class="body" style="padding-top:0">
+          <p class="help" style="font-size:16px;line-height:22px;margin-top:0" data-st="n dlg done load">Pembeli ini tidak bisa memesan di lapak Anda. Mereka tidak diberi tahu.</p>
+          <div data-st="n dlg">
+            <div class="lrow"><span class="ava">H</span><span class="tx"><b>Hendra</b>Diblokir 9 Jan · dari pesanan KL-5TR8NB</span><button class="btn btn-ghost">Buka blokir</button></div>
+          </div>
+          <div data-st="n dlg done">
+            <div class="lrow"><span class="ava">B</span><span class="tx"><b>Budi S.</b>Diblokir 2 Jan · dari pesanan KL-8CX2LE</span><button class="btn btn-ghost">Buka blokir</button></div>
+          </div>
+          <div data-st="load"><div class="skel" style="height:60px;margin-top:12px"></div><div class="skel" style="height:60px;margin-top:12px"></div><div class="skel" style="height:60px;margin-top:12px"></div></div>
+          <div class="empty" data-st="kosong"><div class="big-ic abu"><svg class="i"><use href="#i-user-x"/></svg></div><h3>Belum ada pembeli yang diblokir</h3><p>Blokir bisa dilakukan dari halaman pesanan.</p></div>
+        </div></div>
+        <div data-st="dlg"><div class="backdrop"></div><div class="dialog">
+          <h3>Buka blokir Hendra?</h3>
+          <p>Ia bisa memesan lagi di lapak Anda.</p>
+          <div class="acts"><button class="btn btn-ghost">Batal</button><button class="btn btn-primary">Buka blokir</button></div>
+        </div></div>
+        <div class="toast" data-st="done"><svg class="i"><use href="#i-check-circle"/></svg><span class="tx">Blokir Hendra dibuka</span></div>
+      </div></div>
+      <div class="pc-note">E85 daftar · E86 buka (KPT-203). Nama pendek, tanpa nomor HP. "Buka blokir" bergaris 48 dp. Offline: tombol mati "Butuh internet".</div>
+    </div>
+
+    <div class="pc" id="h11d">
+      <div class="pc-cap"><span class="code">H11</span>Akun pedagang — baris baru</div>
+      <div class="states"><button data-s="n">Akun</button></div>
+      <div class="device"><div class="screen">
+        <div class="sysbar"><span>20.08</span><span class="icons"><svg><use href="#s-wifi"/></svg><svg><use href="#s-sig"/></svg><svg><use href="#s-bat"/></svg></span></div>
+        <div class="top big"><div class="t">Akun</div></div>
+        <div class="scroll"><div class="body" style="padding-top:0">
+          <div class="acc">
+            <a><svg class="i"><use href="#i-gerobak"/></svg><span class="tx">Pengaturan lapak</span><svg class="i sm"><use href="#i-chev-right"/></svg></a>
+            <a><svg class="i"><use href="#i-bell"/></svg><span class="tx">Bunyi pesanan</span><svg class="i sm"><use href="#i-chev-right"/></svg></a>
+            <a href="#h66"><svg class="i"><use href="#i-user-x"/></svg><span class="tx">Pembeli yang saya blokir<small>2 pembeli</small></span><svg class="i sm"><use href="#i-chev-right"/></svg></a>
+            <a><svg class="i"><use href="#i-phone"/></svg><span class="tx">Bantuan</span><svg class="i sm"><use href="#i-chev-right"/></svg></a>
+          </div>
+        </div></div>
+        <nav class="bottomnav five"><a><span class="pl"><svg class="i"><use href="#i-home"/></svg></span>Beranda</a><a><span class="pl"><svg class="i"><use href="#i-receipt"/></svg></span>Pesanan</a><a><span class="pl"><svg class="i"><use href="#i-basket"/></svg></span>Dagangan</a><a><span class="pl"><svg class="i"><use href="#i-bell"/></svg></span>Notifikasi</a><a class="active"><span class="pl"><svg class="i"><use href="#i-user"/></svg></span>Akun</a></nav>
+      </div></div>
+      <div class="pc-note">Akun pembeli mendapat dua baris serupa: <b>Laporan saya</b> (H62) dan <b>Catatan pesanan saya</b> (H64).</div>
+    </div>
+  </div>
+</section>
+
+<section class="flow" id="tanya">
+  <h2>Pertanyaan terbuka (ringkas — rincian di SPEC-PLAN-07)</h2>
+  <div class="qbox"><ol>
+    <li>Label tanda tidak datang dibaca dari server (<code>no_show.state_label</code>) — STATUS_FLOW v1.5 belum memuatnya.</li>
+    <li>Pembeli diblokir sistem: tombol + di H32 disembunyikan + bar abu "Belum bisa memesan sampai …".</li>
+    <li>Pembeli diblokir pedagang baru tahu di H40 — E60 dipanggil saat <b>Pesan</b>, dengan <code>blocking_message</code> dari server.</li>
+    <li><code>DIBATALKAN_SEPIHAK</code> tidak ditawarkan bila alasan batal = "Pembeli minta batal".</li>
+    <li>Foto laporan tidak ditampilkan ulang di HP (hanya jumlah).</li>
+    <li>Pedagang tanpa daftar "Laporan saya" di rilis 1.</li>
+    <li>Dialog blokir satu langkah dengan centang "Tolak juga pesanan ini".</li>
+    <li>"Tolak &amp; blokir" memakai <code>LAINNYA</code> → notifikasi pembeli netral tanpa kata "Lainnya".</li>
+    <li>E87 mengirim <code>threshold</code> &amp; <code>block_days</code> agar kalimat ambang tidak di-hardcode.</li>
+    <li>Sanggah dari notifikasi saat token kedaluwarsa → H02 lalu kembali ke H61.</li>
+  </ol></div>
+</section>
+</main>
+</div>
+
+<script>
+(function () {
+  document.querySelectorAll('.pc').forEach(function (pc) {
+    var btns = pc.querySelectorAll('.states button');
+    if (!btns.length) return;
+    function set(s) {
+      pc.querySelectorAll('[data-st]').forEach(function (el) { el.hidden = el.dataset.st.split(' ').indexOf(s) < 0; });
+      btns.forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.s === s ? 'true' : 'false'); });
+    }
+    btns.forEach(function (b) { b.addEventListener('click', function () { set(b.dataset.s); }); });
+    set(btns[0].dataset.s);
+  });
+  var L = document.getElementById('themeLight'), D = document.getElementById('themeDark');
+  function theme(t) {
+    document.querySelectorAll('.screen, .kc').forEach(function (s) { s.setAttribute('data-theme', t); });
+    L.setAttribute('aria-pressed', t === 'light' ? 'true' : 'false'); D.setAttribute('aria-pressed', t === 'dark' ? 'true' : 'false');
+  }
+  L.onclick = function () { theme('light'); }; D.onclick = function () { theme('dark'); };
+})();
+</script>
+</body>
+</html>
