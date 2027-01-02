@@ -6,6 +6,62 @@ Belum ada rilis resmi; versi yang disebut di bawah adalah versi kontrak API (`we
 
 ## [Belum dirilis]
 
+### 2027-01-02 — Keputusan pemilik produk (KPT-172..206)
+
+#### Diubah
+
+- **Laravel Rust naik dari 0.5.0 ke 0.7.0** (dikunci 0.7.0) agar login HP memakai Personal Access Token resmi. Upgrade mengikuti panduan resmi `docs/upgrade.md` bagian 0.6.0 dan 0.7.0, lalu uji regresi penuh. Batas tunggu token sampai 11 Jan 2027 dan rencana token buatan sendiri tidak berlaku lagi (KPT-172, menjalankan KPT-119).
+- **MVP versi 1 = tonggak M3.** Isinya PLAN-01, PLAN-02a/02b, PLAN-03, PLAN-04 (04a dulu) dan PLAN-07, dan bisa dicoba lengkap di laptop (server lokal + dua APK). Open PO, Request, dan Laporan menyusul setelahnya. Urutan kerja: token → endpoint pedagang 02a/02b + PLAN-03 Tahap B → PLAN-04a → PLAN-07 → PLAN-04b (KPT-173).
+- **PLAN-04 Pesanan langsung disetujui** (v1.1). Semua keputusan KP4-01..KP4-16 mengikuti rekomendasi analis, termasuk KP4-04b:
+  - PLAN-04 dipecah menjadi **04a Inti pesanan** (L) dan **04b Pelengkap pesanan** (M), dalam satu dokumen dengan status terpisah di ROADMAP (KPT-174).
+  - Lapak yang sedang tersembunyi dari peta tidak bisa dipesan (KPT-175).
+  - Pesanan yang sudah masuk tetap bisa diterima walau pedagang sedang Istirahat atau sudah Berhenti Jualan, selama 5 menitnya belum habis (KPT-176).
+  - Perhitungan tingkat penyelesaian diperbaiki (BR-AMN-06). Pembeli yang tidak datang dan pembatalan "Pembeli minta batal" tidak menurunkan nilai pedagang. Pengecualiannya: tanda tidak datang yang dihapus Admin dihitung sebagai kegagalan pedagang (KPT-177).
+  - Pedagang boleh **membatalkan pesanan yang sudah Siap Diambil atau Sedang Diantar**, misalnya bila pembeli menelepon minta batal. Ini perluasan transisi O12, bukan status baru (KPT-178).
+  - Nomor HP lawan transaksi terlihat sejak pesanan menunggu konfirmasi dan hilang setelah pesanan berakhir (KPT-179).
+  - Pedagang ditanya "Pesanan ini sudah selesai?" 120 menit setelah menerima pesanan yang belum selesai. Dipakai parameter baru `pesanan.tanya_selesai_menit` (KPT-180).
+  - Pembeli bisa melihat posisi pedagang saat pesanan Sedang Diantar. Geofence Mangkal dijeda selama mengantar. Dikerjakan di 04b (KPT-181).
+  - Alamat favorit di rilis 1 cukup berupa "alamat terakhir" yang disimpan di HP (KPT-182).
+  - Saat menolak dengan alasan "Barangnya habis", pedagang bisa sekaligus menandai produknya Habis (KPT-183).
+  - Portal Admin mendapat W16 Daftar dan W17 Detail pesanan, hanya untuk melihat, ditarik dari PLAN-08. Admin tidak bisa mengubah status pesanan (KPT-184).
+  - Alasan pembatalan oleh pedagang ditetapkan: Pembeli minta batal, Bahan/barang habis, Tidak sempat membuat, Tidak bisa mengantar, Lainnya (KPT-185).
+  - Keranjang dibatasi maksimal 20 jenis barang, 1–99 per barang, dan total Rp1.000.000 (KPT-186).
+  - Titik antar dan posisi di riwayat pesanan dihapus setelah 90 hari (KPT-187).
+  - Uji lokal memakai polling dan kotak notifikasi tanpa FCM. OTP mode log dan nomor uji hanya boleh di `APP_ENV=local`. HP tersambung lewat `adb reverse` (KPT-188).
+  - Pesanan mendapat satu catatan opsional untuk pedagang (KPT-189).
+  - Hitung stok tetap masuk 04b dan tetap jadi fitur pertama yang dipotong bila jadwal terlambat (KPT-190).
+- **PLAN-07 Anti pesanan fiktif disetujui** (v1.1). Semua keputusan KP7-01..KP7-16 mengikuti rekomendasi analis:
+  - Tanda tidak datang yang sudah memicu satu blokir tidak dihitung lagi (KPT-191).
+  - Blokir kedua dan seterusnya masuk tinjauan Admin dan tetap berlaku selama ditinjau (KPT-192).
+  - Pembeli yang diblokir pedagang hanya melihat pesan netral, tanpa notifikasi (KPT-193), dan tidak melihat kontak lapak itu (KPT-194).
+  - Laporan hanya bisa dibuat sampai 7 hari setelah pesanan berakhir. Dipakai parameter baru `amn.batas_lapor_hari` (KPT-195).
+  - Jenis laporan tetap 5 (KPT-196). Foto bukti paling banyak 3 dan disimpan privat (KPT-197).
+  - Pihak yang dilaporkan hanya diberi tahu bila ada tindakan terhadapnya (KPT-198).
+  - Admin boleh memblokir pembeli langsung (KPT-199).
+  - Target penanganan laporan 2 × 24 jam. Tanda tidak pernah aktif otomatis selama laporan belum diputuskan (KPT-200).
+  - Tinjauan pedagang dilakukan manual oleh Admin (KPT-201). Peringatan hanya terlihat oleh Admin (KPT-202).
+  - Pedagang bisa membuka sendiri blokir yang ia buat (KPT-203).
+  - Pembeli bisa melihat catatan tidak datang miliknya (KPT-204).
+  - Laporan dan bukti disimpan 1 tahun (KPT-205).
+  - Keadaan tanda tidak datang dicatat sebagai atribut pesanan, bukan status baru (KPT-206).
+- **STATUS_FLOW v1.5**, tanpa status baru:
+  - O12 kini juga berlaku dari SIAP_DIAMBIL dan SEDANG_DIANTAR.
+  - Ditambahkan catatan untuk O5, O9, O16, S2, dan S4.
+  - Bagian baru §1.1 *Tanda tidak datang* (MASA_SANGGAH / DISANGGAH / BERLAKU / DIHAPUS) beserta labelnya di §6.
+- USER_REQUIREMENTS diperbarui:
+  - Kalimat BR-AMN-06 diperbaiki.
+  - Ditambahkan tafsiran BR-AMN-03 (tanda terpakai, blokir kedua).
+  - BR-PSN-05 dan UR-PSN-12 disesuaikan dengan O12 yang diperluas.
+  - UR-AKN-06 menjadi "alamat terakhir", dan UR-PSN-08 dikerjakan di PLAN-04b.
+  - Parameter ke-40 dan ke-41 ditambahkan, sehingga total menjadi **41 parameter**.
+  - Keputusan dicatat sebagai R32–R34.
+- ROADMAP v1.6:
+  - Baris PLAN-04a dan PLAN-04b dipisah. PLAN-04 dan PLAN-07 berstatus *Disetujui*.
+  - M3 ditandai sebagai MVP versi 1. Tidak ada tanggal tonggak yang diubah.
+  - PLAN-03 Tahap C kini "token via Laravel Rust 0.7.0".
+  - Ditambahkan urutan kerja menuju M3.
+- Catatan keputusan ditambahkan ke BPMN BP-05, SP-01, BP-10, BP-09, dan BP-03.
+
 ### 2027-01-01 — Keputusan pemilik produk (KPT-135..158)
 
 #### Diubah

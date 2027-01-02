@@ -1,6 +1,6 @@
 # BP-05 Pesanan langsung (ambil sendiri / diantar)
 
-**Kebutuhan:** UR-PSN-01..15, UR-NTF-01, 03, UR-AMN-01..05 · **Aturan:** BR-PSN-01..11, BR-STK-02, BR-AMN · **Status:** O1, O5, O7–O9, O12 ([STATUS_FLOW §1](STATUS_FLOW.md)) · **Versi:** v1.3 (v1.2: review mockup R9, R10, R16, R17 · v1.3: tawaran ambil sendiri & sakelar "Bisa antar sekarang", R23)
+**Kebutuhan:** UR-PSN-01..15, UR-NTF-01, 03, UR-AMN-01..05 · **Aturan:** BR-PSN-01..11, BR-STK-02, BR-AMN · **Status:** O1, O5, O7–O9, O12 ([STATUS_FLOW §1](STATUS_FLOW.md) v1.5) · **Versi:** v1.3 + catatan PLAN-04 (v1.2: review mockup R9, R10, R16, R17 · v1.3: tawaran ambil sendiri & sakelar "Bisa antar sekarang", R23 · 2027-01-02: keputusan PLAN-04 KPT-175..189, lihat "Catatan PLAN-04")
 
 **Ketukan pedagang:** Terima → Siap Diambil / Antar Sekarang → Selesai (atau Terima → Selesai bila pembeli sudah di depan gerobak).
 
@@ -51,7 +51,7 @@ flowchart TB
         T11["Tekan Tolak, pilih alasan (Diantar: tersedia Tidak bisa antar, bisa diambil)"]
         T15["Tutup layar penuh (X): pesanan tetap di antrian Beranda"]
         T16["Lihat Rute (opsional, pesanan Diantar): buka Google Maps ke titik antar"]
-        T13["Tautan Batalkan pesanan di kartu Sedang Disiapkan, pilih alasan (mis. pembeli menelepon minta batal)"]
+        T13["Tautan Batalkan pesanan di kartu Sedang Disiapkan / Siap Diambil / Sedang Diantar, pilih alasan (mis. pembeli menelepon minta batal)"]
         T14["Tekan Blokir pembeli (opsional)"]
     end
     C1[["SP-01 Serah terima pesanan"]]
@@ -86,7 +86,7 @@ flowchart TB
     EG --> T4 --> T8 --> Mn
     EG --> TM1 --> T6 --> Mn
     Mn --> E1
-    M2 -.->|selama disiapkan| T13 --> T12 --> Mn
+    M2 -.->|selama disiapkan, siap diambil, atau diantar| T13 --> T12 --> Mn
 ```
 
 ## Tampilan di sisi pedagang (v1.2)
@@ -98,7 +98,7 @@ flowchart TB
 | Kartu Ambil sendiri | Satu baris: "Ambil sendiri · 180 m", tanpa alamat |
 | Kartu Diantar | "Diantar · 1,2 km", alamat (maks 2 baris), "Patokan: …" bila ada, tombol sekunder **Lihat Rute** (Google Maps ke titik antar) |
 | Data alamat | Diambil dari salinan pada pesanan (BR-PSN-09), bukan dari alamat tersimpan pembeli yang bisa berubah |
-| Kartu Sedang Disiapkan | Tombol langkah berikutnya (Siap Diambil / Antar Sekarang, atau Selesai) + tautan kecil **Batalkan pesanan** (alasan wajib, O12) |
+| Kartu Sedang Disiapkan | Tombol langkah berikutnya (Siap Diambil / Antar Sekarang, atau Selesai) + tautan kecil **Batalkan pesanan** (alasan wajib, O12). *(2027-01-02, KPT-178)* Tautan yang sama juga ada di kartu Siap Diambil dan Sedang Diantar |
 | Sakelar "Bisa antar sekarang" *(v1.3)* | Hanya untuk lapak yang melayani antar; satu ketukan selama sesi; setiap Mulai Jualan kembali ke pengaturan lapak. Mati → pembeli tidak melihat pilihan *Diantar* |
 | Pesanan pengganti *(v1.3)* | Tampil seperti pesanan baru biasa, dengan keterangan kecil "Pengganti pesanan diantar tadi" |
 
@@ -108,7 +108,7 @@ flowchart TB
 |---|---|
 | Berlaku untuk | Pesanan LANGSUNG metode ANTAR yang ditolak dengan alasan `TIDAK_BISA_ANTAR` |
 | Status | Pesanan asal tetap DITOLAK; tidak ada status baru (STATUS_FLOW §1, catatan O7) |
-| Masa berlaku | `pesanan.tawaran_ambil_menit` (usulan 15 menit) **dan** pedagang masih BERJUALAN |
+| Masa berlaku | `pesanan.tawaran_ambil_menit` (15 menit, disetujui T12) **dan** pedagang masih BERJUALAN |
 | Ambil Sendiri | Pesanan baru lewat O1: barang & jumlah sama, metode AMBIL, tanpa ongkir, `replaces_order_id`. Semua syarat O1 diperiksa ulang. Satu ketukan bila semua barang tersedia & harga sama; bila tidak, pembeli melihat ringkasan yang diperbarui |
 | Batas per pembeli | Pesanan pengganti menggantikan pesanan asal (dihitung satu); satu pesanan asal maksimal satu pengganti |
 | Tingkat penyelesaian | Penolakan ini tidak dihitung (BR-AMN-06) |
@@ -123,3 +123,23 @@ flowchart TB
 | Pembeli membatalkan setelah bahan disiapkan | Pembeli hanya bisa batal sebelum diterima; setelah itu lewat pedagang | BR-PSN-05 |
 | Pedagang mengabaikan / membatalkan sepihak | Pembeli tidak membayar di muka (COD); pembatalan pedagang menurunkan tingkat penyelesaian yang dilihat pembeli; pembeli bisa melapor | BR-AMN-06..08, BP-10 |
 | Pesanan diantar yang tidak sanggup diantar | Sakelar "Bisa antar sekarang", *Diantar* disembunyikan di luar radius, dan tawaran ambil sendiri sebagai jalan keluar | BR-PSN-03, 11 |
+| Pembeli jujur yang membatalkan lewat telepon setelah pesanan siap / diantar ikut tercatat tidak datang | Pedagang memakai *Batalkan pesanan* alasan "Pembeli minta batal" (O12 dari Siap Diambil / Sedang Diantar), bukan *Tidak Datang* | KPT-178 |
+
+## Catatan PLAN-04 (keputusan 2027-01-02)
+
+Alur di atas tidak berubah; tidak ada status baru. Rincian di [PLAN-04](../project-plan/PLAN-04-pesanan.md).
+
+| Hal | Ketentuan | Rujukan |
+|---|---|---|
+| Lapak tersembunyi | G1 "Pedagang berjualan" berarti BERJUALAN **dan** sedang tampil di peta (lokasi tidak usang, "Anda pindah tempat?" sudah dijawab). Lapak tersembunyi **tidak bisa dipesan** (409 `LAPAK_TIDAK_MENERIMA`) | KPT-175, AT4-03 |
+| Pratinjau sebelum kirim | T3 memanggil pratinjau yang menghitung ulang syarat + total; bila harga, ketersediaan, atau ongkir berubah saat *Kirim*, pembeli melihat ringkasan terbaru (`BARANG_BERUBAH`) dan menekan Kirim lagi. Tidak ada harga yang berubah diam-diam | AT4-07 |
+| Catatan pesanan | Satu catatan opsional ≤ 200 huruf untuk pedagang (Ambil & Antar) | KPT-189 |
+| Batas keranjang | Maks. 20 jenis, 1–99 per barang, total ≤ Rp1.000.000 | KPT-186 |
+| Terima saat Istirahat / Berhenti | Pesanan yang sudah menunggu tetap bisa diterima (T10) sampai tenggat habis; Istirahat/Berhenti hanya menahan pesanan **baru** | KPT-176, STATUS_FLOW O5 |
+| Kontak | Telepon/WA lawan transaksi tampil selama pesanan aktif **termasuk Menunggu Konfirmasi**; hilang setelah final | KPT-179 |
+| Tolak "Barangnya habis" | T11 dengan alasan ini menampilkan centang "Tandai Habis juga" (default tercentang) → produk yang dicentang langsung Habis dalam ketukan yang sama [04b] | KPT-183, AT4-54 |
+| Batalkan dari Siap Diambil / Sedang Diantar | T13 tersedia di ketiga status (O12 diperluas) | KPT-178 |
+| Pengingat "Pesanan ini sudah selesai?" | `pesanan.tanya_selesai_menit` (120 mnt) setelah diterima bila belum final → pedagang ditanya [Sudah Selesai] [Tidak Datang], tanpa perubahan status otomatis [04b] | KPT-180, AT4-76 |
+| Alamat terakhir | Setelah pesanan Diantar terkirim, alamat + patokan + pin disimpan **di HP** dan ditawarkan di T2 berikutnya [04b] | KPT-182 |
+| Tingkat penyelesaian | Pembatalan O12 alasan "Pembeli minta batal" dan GAGAL karena pembeli tidak datang tidak menurunkan nilai pedagang | KPT-177 |
+| Portal Admin | Admin melihat pesanan (W16/W17) tetapi tidak mengubah statusnya | KPT-184 |

@@ -1,7 +1,7 @@
 # KAKI LIMA — Alur Status (State Machine)
 
 Sumber tunggal untuk nama status, transisi yang sah, efek sistem, dan label tampilan. Dipakai oleh database (kl-db), API (kl-api), portal admin (kl-web), aplikasi (kl-mobile), dan uji (kl-qa).
-Turunan dari [USER_REQUIREMENTS.md](../project-plan/USER_REQUIREMENTS.md) **v1.3**.
+Turunan dari [USER_REQUIREMENTS.md](../project-plan/USER_REQUIREMENTS.md) **v1.4** (dengan pembaruan 2027-01-02). **Versi dokumen: v1.5 (2027-01-02).**
 
 **Aturan:** status tidak boleh ditambah atau diubah tanpa memperbarui dokumen ini. Transisi di luar tabel harus **ditolak** oleh API (HTTP 409).
 
@@ -12,6 +12,8 @@ Turunan dari [USER_REQUIREMENTS.md](../project-plan/USER_REQUIREMENTS.md) **v1.3
 **Perubahan v1.3:** tidak ada status baru. Catatan *tawaran ambil sendiri* pada O1/O7 (pesanan pengganti memakai O1). Semua waktu transisi disimpan UTC; tenggat & jam lapak mengikuti zona waktu lapak (BR-WKT).
 
 **Perubahan v1.4 (PLAN-02, 2027-01-01):** tidak ada status baru. §3 S4 kini juga bisa dipicu Admin lewat **Hentikan sesi** tanpa menonaktifkan lapak (KPT-145); §3.1 M0 mencatat **Keliling sementara** bila "Jualan di sini?" belum dijawab / ditutup (KPT-140); nama tabel penyimpanan sesi ditetapkan (`tbr_selling_sessions`, `tbr_seller_live_positions`, `tbh_selling_session_events`).
+
+**Perubahan v1.5 (PLAN-04 & PLAN-07, 2027-01-02):** **tidak ada status baru.** (1) **O12 diperluas**: pedagang boleh *Batalkan pesanan* dari `SIAP_DIAMBIL` dan `SEDANG_DIANTAR`, bukan hanya `DIPROSES` (KPT-178, SF4-2). (2) O5 boleh saat pedagang ISTIRAHAT/OFFLINE selama tenggat belum lewat (KPT-176, SF4-1; catatan S2/S4). (3) Catatan O16: GAGAL karena pembeli tidak datang tidak dihitung ke tingkat penyelesaian kecuali tandanya dihapus Admin (KPT-177, SF4-3). (4) O9 juga dijalankan pemeriksaan malas (SF4-4). (5) Baru **§1.1 Tanda tidak datang** sebagai **atribut pesanan GAGAL** (`no_show_state`: MASA_SANGGAH / DISANGGAH / BERLAKU / DIHAPUS), termasuk tanda terpakai (KPT-206, KPT-191) + labelnya di §6.
 
 ---
 
@@ -35,6 +37,8 @@ stateDiagram-v2
 
     TERJADWAL --> DIBATALKAN : Pembeli sebelum batas pemesanan, atau pedagang dengan alasan
     DIPROSES --> DIBATALKAN : Pedagang dengan alasan
+    SIAP_DIAMBIL --> DIBATALKAN : Pedagang dengan alasan (v1.5)
+    SEDANG_DIANTAR --> DIBATALKAN : Pedagang dengan alasan (v1.5)
 
     TERJADWAL --> SIAP_DIAMBIL : Hari H, Siap Diambil
     TERJADWAL --> SEDANG_DIANTAR : Hari H, Antar Sekarang
@@ -63,24 +67,56 @@ stateDiagram-v2
 | O2 | — | MENUNGGU_KONFIRMASI | Pembeli | OPEN_PO | Tanggal ≥ besok & ≤ `po.maks_hari_kedepan`; belum lewat batas pemesanan; kuota cukup (bila diatur); pembeli tidak diblokir; batas pembeli baru (BR-AMN-02) | Push ke pedagang; timer BR-PO-04 |
 | O3 | — | DIPROSES | Sistem | REQUEST | Pembeli setujui tawaran, waktu = hari ini | Push ke pedagang |
 | O4 | — | TERJADWAL | Sistem | REQUEST | Pembeli setujui tawaran, waktu = hari lain | Push ke pedagang; masuk rekap belanja |
-| O5 | MENUNGGU_KONFIRMASI | DIPROSES | Pedagang | LANGSUNG | Bila hitung stok menyala: stok cukup | Potong stok (hanya bila hitung stok); push ke pembeli "Sedang disiapkan" |
+| O5 | MENUNGGU_KONFIRMASI | DIPROSES | Pedagang | LANGSUNG | Tenggat respons belum lewat; bila hitung stok menyala: stok cukup. **v1.5 (KPT-176):** boleh juga saat pedagang ISTIRAHAT / OFFLINE — syarat O5 tidak menuntut BERJUALAN | Potong stok (hanya bila hitung stok); push ke pembeli "Sedang disiapkan" |
 | O6 | MENUNGGU_KONFIRMASI | TERJADWAL | Pedagang | OPEN_PO | Kuota cukup (bila diatur) | Kurangi kuota (bila diatur); push ke pembeli; jadwalkan pengingat |
 | O7 | MENUNGGU_KONFIRMASI | DITOLAK | Pedagang | semua | Alasan dipilih dari daftar | Push ke pembeli. Alasan `TIDAK_BISA_ANTAR` (hanya LANGSUNG + ANTAR): push berisi tawaran [Ambil Sendiri] [Tidak jadi] (catatan di bawah). Penolakan tidak memengaruhi tingkat penyelesaian |
 | O8 | MENUNGGU_KONFIRMASI | DIBATALKAN | Pembeli | semua | — | Push ke pedagang |
-| O9 | MENUNGGU_KONFIRMASI | KEDALUWARSA | Sistem | semua | Timer respons habis | Push ke pembeli. Tidak memengaruhi tingkat penyelesaian |
+| O9 | MENUNGGU_KONFIRMASI | KEDALUWARSA | Sistem | semua | Timer respons habis. **v1.5:** dijalankan job terjadwal **dan** pemeriksaan malas — setiap baca/tulis pesanan yang tenggatnya sudah lewat menjalankan O9 dalam transaksi yang sama, sehingga *Terima* setelah tenggat ditolak walau job belum jalan (PLAN-04 AT4-20) | Push ke pembeli. Tidak memengaruhi tingkat penyelesaian |
 | O10 | TERJADWAL | DIBATALKAN | Pembeli | OPEN_PO, REQUEST | Sebelum batas pemesanan (BR-PO-06) | Kembalikan kuota; push ke pedagang. Tanpa sanksi |
 | O11 | TERJADWAL | DIBATALKAN | Pedagang | OPEN_PO, REQUEST | Alasan wajib | Kembalikan kuota; push ke pembeli; **menurunkan tingkat penyelesaian** |
-| O12 | DIPROSES | DIBATALKAN | Pedagang | semua | Alasan wajib (mis. pembeli menelepon minta batal, bahan habis) | Kembalikan stok (bila hitung stok); push ke pembeli; menurunkan tingkat penyelesaian kecuali alasan "dibatalkan atas permintaan pembeli" |
+| O12 | DIPROSES / **SIAP_DIAMBIL / SEDANG_DIANTAR** *(v1.5, KPT-178)* | DIBATALKAN | Pedagang | semua | Alasan wajib dari grup `PESANAN_BATAL` (mis. pembeli menelepon minta batal, bahan habis). Dari SIAP_DIAMBIL / SEDANG_DIANTAR dipakai bila pembeli memberi tahu batal setelah pesanan disiapkan / dalam perjalanan, agar tidak perlu menunggu lalu menandai *Tidak Datang* | Kembalikan stok (bila hitung stok); hapus posisi antar (bila SEDANG_DIANTAR); push ke pembeli; menurunkan tingkat penyelesaian kecuali alasan `PERMINTAAN_PEMBELI` ("Pembeli minta batal") |
 | O13 | DIPROSES / TERJADWAL (hari H) | SIAP_DIAMBIL | Pedagang | metode AMBIL | — | Push ke pembeli + lokasi pedagang; timer `pesanan.tunggu_ambil_menit` |
 | O14 | DIPROSES / TERJADWAL (hari H) | SEDANG_DIANTAR | Pedagang | metode ANTAR | — | Push ke pembeli; posisi pedagang terlihat oleh pembeli |
 | O15 | DIPROSES / TERJADWAL (hari H) / SIAP_DIAMBIL / SEDANG_DIANTAR | SELESAI | Pedagang | semua | Barang diserahkan & dibayar | Catat penjualan (barang laris); tambah "pesanan selesai" di rekam jejak pembeli; push ke pembeli |
-| O16 | SIAP_DIAMBIL / SEDANG_DIANTAR | GAGAL | Pedagang | semua | AMBIL: setelah timer tunggu habis. ANTAR: posisi pedagang dicatat | Kembalikan stok (bila hitung stok); push ke pembeli dengan tombol sanggah (`amn.batas_sanggah_jam`); setelah masa sanggah, hitung *tidak datang* (BR-AMN-03) |
+| O16 | SIAP_DIAMBIL / SEDANG_DIANTAR | GAGAL | Pedagang | semua | AMBIL: setelah timer tunggu habis. ANTAR: posisi pedagang dicatat | Kembalikan stok (bila hitung stok); push ke pembeli dengan tombol sanggah (`amn.batas_sanggah_jam`); tanda tidak datang mulai `MASA_SANGGAH` (§1.1); setelah masa sanggah, hitung *tidak datang* (BR-AMN-03). **v1.5 (KPT-177):** GAGAL ini **tidak dihitung** ke tingkat penyelesaian pedagang, kecuali tandanya `DIHAPUS` Admin (saat itu dihitung sebagai kegagalan pedagang) |
 
 Setiap transisi ditulis ke `order_status_histories` (status lama, status baru, pelaku, alasan, waktu, **posisi GPS pedagang** bila pelakunya pedagang).
 
 **Tawaran ambil sendiri tanpa status baru (v1.3, BR-PSN-11):** pesanan LANGSUNG + ANTAR yang ditolak (O7) dengan alasan `TIDAK_BISA_ANTAR` **tetap DITOLAK**. Tawaran disimpan sebagai atribut pesanan asal (`pickup_offer_expires_at` = waktu tolak + `pesanan.tawaran_ambil_menit`, `pickup_offer_declined_at`, `replaced_by_order_id`) dan berlaku selama belum lewat waktu **dan** pedagang masih BERJUALAN. Bila pembeli menekan *Ambil Sendiri*, sistem membuat **pesanan baru** lewat O1 (metode AMBIL, barang sama, tanpa ongkir, `replaces_order_id` = pesanan asal) dengan seluruh syarat O1 diperiksa ulang; pesanan baru menjalani alur biasa. *Tidak jadi* atau tawaran lewat waktu tidak mengubah status apa pun. Satu pesanan asal maksimal satu pengganti.
 
-**Pengingat tanpa perubahan status:** Open PO yang masih TERJADWAL / SIAP_DIAMBIL / SEDANG_DIANTAR `po.tanya_selesai_jam` setelah jam serah terima → sistem menanyakan pedagang dengan tombol *Sudah Selesai* / *Pembeli Tidak Datang* (BR-PO-09).
+**Pengingat tanpa perubahan status:** Open PO yang masih TERJADWAL / SIAP_DIAMBIL / SEDANG_DIANTAR `po.tanya_selesai_jam` setelah jam serah terima → sistem menanyakan pedagang dengan tombol *Sudah Selesai* / *Pembeli Tidak Datang* (BR-PO-09). **v1.5 (KPT-180):** pesanan LANGSUNG yang masih DIPROSES / SIAP_DIAMBIL / SEDANG_DIANTAR `pesanan.tanya_selesai_menit` setelah diterima → pertanyaan yang sama sekali per pesanan (PLAN-04 AT4-76). Tidak ada perubahan status otomatis.
+
+**Tingkat penyelesaian per transisi (v1.5, BR-AMN-06, KPT-177):** pembilang = pesanan yang melewati O5/O6 (diterima) lalu berakhir SELESAI; penyebut = pesanan diterima yang sudah final dalam 30 hari, **tanpa** O12 alasan `PERMINTAAN_PEMBELI` dan **tanpa** O16 (GAGAL karena pembeli) kecuali tandanya `DIHAPUS`. O7, O8, O9 tidak pernah dihitung.
+
+### 1.1 Tanda tidak datang (`orders.no_show_state`) — atribut pesanan GAGAL, bukan status (v1.5)
+
+Setiap pesanan yang menjadi **GAGAL lewat O16** membawa satu **tanda tidak datang** untuk pembelinya. Keadaan tanda disimpan sebagai **atribut** pesanan (`no_show_state`, null untuk pesanan yang bukan GAGAL); **status pesanan tetap GAGAL** dan tidak ada transisi pesanan baru (KPT-206, PLAN-07 §4.2).
+
+**Alasan tidak dijadikan status pesanan:** (1) bagi pedagang dan laporan penjualan pesanan sudah final (GAGAL); (2) keadaan tanda hanya memengaruhi **rekam jejak & blokir pembeli** (BR-AMN-03/05) dan tingkat penyelesaian pedagang; (3) bila dijadikan status, GAGAL harus dipecah empat dan semua plan yang membaca status final ikut berubah — pola yang sama dengan mode jualan (§3.1).
+
+```mermaid
+stateDiagram-v2
+    [*] --> MASA_SANGGAH : O16 GAGAL (pedagang)
+    MASA_SANGGAH --> DISANGGAH : Pembeli sanggah sebelum batas
+    MASA_SANGGAH --> BERLAKU : Masa sanggah lewat (sistem)
+    DISANGGAH --> BERLAKU : Admin tetapkan tanda
+    DISANGGAH --> DIHAPUS : Admin hapus tanda
+    BERLAKU --> [*]
+    DIHAPUS --> [*]
+```
+
+| # | Dari | Ke | Pelaku | Syarat | Efek sistem |
+|---|---|---|---|---|---|
+| N1 | — | MASA_SANGGAH | Pedagang (O16) | Pesanan menjadi GAGAL | `no_show_dispute_until` = waktu O16 + `amn.batas_sanggah_jam` (disimpan saat O16); push ke pembeli dengan tombol *Saya sudah datang, laporkan* |
+| N2 | MASA_SANGGAH | DISANGGAH | Pembeli | `now < no_show_dispute_until`, satu kali per pesanan | Laporan `SANGGAH_TIDAK_DATANG` DIBUKA (§5); tanda ditahan dari hitungan sampai diputuskan (BR-AMN-05), tanpa batas waktu yang mengaktifkannya otomatis (KPT-200) |
+| N3 | MASA_SANGGAH | BERLAKU | Sistem | Masa sanggah lewat tanpa sanggah (job tiap menit + pemeriksaan malas) | Evaluasi blokir otomatis (BR-AMN-03) |
+| N4 | DISANGGAH | BERLAKU | Admin | Keputusan laporan `TETAPKAN_TANDA` | Evaluasi blokir otomatis; waktu tanda tetap waktu O16 |
+| N5 | DISANGGAH | DIHAPUS | Admin | Keputusan laporan `HAPUS_TANDA` | Pesanan dihitung sebagai kegagalan **pedagang** untuk tingkat penyelesaian; blokir otomatis yang dipicu tanda ini dibuka sistem bila sisa tanda pemicu < ambang |
+
+**Aturan hitungan (BR-AMN-03, KPT-191):**
+- Hanya tanda `BERLAKU` yang dihitung untuk blokir otomatis dan rekam jejak ("{m}× tidak datang" 30 hari). `MASA_SANGGAH`, `DISANGGAH`, `DIHAPUS` tidak dihitung.
+- **Tanda terpakai:** tanda yang sudah memicu satu blokir otomatis dicatat sebagai *terpakai* (`no_show_consumed_by_block_id`) dan **tidak dihitung lagi** untuk blokir berikutnya. Tanda terpakai tetap tampil di rekam jejak selama 30 hari. "Terpakai" adalah penanda, bukan keadaan kelima.
+- Blokir pembeli tetap **atribut akun** (§5 kalimat terakhir). Blokir otomatis yang dibuat saat pembeli **pernah** diblokir sebelumnya masuk tinjauan Admin dan tetap berlaku selama ditinjau (KPT-192).
 
 ---
 
@@ -130,9 +166,9 @@ stateDiagram-v2
 | # | Dari | Ke | Pelaku | Tombol | Syarat / efek |
 |---|---|---|---|---|---|
 | S1 | OFFLINE | BERJUALAN | Pedagang | **Mulai Jualan** | Akun TERVERIFIKASI, izin lokasi aktif; mode awal ditentukan BR-LOK-09 (lihat §3.1 M0); tampil di peta |
-| S2 | BERJUALAN | ISTIRAHAT | Pedagang | **Istirahat** | Tetap tampil; tidak menerima pesanan LANGSUNG baru; mode jualan tetap tersimpan |
+| S2 | BERJUALAN | ISTIRAHAT | Pedagang | **Istirahat** | Tetap tampil; tidak menerima pesanan LANGSUNG **baru**; mode jualan tetap tersimpan. **v1.5 (KPT-176):** pesanan yang sudah MENUNGGU_KONFIRMASI tetap bisa diterima (O5) sampai tenggatnya habis |
 | S3 | ISTIRAHAT | BERJUALAN | Pedagang | **Lanjut** | Kembali ke mode sebelum istirahat |
-| S4 | BERJUALAN / ISTIRAHAT | OFFLINE | Pedagang / Sistem / Admin | **Berhenti Jualan** (ringkas: "Berhenti") | Posisi live disembunyikan, pengiriman GPS & geofence dihentikan; pesanan aktif tetap bisa diselesaikan. Sistem: BR-LOK-03. Juga dipicu tombol *Berhenti Jualan* pada notifikasi "Anda pindah tempat?". **Admin (v1.4):** penonaktifan lapak (V6) / akun, atau tombol **Hentikan sesi** di W05 tanpa menonaktifkan lapak (KPT-145) — tercatat audit `session.admin_stop`, pedagang menerima push `SESI_DIHENTIKAN_ADMIN`, lapak tetap TERVERIFIKASI dan boleh Mulai Jualan lagi |
+| S4 | BERJUALAN / ISTIRAHAT | OFFLINE | Pedagang / Sistem / Admin | **Berhenti Jualan** (ringkas: "Berhenti") | Posisi live disembunyikan, pengiriman GPS & geofence dihentikan; pesanan aktif tetap bisa diselesaikan; pesanan MENUNGGU_KONFIRMASI tetap bisa diterima sampai tenggatnya habis (v1.5, KPT-176). Bila masih ada pesanan aktif, tombol Berhenti menampilkan pengingat H58 (PLAN-04 AT4-75). Sistem: BR-LOK-03. Juga dipicu tombol *Berhenti Jualan* pada notifikasi "Anda pindah tempat?". **Admin (v1.4):** penonaktifan lapak (V6) / akun, atau tombol **Hentikan sesi** di W05 tanpa menonaktifkan lapak (KPT-145) — tercatat audit `session.admin_stop`, pedagang menerima push `SESI_DIHENTIKAN_ADMIN`, lapak tetap TERVERIFIKASI dan boleh Mulai Jualan lagi |
 
 **Penyimpanan sesi (v1.4, PLAN-02 §5.2):** kolom `tbm_seller_profiles.selling_status` tetap sumber kebenaran status. Setiap sesi (S1 s/d S4) = satu baris `tbr_selling_sessions` (`ended_at` null = aktif; `end_reason` + `ended_by_type` `PEDAGANG`/`SISTEM`/`ADMIN` mencatat siapa memicu S4, mis. `ADMIN_HENTIKAN`); posisi & mode sesi aktif di `tbr_seller_live_positions` (dihapus saat S4); bukti per transisi S1–S4 & M0–M4 di `tbh_selling_session_events` (disimpan 90 hari, KPT-146; lokasi berkala Keliling tidak dicatat). `end_reason` bukan status.
 
@@ -232,5 +268,14 @@ Status blokir pembeli disimpan di akun (`users.order_blocked_until`, sumber: oto
 | DIBUKA / DITANGANI / SELESAI_DITANGANI | Laporan Dikirim / Sedang Ditinjau / Selesai Ditinjau | Kuning / Biru / Hijau |
 
 Kode warna persis ditentukan kl-uiux-expert di `doc/uiux/DESIGN_SYSTEM.md`.
+
+**Label tanda tidak datang (atribut §1.1, v1.5 — hanya tampil ke pembeli pemilik pesanan & Admin, tidak ke pedagang):**
+
+| Kode | Label | Warna |
+|---|---|---|
+| MASA_SANGGAH | Bisa dilaporkan sampai {jam} | Kuning |
+| DISANGGAH | Sedang ditinjau | Biru |
+| BERLAKU | Tercatat tidak datang | Merah |
+| DIHAPUS | Catatan dihapus | Abu-abu |
 
 **Label mode jualan (atribut, bukan status — tidak memakai badge status):** `KELILING` = "Keliling" (teks status "Sedang keliling · lokasi terkirim baru saja"), `MANGKAL` = "Mangkal" (teks status "Sedang mangkal di {nama tempat}"). Di peta dibedakan bentuk pin (DESIGN_SYSTEM §12.4), bukan warna badge.

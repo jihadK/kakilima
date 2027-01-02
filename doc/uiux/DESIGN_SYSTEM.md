@@ -1,6 +1,6 @@
 # KAKI LIMA — Design System
 
-**Status:** Draf v2.4 untuk review · 2027-01-01 (v2.1: Beranda Pedagang tanpa tab, layar penuh pesanan baru, Keliling/Mangkal, alamat pesanan diantar · v2.2: kartu sesi lebih ringkas, Lihat Rute, Batalkan pesanan · v2.3: komponen peta & lapak untuk PLAN-03 — pin 4 jenis, cluster, lembar daftar, kartu lapak, chip filter aktif, kartu "Biasanya di sini", baris dagangan, bar bawah Detail Lapak tanpa Pesan · **v2.4: komponen pedagang PLAN-02** — menu bawah 4 item, baris dagangan pedagang dengan sakelar, pengingat foto, tag "Diubah Admin", kotak "Disembunyikan Admin", formulir dagangan, isian Rupiah, lipatan "Isian lain", penghitung stok, kartu tempat, pemilih jadwal + lembar pilih jam, sakelar "Bisa antar sekarang", baris "belum terlihat", bar masalah lokasi, kartu sesi berakhir, layar izin lokasi; tanpa token warna baru)
+**Status:** Draf v2.5 untuk review · 2027-01-02 (**v2.5: komponen pesanan PLAN-04 & anti fiktif PLAN-07** — menu bawah 5 item pedagang & 4 item pembeli dengan Pesanan, bar keranjang, penghitung jumlah pembeli, kartu opsi cara terima, pemilih titik antar, ringkasan COD, kartu antrian per status, layar penuh pesanan baru (diperinci), lembar alasan satu ketukan, toast Batal 5 detik, linimasa pesanan, bar "cek pesanan" (polling/offline), kartu sanggah, lembar pilih masalah, slot foto laporan, banner blokir, pesan netral, label tanda tidak datang; tanpa token warna baru · v2.1: Beranda Pedagang tanpa tab, layar penuh pesanan baru, Keliling/Mangkal, alamat pesanan diantar · v2.2: kartu sesi lebih ringkas, Lihat Rute, Batalkan pesanan · v2.3: komponen peta & lapak untuk PLAN-03 — pin 4 jenis, cluster, lembar daftar, kartu lapak, chip filter aktif, kartu "Biasanya di sini", baris dagangan, bar bawah Detail Lapak tanpa Pesan · **v2.4: komponen pedagang PLAN-02** — menu bawah 4 item, baris dagangan pedagang dengan sakelar, pengingat foto, tag "Diubah Admin", kotak "Disembunyikan Admin", formulir dagangan, isian Rupiah, lipatan "Isian lain", penghitung stok, kartu tempat, pemilih jadwal + lembar pilih jam, sakelar "Bisa antar sekarang", baris "belum terlihat", bar masalah lokasi, kartu sesi berakhir, layar izin lokasi; tanpa token warna baru)
 **Pemilik:** kl-uiux-expert
 **Palet warna:** **Disetujui pengguna** (palet v1 "Gerobak Hangat"). Bagian lain masih draf.
 
@@ -11,6 +11,8 @@
 | [mockup/10-tema-web-dashboard.html](mockup/10-tema-web-dashboard.html) | **Web Admin:** Dashboard 1440×900 + panel token web (lihat §12) |
 | [mockup/23-plan03-cari-pembeli.html](mockup/23-plan03-cari-pembeli.html) | **PLAN-03 Cari:** panel komponen pin/cluster/kartu lapak (terang & gelap), H06 peta + lembar daftar, H30, H32, H33, H15. Spesifikasi: [SPEC-PLAN-03-cari.md](SPEC-PLAN-03-cari.md) |
 | [mockup/24-plan02-app-pedagang.html](mockup/24-plan02-app-pedagang.html) | **PLAN-02 Lapak (App Pedagang):** panel komponen v2.4, H07 (baris Dagangan & kartu sesi), H22–H26, H11, H10, H16–H21, H27, H28. Spesifikasi: [SPEC-PLAN-02-lapak.md](SPEC-PLAN-02-lapak.md) |
+| [mockup/26-plan04-pesanan-hp.html](mockup/26-plan04-pesanan-hp.html) | **PLAN-04 Pesanan (kedua app):** panel komponen v2.5, pembeli H32·keranjang, H40–H47, Notifikasi; pedagang H50 layar penuh, H07 antrian, H52–H58, H14 pita. Spesifikasi: [SPEC-PLAN-04-pesanan.md](SPEC-PLAN-04-pesanan.md) |
+| [mockup/27-plan07-anti-fiktif-hp.html](mockup/27-plan07-anti-fiktif-hp.html) | **PLAN-07 Anti fiktif (kedua app):** sanggah, Laporkan Masalah, laporan saya, catatan pesanan saya, banner blokir, pesan netral; pedagang blokir/buka blokir, laporkan pembeli. Spesifikasi: [SPEC-PLAN-07-anti-fiktif.md](SPEC-PLAN-07-anti-fiktif.md) |
 | [assets/ilustrasi-gerobak.svg](assets/ilustrasi-gerobak.svg) | Ilustrasi gerobak bakso & penjual (dapat dipakai ulang) |
 
 Token di dokumen ini menjadi acuan Flutter `ThemeData` (mobile) dan CSS variables (portal admin). `tokens.css` dibuat setelah v2 disetujui.
@@ -79,6 +81,8 @@ Token di dokumen ini menjadi acuan Flutter `ThemeData` (mobile) dan CSS variable
 | Abu-abu | `#E7E5E4` | `#44403C` | `#78716C` | Dibatalkan, Tidak Direspons, Tidak Jadi, Tidak Berjualan |
 
 Hijau muda = latar lembut (masih berjalan); Hijau = latar pekat (tuntas). Chip "Sedang Berjualan" diberi titik berkedip pelan (mati bila `prefers-reduced-motion`).
+
+*(v2.5)* **Tanda tidak datang** (atribut pesanan GAGAL, bukan status — PLAN-07 §4.2, KPT-206; label menunggu STATUS_FLOW v1.5) memakai keluarga warna yang sama, hanya tampil ke pembeli pemiliknya & Admin: MASA_SANGGAH "Bisa dilaporkan sampai {jam}" **Kuning** · DISANGGAH "Sedang ditinjau" **Biru** · BERLAKU "Tercatat tidak datang" **Merah** · DIHAPUS "Catatan dihapus" **Abu-abu**. Laporan: Laporan Dikirim **Kuning** · Sedang Ditinjau **Biru** · Selesai Ditinjau **Hijau**.
 
 ### 2.4 Palet ilustrasi (bukan untuk teks/kontrol UI)
 
@@ -183,7 +187,7 @@ Angka harga & waktu memakai `tabular-nums`. Format: `Rp15.000`, `14.30`, hitung 
 | Tombol "Cari di area ini" *(v2.3)* | Pill 48 dp bergaris oranye 2 dp, teks oranye 16 tebal + ikon cari, di tengah di bawah baris chip; muncul setelah peta digeser, hilang setelah diketuk |
 | Kartu "Biasanya di sini" *(v2.3)* | Garis 1,5 `--c-border`, sudut 20, padding 14: foto tempat 72 dp (tanpa foto → kotak ikon gambar abu), nama tempat 18 tebal, "Patokan: … · {daerah}" 15 abu; kotak jadwal `--c-surface-2` ikon kalender: **"Hari ini 06.00–10.00"** tebal lalu ringkasan "Sen–Jum 06.00–10.00", label zona (pil biru kecil) hanya bila zona HP beda; baris bawah jarak + tombol bergaris kecil **Rute** 48 dp. Tempat yang sedang dipakai: chip hijau muda "Sekarang di sini" + garis 2 dp hijau |
 | Baris dagangan *(v2.3)* | Tinggi ≥ 84 dp: thumbnail 64 sudut 14 (foto / ilustrasi makanan), nama 18 tebal, harga 18 tebal oranye + "/ satuan" 15 abu, chevron. **Habis:** thumbnail abu-abu 55%, teks abu, chip abu "Habis", di bawah semua yang Tersedia. Tanpa angka stok (KPT-127). Ketuk → lembar Detail produk |
-| Bar bawah Detail Lapak *(v2.3, PLAN-03)* | Menggantikan sementara "Bar aksi bawah" (Pesan) sampai PLAN-04. Tiga tombol 60 dp sudut 20: **Telepon** dan **WhatsApp** (bergaris, ikon di atas label 14 tebal) + **Rute** (oranye, ikon navigasi + label 18, lebar 2×). Telepon/WA **disembunyikan** (bukan mati) bila token login belum ada (KPT-134) atau `contact_available = false` → Rute lebar penuh. PLAN-04 menambah tombol Pesan sebagai aksi utama; Rute lalu turun menjadi tombol bergaris |
+| Bar bawah Detail Lapak *(v2.3, PLAN-03; **diganti v2.5** oleh "Bar keranjang" §6.2 — Telepon/WA/Rute pindah ke baris kontak di atas katalog)* | Menggantikan sementara "Bar aksi bawah" (Pesan) sampai PLAN-04. Tiga tombol 60 dp sudut 20: **Telepon** dan **WhatsApp** (bergaris, ikon di atas label 14 tebal) + **Rute** (oranye, ikon navigasi + label 18, lebar 2×). Telepon/WA **disembunyikan** (bukan mati) bila token login belum ada (KPT-134) atau `contact_available = false` → Rute lebar penuh. PLAN-04 menambah tombol Pesan sebagai aksi utama; Rute lalu turun menjadi tombol bergaris |
 
 ### 6.1 Pedagang: Dagangan, tempat & sesi *(v2.4, PLAN-02)*
 
@@ -214,6 +218,45 @@ Tidak ada token warna baru; semua memakai §2. Contoh visual: [mockup/24-plan02-
 | Dialog "Anda pindah tempat?" | Versi dalam app dari heads-up: ikon pin dalam lingkaran oranye lembut, tiga tombol **bertumpuk** 64 dp bergaris netral berikon, berbobot sama |
 | Notifikasi sistem pedagang | Heads-up §6 dengan logo app **cokelat kecap** (P2). "Masih berjualan?": 2 tombol sama lebar. Permanen Keliling: 1 tombol Berhenti (membuka app + dialog konfirmasi) |
 | Simpan langsung | Sakelar & chip pengaturan tersimpan saat diketuk + toast 2 dtk; formulir teks memakai Simpan 64 di bar bawah |
+
+### 6.2 Pesanan *(v2.5, PLAN-04)*
+
+Tidak ada token warna baru. Contoh visual: [mockup/26-plan04-pesanan-hp.html](mockup/26-plan04-pesanan-hp.html) §0. Label & warna status selalu dari §2.3 (STATUS_FLOW §6), sama di app & portal.
+
+| Komponen | Aturan |
+|---|---|
+| Navigasi bawah *(v2.5)* | **Pedagang 5 item:** Beranda · **Pesanan** · Dagangan · Notifikasi · Akun — label 14 tebal, pill 56×32, angka merah di Pesanan = jumlah **menunggu konfirmasi** (bukan semua aktif). **Pembeli 4 item:** Beranda · **Pesanan** · Notifikasi · Akun — Pesanan diberi **titik** oranye (bukan angka) bila ada pesanan aktif; angka merah hanya di Notifikasi (belum dibaca) |
+| Tombol tambah produk (pembeli) | Lingkaran 48 dp bergaris oranye 2 dp + ikon plus oranye di kanan baris dagangan. Setelah ditambah berubah menjadi **penghitung kecil** `[− 2 +]` (tinggi 48, tombol 48×48, angka 18 tebal; jumlah 1 → tombol − menjadi ikon tong sampah). Produk Habis: tanpa tombol |
+| Bar keranjang (H32) | Menggantikan bar Telepon/WA/Rute. Satu tombol oranye 60 dp sudut 20 lebar penuh: kiri lencana putih berangka jumlah barang, tengah "Lihat keranjang", kanan total `Rp34.000`. Tidak bisa dipesan: bar abu `--st-abu-bg` teks `--st-abu-fg` 16 tebal "Pedagang sedang tidak menerima pesanan" (ikon jeda) tanpa tombol. Kontak & rute pindah ke **baris kontak** di atas katalog: tiga tombol bergaris 48 dp (Telepon, WhatsApp, Rute) |
+| Penghitung jumlah (H33/H40) | Pola "Penghitung" §6.1 versi pembeli: 48 / 56 / 48, angka 20 tebal; batas 1–99 (tombol + mati di 99 dengan teks "Maksimal 99") |
+| Kartu opsi cara terima (H41) | Dua kartu bertumpuk tinggi ≥ 96 dp, sudut 20, garis 2 dp: ikon 56 dalam kotak (tas / motor), judul 20 tebal, dua baris keterangan 16 ("Datang ke lapak · ± 180 m" / "Ongkir Rp5.000 · sampai 2 km"). Terpilih: garis oranye + latar `--c-primary-soft` + lingkaran centang. Diantar tidak tersedia = **tidak tampil** (bukan mati) |
+| Pemilih titik antar (H42) | Peta 320 dp dengan **pin tengah tetap** (peta digeser, pin diam; tetes oranye 44 + bayangan titik), tombol lokasi saya 48 di kanan bawah peta; di bawah: kotak alamat 64 (ikon pin, terisi geocoder, bisa diubah), Patokan 56, Catatan antar 56 (keduanya "(boleh dikosongkan)"). Kartu **"Pakai alamat terakhir"** (garis putus-putus `--c-border-strong`, ikon jam-putar) di atas peta bila ada. Di luar radius: banner kuning di atas tombol + tombol **Lanjut** mati |
+| Ringkasan COD (H43) | Kartu putih: baris item (jumlah tebal · nama · harga kanan), garis putus-putus, Ongkir, **Total** `h2` tebal; di bawahnya kotak `--c-success-soft` ikon uang tunai "**Bayar ke pedagang saat barang diterima** · tunai atau transfer langsung". Bar bawah **Kirim Pesanan · Rp39.000** 60 dp. Baris yang berubah (`BARANG_BERUBAH`): latar `--st-kuning-bg` + harga lama dicoret + label "Harga baru" / "Habis, dihapus" |
+| Hitung mundur | Format `04.32` (menit.detik) `tabular-nums`. Pedagang: cincin 112 (layar penuh) / angka 24 + bilah 6 dp (kartu). Pembeli: cincin 96 di H44. Kuning `--st-kuning-dot`, **merah** ≤ 60 detik. Selalu dihitung dari `response_deadline_at` server − `meta.server_time` (bukan jam HP) |
+| Layar penuh pesanan baru (H50) *(diperinci)* | Komponen §6 v2.1 + aturan: kartu tengah berurutan **rekam jejak → cara terima (+ alamat 2 baris, patokan, Lihat Rute) → isi (maks. 4 baris + "dan 2 lainnya") → catatan pembeli (kotak `--c-surface-2` ikon pesan, 1–3 baris) → total**. Pita atas tambahan: "**2 pesanan menunggu**" (pil ink) bila > 1; "**Pengganti pesanan diantar tadi**" (pil biru) bila pengganti. Tombol Telepon kecil 48 bergaris di kartu pembeli (KPT-179). Tekan Terima → tombol berisi spinner "Menerima…" maks. 10 dtk lalu "Menunggu sinyal…" (diulang otomatis) |
+| Kartu antrian per status | Kepala 52 dp (`o-top`) berisi **chip status** + kode kecil + jam/hitung mundur kanan. **Menunggu Konfirmasi:** garis kuning 2 dp, bilah sisa waktu, [Tolak] [Terima] 64 dp 1 : 1,7. **Sedang Disiapkan:** [Selesai] bergaris oranye + [Siap Diambil]/[Antar Sekarang] oranye 64 dp + tautan merah "Batalkan pesanan". **Siap Diambil:** [Tidak Datang] bergaris merah + [Selesai] hijau 64; sebelum waktunya Tidak Datang abu dengan 2 baris "Tidak Datang / bisa pukul 16.45". **Sedang Diantar:** [Tidak Ditemui] bergaris merah + [Selesai] hijau. Tautan "Batalkan pesanan" juga di Siap Diambil & Sedang Diantar (KPT-178). Telepon & WA: dua tombol ikon 48 bergaris di kanan baris pembeli. Ketuk badan kartu → H54 |
+| Lembar alasan satu ketukan (H52/H53) | Lembar bawah, judul 24 tebal "Kenapa ditolak?", daftar tombol 64 dp lebar penuh bergaris netral rata kiri berikon; satu ketukan = langsung menjalankan (tanpa tombol kirim). Pengecualian: "Barangnya habis" membuka langkah kedua berisi **centang per produk** (kotak 28, baris 56, default tercentang, KPT-183) + tombol merah **Tolak** 64. Keterangan penenang 16 abu di kepala ("Tidak mengurangi nilai Anda.") |
+| Toast Batal (undo) | Toast ink + tombol teks **Batal** oranye muda 48 dp di kanan + bilah waktu 5 dtk di bawah toast. Dipakai untuk **Selesai** (tidak bisa dibalik). Perintah baru dikirim setelah 5 dtk |
+| Linimasa pesanan (H46/H54) | Daftar vertikal titik 12 + garis 2 dp: langkah selesai = titik warna status + jam; langkah sekarang = titik besar 16 berdenyut; langkah berikutnya = titik abu bergaris; tanpa posisi (posisi hanya untuk Admin) |
+| Bar cek pesanan (polling/offline) | Pedagang, di bawah kartu sesi di atas judul "Pesanan": **Offline** → bar merah lembut "Tidak ada internet. **Pesanan baru belum bisa masuk.**" + ikon wifi dicoret; aksi yang tertunda di kartu menampilkan ikon jam + "Menunggu sinyal". **Mode uji polling** (flavor `dev` saja) → pil info kecil "Mode uji · cek pesanan tiap 10 detik". Pembeli: bar ink di bawah status bar "Tidak ada internet. Status pesanan diperbarui saat sinyal kembali." Tidak ada penanda "terakhir diperbarui" (KPT-128) |
+| Pita izin pesanan (H14) | Pita kuning di Beranda pedagang, di atas kartu sesi: ikon lonceng dicoret, "Pesanan baru mungkin tidak berbunyi keras" + tombol ink 48 **Perbaiki** → H14 |
+| Kontak pesanan aktif | Tombol **Telepon** & **WhatsApp** 56 dp bergaris (ikon + label) di H46/H54 selama status aktif termasuk Menunggu (KPT-179). Setelah final: diganti teks 14 abu "Nomor tidak ditampilkan lagi setelah pesanan selesai." |
+
+### 6.3 Laporan, sanggah & blokir *(v2.5, PLAN-07)*
+
+Contoh visual: [mockup/27-plan07-anti-fiktif-hp.html](mockup/27-plan07-anti-fiktif-hp.html).
+
+| Komponen | Aturan |
+|---|---|
+| Kartu sanggah (H46 GAGAL) | Kartu `--st-kuning-bg` garis 2 dp `--st-kuning-dot`, ikon jam: "**Ditandai tidak datang**" + "Sudah datang? Laporkan sebelum **besok 16.50**." + tombol oranye 60 **Saya sudah datang, laporkan**. Setelah disanggah: kartu biru "Sedang ditinjau Admin" tanpa tombol. Lewat batas: kartu merah "Tercatat tidak datang" + "Hangus dari hitungan 9 Feb" |
+| Tautan Laporkan Masalah | Tombol teks 48 dp abu bergaris bawah + ikon bendera, di akhir H46 (bukan di bar bawah); hanya bila `report_options` tidak kosong |
+| Lembar pilih masalah (H60) | Pola lembar alasan §6.2 untuk pembeli: tombol 64 dp bergaris netral berikon 2 baris (judul 18 tebal + keterangan 14 abu). Hanya jenis yang sah |
+| Slot foto laporan (H61) | 3 kotak 96 dp sudut 14 berjajar: kosong = garis putus-putus + ikon kamera + "Foto"; terisi = foto + tombol × 32 (area 48) di pojok. Ketuk kosong → lembar [Ambil Foto] [Pilih dari Galeri] (pola P3). Teks "Foto hanya dilihat Admin." |
+| Banner blokir pembeli | Banner `--c-danger-soft` garis `--st-merah-dot`, ikon kunci: "**Anda belum bisa memesan sampai Sab, 17 Jan 16.00**" + "Alasan: 2 kali tidak datang mengambil pesanan dalam 30 hari. Anda tetap bisa melihat pedagang." + tautan **Lihat catatan** → H64. Di tab Pesanan, H43, dan bar keranjang H32 (bar abu berteks "Belum bisa memesan sampai 17 Jan") |
+| Pesan netral (diblokir pedagang, KPT-193) | **Tidak** memakai merah atau kata "diblokir": kotak `--st-abu-bg` ikon info "Lapak ini sedang tidak menerima pesanan dari Anda." + tombol bergaris **Cari pedagang lain**. Tombol Telepon/WA lapak itu disembunyikan seperti `show_contact = false` (KPT-194) |
+| Catatan pesanan saya (H64) | Kartu ringkas angka besar "**1** catatan tidak datang (30 hari)" + "Diblokir bila 2"; daftar tanda dengan chip label tanda §2.3 + "Hangus dari hitungan {tanggal}" |
+| Menu ⋯ pedagang (H54) | Tombol ikon 48 di kepala → lembar 2 tombol 64 dp: **Laporkan pembeli** (bendera) · **Blokir pembeli ini** (ikon orang dicoret, teks merah). Sudah diblokir: baris info abu "Pembeli ini sudah Anda blokir" + tombol **Buka blokir** |
+| Baris pembeli diblokir (H66) | Baris 72 dp: avatar inisial, nama 18 tebal, "Diblokir 3 Jan · dari pesanan KL-7F3K2A" 14 abu, tombol bergaris 48 **Buka blokir** |
 
 ## 7. Ikon
 
@@ -265,6 +308,16 @@ Tidak ada token warna baru; semua memakai §2. Contoh visual: [mockup/24-plan02-
 | Foto (Ambil / Galeri) *(v2.4)* | `KlPhotoPicker` (paket `image_picker`) dengan pengecilan sebelum unggah | — |
 | Pemilih jadwal *(v2.4)* | `KlDayChips` (`Wrap`/`GridView` 4 kolom `FilterChip`) + `KlTimeGridSheet` (lembar bawah kisi jam & menit) | W14 memakai chip hari & label "lewat tengah malam" yang sama |
 | Mode urut *(v2.4)* | `ReorderableListView` + tombol ▲ ▼ per baris | Geser baris di tabel W13 |
+| Status pesanan *(v2.5)* | `KlOrderStatus` → `KlStatusTone` (peta 10 status §2.3) dipakai `KlStatusBadge`; label dari `status_label` server | Chip status W16/W17 dengan peta yang sama |
+| Hitung mundur *(v2.5)* | `KlCountdown` (ring / teks + bilah) berbasis `deadline − serverOffset`; `Semantics(liveRegion)` tiap menit, tiap 10 dtk saat ≤ 60 dtk | — |
+| Layar penuh pesanan *(v2.5)* | `IncomingOrderScreen` (app Pedagang) dibuka dari full-screen intent / notifikasi lokal `kl_pesanan_baru`; `WakelockPlus` + `showWhenLocked` | — |
+| Kartu antrian *(v2.5)* | `KlOrderCard` (varian per status dari `next_actions`), `KlBuyerRecord`, `KlMethodLine` | W17 memakai rekam jejak & baris metode yang sama |
+| Lembar alasan *(v2.5)* | `KlReasonSheet` (data E16, satu ketukan) + `KlCheckList` (tandai Habis) | — |
+| Keranjang *(v2.5)* | `KlQtyStepper`, `KlCartBar`; state keranjang di `shared_preferences` per lapak (satu lapak) | — |
+| Toast Batal *(v2.5)* | `KlUndoToast` (5 dtk, `Timer` + `SnackBarAction`) | Pola P7 portal (toast Batalkan) |
+| Linimasa *(v2.5)* | `KlOrderTimeline` | Linimasa W17 (tanpa posisi di app) |
+| Slot foto laporan *(v2.5)* | `KlPhotoSlots(max: 3)` memakai `KlPhotoPicker` | — |
+| Banner blokir / pesan netral *(v2.5)* | `KlBanner.danger` / `KlBanner.neutral` dengan aksi | — |
 
 ## 10. Perubahan dari v1
 
@@ -291,7 +344,7 @@ Tidak ada token warna baru; semua memakai §2. Contoh visual: [mockup/24-plan02-
 3. ~~"95% pesanan selesai"?~~ **Diputuskan (R22, T5):** tampil setelah ≥ `amn.tampil_penyelesaian_min_pesanan` (10) pesanan, sebelumnya "Pedagang baru".
 4. Kartu sesi pedagang putih (v2) atau hijau pekat (v1) — mana yang lebih terbaca di bawah sinar matahari?
 5. ~~Label "Berhenti Jualan" vs "Selesai Jualan"?~~ **Diputuskan:** "Mulai Jualan"; "Istirahat" (menjadi "Lanjut" saat istirahat); "Berhenti Jualan" (ringkas: "Berhenti"). Sudah dicatat analyst di USER_REQUIREMENTS v1.2 & BP-03.
-6. Detail Lapak di mockup memesan satu menu per kali (pilih menu → porsi). Keranjang multi-menu perlu layar sendiri — setuju dibuat pada spesifikasi layar berikutnya?
+6. ~~Keranjang multi-menu perlu layar sendiri?~~ **Diputuskan (v2.5, PLAN-04 AT4-02, KPT-186):** keranjang satu lapak sebagai lembar bawah H40 (maks. 20 jenis, 1–99, ≤ Rp1.000.000), tombol + di tiap baris dagangan H32.
 7. ~~Layar penuh pesanan baru boleh ditutup?~~ **Diputuskan (v2.2):** boleh ditutup, dengan keterangan "Pesanan tetap ada di Beranda".
 8. ~~Notifikasi pindah tempat: perlu pilihan yang diutamakan?~~ **Diputuskan:** tidak ada; ketiga tombol berbobot sama (semua bergaris netral).
 9. ~~Tombol rute di pesanan diantar?~~ **Diputuskan (v2.2):** tombol kecil bergaris "Lihat Rute" ke Google Maps.

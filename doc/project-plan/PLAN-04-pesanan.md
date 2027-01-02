@@ -2,13 +2,13 @@
 
 | | |
 |---|---|
-| Status | **Draf — menunggu keputusan pemilik** KP4-01..KP4-16 (§13). Belum mulai implementasi |
-| Versi | **1.0 (2027-01-02)** |
-| Riwayat | 1.0 (2027-01-02): draf awal |
-| Ukuran | **L, berisiko L+** (perkiraan 4–5 minggu tim kecil). Usulan pecah **PLAN-04a Inti pesanan (L)** + **PLAN-04b Pelengkap pesanan (M)** dalam satu dokumen (§0.3, KP4-01) |
-| Ketergantungan | PLAN-01 (tabel `tbr_notifications`, `tbs_device_tokens`, `tbm_reason_options` grup `PESANAN_TOLAK`, kanal `kl_pesanan_baru`, layar izin H14, parameter `pesanan.*`, `amn.tampil_penyelesaian_min_pesanan`); **PLAN-02a** (katalog `tbm_products`, `delivery_*`, `show_contact`); **PLAN-02b** (`selling_status`, `tbr_seller_live_positions`, "Bisa antar sekarang", E21); **PLAN-03** (E31 Detail Lapak, H32/H33, AT3-02 presence, C3-06); **token login kedua app (KPT-119)** untuk semua endpoint pesanan |
+| Status | **Disetujui** (2027-01-02, KPT-174..190 — semua rekomendasi KP4-01..16 termasuk KP4-04b). **PLAN-04a** dan **PLAN-04b** berstatus terpisah di [ROADMAP](ROADMAP.md). Belum mulai implementasi |
+| Versi | **1.1 (2027-01-02)** |
+| Riwayat | 1.0 (2027-01-02): draf awal · **1.1 (2027-01-02): keputusan KPT-174..190 diterapkan (cabang alternatif dihapus, §13 diputuskan); O12 diperluas ke SIAP_DIAMBIL / SEDANG_DIANTAR (KPT-178, STATUS_FLOW v1.5); token login lewat Laravel Rust 0.7.0 (KPT-172); urutan kerja menuju MVP versi 1 = M3 (KPT-173)** |
+| Ukuran | **L, berisiko L+** (perkiraan 4–5 minggu tim kecil). Dipecah **PLAN-04a Inti pesanan (L)** + **PLAN-04b Pelengkap pesanan (M)** dalam satu dokumen (§0.3, KPT-174) |
+| Ketergantungan | PLAN-01 (tabel `tbr_notifications`, `tbs_device_tokens`, `tbm_reason_options` grup `PESANAN_TOLAK`, kanal `kl_pesanan_baru`, layar izin H14, parameter `pesanan.*`, `amn.tampil_penyelesaian_min_pesanan`); **PLAN-02a** (katalog `tbm_products`, `delivery_*`, `show_contact`); **PLAN-02b** (`selling_status`, `tbr_seller_live_positions`, "Bisa antar sekarang", E21); **PLAN-03** (E31 Detail Lapak, H32/H33, AT3-02 presence, C3-06); **token login kedua app** — Personal Access Token resmi setelah naik ke **Laravel Rust 0.7.0** (KPT-172, menjalankan KPT-119) — untuk semua endpoint pesanan |
 | Dipakai oleh | **PLAN-07** (tanda *Tidak Datang*, riwayat status berposisi, rekam jejak, pemeriksaan blokir — antarmuka C4-01..C4-05, §5.5), PLAN-05 & PLAN-06 (tabel pesanan yang sama, jenis `OPEN_PO` / `REQUEST`), PLAN-08 (laporan penjualan, barang laris) |
-| Acuan | [USER_REQUIREMENTS.md](USER_REQUIREMENTS.md) v1.4 (PR-01..05, UR-PSN-01..15, UR-NTF-01/03, UR-AMN-01/05, BR-PSN-01..11, BR-STK-02/03, BR-AMN-01/06/08/09, NFR-04/06/08/12) · [USER_STORY.md](USER_STORY.md) P6, P7, D3 · [ROADMAP.md](ROADMAP.md) §1.1–1.5 · [PLAN-01](PLAN-01-fondasi.md) v1.5 (§6.4, §7.1, §7.3, §8.3, AT-10, AT-27, RK-10) · [PLAN-02](PLAN-02-lapak.md) v1.1 · [PLAN-03](PLAN-03-cari.md) v1.2 · [BP-05](../bpmn/BP-05-pesanan-langsung.md) v1.3 · [SP-01](../bpmn/SP-01-serah-terima.md) · [BP-03](../bpmn/BP-03-sesi-berjualan.md) (Y7) · [STATUS_FLOW](../bpmn/STATUS_FLOW.md) v1.4 §1, §6 · [DECISION_LOG](../update-logs/DECISION_LOG.md) KPT-002, 006, 008, 010, 011, 013, 016, 024, 025, 039–042, 097–101, 102, 119, 122, 125, 127, 129, 132, 150, 162 · `web/kakilima/openapi/openapi.yaml` 0.5.2 |
+| Acuan | [USER_REQUIREMENTS.md](USER_REQUIREMENTS.md) v1.4 (PR-01..05, UR-PSN-01..15, UR-NTF-01/03, UR-AMN-01/05, BR-PSN-01..11, BR-STK-02/03, BR-AMN-01/06/08/09, NFR-04/06/08/12) · [USER_STORY.md](USER_STORY.md) P6, P7, D3 · [ROADMAP.md](ROADMAP.md) §1.1–1.5 · [PLAN-01](PLAN-01-fondasi.md) v1.5 (§6.4, §7.1, §7.3, §8.3, AT-10, AT-27, RK-10) · [PLAN-02](PLAN-02-lapak.md) v1.1 · [PLAN-03](PLAN-03-cari.md) v1.2 · [BP-05](../bpmn/BP-05-pesanan-langsung.md) v1.3 · [SP-01](../bpmn/SP-01-serah-terima.md) · [BP-03](../bpmn/BP-03-sesi-berjualan.md) (Y7) · [STATUS_FLOW](../bpmn/STATUS_FLOW.md) v1.5 §1, §6 · [DECISION_LOG](../update-logs/DECISION_LOG.md) KPT-002, 006, 008, 010, 011, 013, 016, 024, 025, 039–042, 097–101, 102, 119, 122, 125, 127, 129, 132, 150, 162, **172–190** · `web/kakilima/openapi/openapi.yaml` 0.5.2 |
 | Pelaksana | kl-uiux-expert → kl-api (spec dulu) → kl-db → kl-api → kl-web (portal) / kl-mobile (dua app + `kakilima_core`) → kl-qa → kl-tech-writer → kl-devops |
 
 **Penomoran (tidak bentrok):** endpoint **E60–E79** (E60–E66 app Pembeli, E70–E76 app Pedagang; E67–E69 dan E77–E79 cadangan) — spec 0.5.2 memakai E01–E20, E21–E29, E30–E33, E40–E51b. Layar HP **H40–H59** (PLAN-01 H01–H15, PLAN-02 H16–H29, PLAN-03 H30–H39). Portal **W16–W17** (PLAN-01 W01–W12, PLAN-02 W13–W15). Aturan **AT4-xx**, uji **U4-xx**, deploy **D4-xx**, risiko **RK4-xx**, tugas terjadwal **J4-xx**, data uji **DU4-xx**, keputusan pemilik **KP4-xx**, antarmuka untuk plan lain **C4-xx**. PLAN-07 memakai E80+, H60+, W20+.
@@ -29,30 +29,32 @@ Pembeli mengisi **keranjang dari satu lapak** (boleh sebagai tamu; login diminta
 | `selling_status`, posisi live, `delivery_enabled/fee/radius_km`, `delivery_available_now` | PLAN-02 | Dipakai untuk syarat O1 & jarak |
 | Presence LIVE / USUAL (AT3-02) | PLAN-03 (`services/browse.rs`) | Dipakai sebagai syarat "bisa dipesan" (AT4-03) |
 | Alasan `PESANAN_TOLAK` (5 kode, `applies_to`) | PLAN-01 seed (`database/seeders/reason_options.rs`) | Grup baru `PESANAN_BATAL` (§5.3) |
-| Parameter `pesanan.batas_respons_menit`, `tunggu_ambil_menit`, `maks_menunggu_per_pembeli`, `tawaran_ambil_menit`, `radius_antar_default_km`, `amn.tampil_penyelesaian_min_pesanan`, `amn.batas_sanggah_jam` | PLAN-01 (39 parameter) | Dipakai; **usulan 1 parameter baru** `pesanan.tanya_selesai_menit` (KP4-06) |
+| Parameter `pesanan.batas_respons_menit`, `tunggu_ambil_menit`, `maks_menunggu_per_pembeli`, `tawaran_ambil_menit`, `radius_antar_default_km`, `amn.tampil_penyelesaian_min_pesanan`, `amn.batas_sanggah_jam` | PLAN-01 (39 parameter) | Dipakai; **1 parameter baru** `pesanan.tanya_selesai_menit` (KPT-180) → 40 parameter |
 | Kotak notifikasi `tbr_notifications`, token FCM `tbs_device_tokens`, kanal `kl_pesanan_baru` | PLAN-01 (tabel & kanal; **pengirim FCM belum ada di kode**) | Jenis notifikasi pesanan + pesan mendesak + pengirim FCM (driver `fcm` / `log`) |
 | Tabel pesanan | Tidak | `tbr_orders`, `tbr_order_items`, `tbh_order_status_histories`, `tbr_order_courier_positions` |
 | Tab **Pesanan** di kedua app | Disembunyikan (AT-27) | Muncul di plan ini |
-| Token login app (E02) | **Belum** (KPT-119, batas tunggu 11 Jan 2027) | — |
+| Token login app (E02/E03/E17/E18) | **Belum di kode** — datang lewat upgrade Laravel Rust 0.5.0 → **0.7.0** yang memuat Personal Access Token resmi (KPT-172) | — |
 
-### 0.3 Evaluasi ukuran & usulan pemecahan (KP4-01)
+### 0.3 Evaluasi ukuran & pemecahan (KPT-174)
 
 Perkiraan analis: mesin status + 14 endpoint + job + pengirim FCM + layar penuh Android (paling berisiko, RK-10) + ± 14 layar di dua app + portal + tingkat penyelesaian ≈ 4–5 minggu → melewati batas L (2–4 minggu).
 
 | Paket | Isi | Ukuran | Membuka |
 |---|---|---|---|
-| **PLAN-04a Inti pesanan** | Keranjang + checkout Ambil/Antar (salinan alamat), O1/O5/O7/O8/O9/O12–O16, layar penuh + bunyi + getar, antrian Beranda, detail & riwayat pesanan kedua app, telepon/WA dari pesanan aktif, rekam jejak pembeli, tingkat penyelesaian (C3-06), pengirim FCM + mode polling dev, portal W16/W17 | L | **Pilot M3** (bersama PLAN-07) |
-| **PLAN-04b Pelengkap pesanan** | Tawaran "Tidak bisa antar, bisa diambil" + pesanan pengganti (UR-PSN-14), potong/kembalikan stok (UR-KAT-03), posisi pedagang saat *Sedang Diantar* (UR-PSN-08) + jeda geofence, pengingat "Pesanan ini sudah selesai?" (KP4-06), tolak "Barangnya habis" + tandai Habis (KP4-09), alamat terakhir (UR-AKN-06) | M | Sebaiknya selesai sebelum pilot; dapat dikerjakan paralel setelah mesin status 04a stabil |
+| **PLAN-04a Inti pesanan** | Keranjang + checkout Ambil/Antar (salinan alamat), O1/O5/O7/O8/O9/O12–O16, layar penuh + bunyi + getar, antrian Beranda, detail & riwayat pesanan kedua app, telepon/WA dari pesanan aktif, rekam jejak pembeli, tingkat penyelesaian (C3-06), pengirim FCM + mode polling dev, portal W16/W17 | L | **MVP versi 1 / M3** (bersama PLAN-07, KPT-173) |
+| **PLAN-04b Pelengkap pesanan** | Tawaran "Tidak bisa antar, bisa diambil" + pesanan pengganti (UR-PSN-14), potong/kembalikan stok (UR-KAT-03), posisi pedagang saat *Sedang Diantar* (UR-PSN-08) + jeda geofence (KPT-181), pengingat "Pesanan ini sudah selesai?" (KPT-180), tolak "Barangnya habis" + tandai Habis (KPT-183), alamat terakhir (UR-AKN-06, KPT-182) | M | Bagian dari MVP versi 1 (KPT-173); dikerjakan **setelah PLAN-07** (urutan §0.5) |
 
-Bila jadwal terlambat, urutan pemotongan: (1) hitung stok (RM-2, KPT-013), (2) posisi pedagang saat diantar (UR-PSN-08, prioritas S), (3) alamat terakhir (UR-AKN-06, S). Tawaran ambil sendiri (UR-PSN-14) berprioritas M dan **tidak** dipotong.
+Bila jadwal terlambat, urutan pemotongan: (1) hitung stok (RM-2, KPT-013, dikonfirmasi KPT-190), (2) posisi pedagang saat diantar (UR-PSN-08, prioritas S, KPT-181), (3) alamat terakhir (UR-AKN-06, S). Tawaran ambil sendiri (UR-PSN-14) berprioritas M dan **tidak** dipotong.
 
-### 0.4 Yang bisa dikerjakan sebelum token login (KPT-119; pola KPT-150)
+### 0.4 Yang bisa dikerjakan sebelum token aktif (KPT-172; pola KPT-150)
+
+Token login kini datang lewat **upgrade Laravel Rust 0.5.0 → 0.7.0** (Personal Access Token resmi, `docs/api-authentication.md`; upgrade mengikuti `docs/upgrade.md` bagian 0.6.0 & 0.7.0 + uji regresi penuh, KPT-172). Batas tunggu 11 Jan 2027 dan opsi token buatan sendiri (KPT-119) tidak berlaku lagi. Selama upgrade berjalan, bagian di bawah tetap bisa dikerjakan. *Catatan penamaan:* "spec 0.6.0" di plan ini adalah versi kontrak `openapi.yaml`, **bukan** versi framework.
 
 | Bagian | Bisa sekarang? | Catatan |
 |---|---|---|
-| Keputusan §13 (KP4) | Ya | Pemilik |
+| Keputusan §13 (KP4) | **Selesai** (KPT-174..190) | Pemilik |
 | Mockup H40–H58, W16–W17 | Ya | kl-uiux-expert |
-| Spec `openapi.yaml` E60–E76 (versi minor berikutnya, usulan 0.6.0) | Ya | kl-api |
+| Spec `openapi.yaml` E60–E76 (versi minor berikutnya, 0.6.0) | Ya | kl-api |
 | Migration §5 + seed `PESANAN_BATAL` | Ya | kl-db |
 | **Modul domain** `domain/order.rs` (mesin status O1–O16 bagian LANGSUNG, `next_actions`, hitung total, syarat antar, tenggat, tawaran, tingkat penyelesaian) + uji unit menyeluruh | **Ya, paling awal** | Tidak bergantung framework (KPT-035) |
 | Service + handler E60–E76 + uji fitur | Kode & uji ya, **aktif tidak** | Uji memakai penyuntikan pengguna khusus `cfg(test)`; **tidak ada** jalan pintas login di server (KPT-150) |
@@ -62,13 +64,15 @@ Bila jadwal terlambat, urutan pemotongan: (1) hitung stok (RM-2, KPT-013), (2) p
 | Pengirim FCM (HTTP v1) + driver `log` | Ya | Uji ke token perangkat uji yang dicatat app dev secara lokal (bukan lewat E11) |
 | **Purwarupa layar penuh di HP sungguhan** (notifikasi lokal `kl_pesanan_baru` dipicu tombol dev: HP terkunci, app ditutup, Android 14 izin layar penuh, Xiaomi/Oppo/Vivo, mode senyap) | **Ya, paling dianjurkan** | Risiko terbesar plan ini (RK4-01, RK-10 PLAN-01) — temukan lebih awal |
 | UI kedua app dengan data palsu di lapisan repository | Ya | Tidak mengedit klien hasil generate |
-| Pesanan dari app sungguhan ujung-ke-ujung | **Tidak** | Menunggu token (resmi atau buatan sendiri setelah 11 Jan 2027) |
+| Pesanan dari app sungguhan ujung-ke-ujung | **Tidak** | Menunggu upgrade Laravel Rust 0.7.0 + E02/E03/E17/E18 aktif (KPT-172) |
 
-### 0.5 Urutan yang diusulkan
+### 0.5 Urutan kerja
+
+**Urutan menuju MVP versi 1 = tonggak M3** (KPT-173, [ROADMAP §1.1](ROADMAP.md)): **token** (upgrade 0.7.0, KPT-172) → **endpoint pedagang PLAN-02a/02b aktif + PLAN-03 Tahap B** → **PLAN-04a** → **PLAN-07** → **PLAN-04b**. Pekerjaan pra-token §0.4 boleh berjalan paralel dengan upgrade.
 
 ```mermaid
 flowchart LR
-    K["KP4 diputuskan"] --> SPEC["kl-api: spec 0.6.0 E60-E76"]
+    K["KPT-174..190 (selesai)"] --> SPEC["kl-api: spec 0.6.0 E60-E76"]
     K --> UX["kl-uiux: mockup H40-H58, W16-W17"]
     SPEC --> DB["kl-db: migration §5"]
     DB --> DOM["kl-api: domain/order.rs + uji"]
@@ -77,12 +81,14 @@ flowchart LR
     JOB --> C36["E30/E31 completion nyata (C3-06)"]
     UX --> MOB["kl-mobile: UI data palsu"]
     UX --> FSI["Purwarupa layar penuh di HP"]
-    TOK["Token login (KPT-119)"] --> API["Aktifkan E60-E76"]
+    TOK["Upgrade Laravel Rust 0.7.0 + token (KPT-172)"] --> P2["Endpoint pedagang 02a/02b + PLAN-03 Tahap B"]
+    P2 --> API["Aktifkan E60-E76 (04a)"]
     MOB --> API
     FSI --> API
     API --> LOC["Uji lokal ujung-ke-ujung (§11)"]
     LOC --> P7["PLAN-07"]
-    P7 --> M3(("M3 Pilot internal"))
+    P7 --> B["PLAN-04b"]
+    B --> M3(("M3 = MVP versi 1"))
 ```
 
 ---
@@ -101,7 +107,7 @@ Pesanan langsung adalah alur harian paling sering dan inti pilot M3. Tantangan u
 | UR-PSN-14 | Tawaran ambil sendiri | AT4-30..35 | 04b |
 | UR-PSN-15 | "Bisa antar sekarang" (sakelar di PLAN-02b) | AT4-11 | — |
 | UR-KAT-03 (C), BR-STK-02 | Potong/kembalikan stok | AT4-50..53 | 04b |
-| UR-AKN-06 (S) | Alamat favorit → "alamat terakhir" (KP4-08) | AT4-14 | 04b |
+| UR-AKN-06 (S) | Alamat favorit → "alamat terakhir" di HP (KPT-182) | AT4-14 | 04b |
 | UR-NTF-01, 03 | Push pesanan; layar penuh berbunyi | §8 | 04a |
 | UR-AMN-01, 05 | Rekam jejak pembeli; tingkat penyelesaian | AT4-60..66 | 04a |
 | BR-PSN-01..11, BR-STK-03, BR-AMN-06, 08, 09 | | §3 | |
@@ -126,14 +132,14 @@ Pesanan langsung adalah alur harian paling sering dan inti pilot M3. Tantangan u
 | L8 | Telepon/WA lawan transaksi dari pesanan aktif | 04a |
 | L9 | Rekam jejak pembeli di layar pesanan; tingkat penyelesaian pedagang (E30/E31, W05) | 04a |
 | L10 | Pengingat saat Berhenti Jualan dengan pesanan aktif (BP-03 Y7) | 04a |
-| L11 | Portal W16 daftar pesanan & W17 detail (hanya lihat) + kartu dashboard (KP4-10) | 04a |
-| L12 | Pengirim FCM (driver `fcm`) + driver `log` dan **mode polling** untuk uji lokal (§11, KP4-14) | 04a |
+| L11 | Portal W16 daftar pesanan & W17 detail (hanya lihat) + kartu dashboard (KPT-184) | 04a |
+| L12 | Pengirim FCM (driver `fcm`) + driver `log` dan **mode polling** untuk uji lokal (§11, KPT-188) | 04a |
 | L13 | Tawaran ambil sendiri + pesanan pengganti | 04b |
 | L14 | Potong/kembalikan stok bila hitung stok menyala | 04b |
-| L15 | Posisi pedagang di peta pembeli saat Sedang Diantar; geofence Mangkal dijeda selama mengantar (KP4-07) | 04b |
-| L16 | Pengingat "Pesanan ini sudah selesai?" (KP4-06) | 04b |
-| L17 | Tolak "Barangnya habis" + centang tandai Habis (KP4-09) | 04b |
-| L18 | Alamat antar terakhir disimpan di HP (KP4-08) | 04b |
+| L15 | Posisi pedagang di peta pembeli saat Sedang Diantar; geofence Mangkal dijeda selama mengantar (KPT-181) | 04b |
+| L16 | Pengingat "Pesanan ini sudah selesai?" (KPT-180) | 04b |
+| L17 | Tolak "Barangnya habis" + centang tandai Habis (KPT-183) | 04b |
+| L18 | Alamat antar terakhir disimpan di HP (KPT-182) | 04b |
 
 ### 2.2 Di luar lingkup
 
@@ -143,10 +149,10 @@ Pesanan langsung adalah alur harian paling sering dan inti pilot M3. Tantangan u
 | Open PO, pesanan REQUEST | PLAN-05, PLAN-06 (kolom `order_type` disiapkan) |
 | Laporan barang laris, omzet | PLAN-08 (data dari PLAN-04) |
 | Cari pesanan lintas lapak + export | PLAN-08 (W16 di sini hanya daftar & saring dasar) |
-| Admin mengubah status pesanan | Tidak di rilis 1 (KP4-10) |
+| Admin mengubah status pesanan | Tidak di rilis 1 (KPT-184) |
 | Pembayaran online, DP, komisi, voucher | Di luar lingkup (KPT-002, KPT-005) |
 | Chat | Tidak (KPT-008) |
-| Catatan per item ("tidak pedas"), varian/ukuran produk | Rilis 2 (cukup catatan pesanan, KP4-15) |
+| Catatan per item ("tidak pedas"), varian/ukuran produk | Rilis 2 (cukup catatan pesanan, KPT-189) |
 | Rating & ulasan | Rilis 2 |
 | Kurir pihak ketiga | Di luar lingkup |
 
@@ -189,8 +195,8 @@ Pesanan langsung adalah alur harian paling sering dan inti pilot M3. Tantangan u
 | ID | Aturan | Paket |
 |---|---|---|
 | AT4-01 | **Siapa boleh memesan:** token scope `pembeli`, akun tidak dinonaktifkan. Tamu mengisi keranjang di HP; ketuk *Pesan* → lembar "Masuk dulu" (H02·S) → kembali ke H43 dengan keranjang utuh (BP-05 gerbang login). **Pembeli tidak bisa memesan di lapaknya sendiri** (pemilik akun = pemilik lapak) → 422 "Tidak bisa memesan di lapak sendiri." | 04a |
-| AT4-02 | **Satu keranjang = satu lapak** (UR-PSN-01). Keranjang hanya di HP (tidak di server). Menambah produk lapak lain → dialog "Kosongkan keranjang {lapak A}?" [Kosongkan & tambah] [Batal]. Batas (konfigurasi teknis, KP4-12): maks. **20 jenis** produk, jumlah **1–99** per produk, total barang maks. **Rp1.000.000** | 04a |
-| AT4-03 | **Lapak bisa dipesan** bila: TERVERIFIKASI, akun pemilik aktif (AT3-01), `selling_status = BERJUALAN` (bukan ISTIRAHAT), **dan presence `LIVE`** (AT3-02: tidak tersembunyi BR-LOK-02/08). Lapak yang tersembunyi diperlakukan seperti tidak berjualan (KPT-122, **KP4-02**). Tidak memenuhi → 409 `LAPAK_TIDAK_MENERIMA` "Pedagang sedang tidak menerima pesanan." + app menawarkan kembali ke Detail Lapak. (Tawaran Open PO di BP-05 E0 aktif setelah PLAN-05, AT-27) | 04a |
+| AT4-02 | **Satu keranjang = satu lapak** (UR-PSN-01). Keranjang hanya di HP (tidak di server). Menambah produk lapak lain → dialog "Kosongkan keranjang {lapak A}?" [Kosongkan & tambah] [Batal]. Batas (konfigurasi teknis, KPT-186): maks. **20 jenis** produk, jumlah **1–99** per produk, total barang maks. **Rp1.000.000** | 04a |
+| AT4-03 | **Lapak bisa dipesan** bila: TERVERIFIKASI, akun pemilik aktif (AT3-01), `selling_status = BERJUALAN` (bukan ISTIRAHAT), **dan presence `LIVE`** (AT3-02: tidak tersembunyi BR-LOK-02/08). Lapak yang tersembunyi diperlakukan seperti tidak berjualan (KPT-122, **KPT-175**). Tidak memenuhi → 409 `LAPAK_TIDAK_MENERIMA` "Pedagang sedang tidak menerima pesanan." + app menawarkan kembali ke Detail Lapak. (Tawaran Open PO di BP-05 E0 aktif setelah PLAN-05, AT-27) | 04a |
 | AT4-04 | **Produk bisa dipesan** bila milik lapak itu, tidak dihapus, tidak disembunyikan Admin, `is_available = true`; bila hitung stok menyala: jumlah ≤ `stock_qty` (04b). Harga = harga katalog **saat dibuat** (disalin, AT2-07) | 04a/04b |
 | AT4-05 | **Batas menunggu:** jumlah pesanan pembeli berstatus MENUNGGU_KONFIRMASI (semua lapak) < `pesanan.maks_menunggu_per_pembeli` (3). Pesanan pengganti tidak menambah hitungan (menggantikan asalnya yang sudah DITOLAK, BR-PSN-11e). Lebih → 409 `BATAS_PESANAN_MENUNGGU` "Anda masih punya 3 pesanan menunggu jawaban. Tunggu jawabannya dulu." | 04a |
 | AT4-06 | **Pemeriksaan blokir** (global & oleh pedagang, BR-AMN-03/04) dipanggil di O1 lewat antarmuka C4-03; di PLAN-04 selalu "tidak diblokir", diisi PLAN-07 | 04a |
@@ -206,23 +212,23 @@ Pesanan langsung adalah alur harian paling sering dan inti pilot M3. Tantangan u
 | AT4-11 | ***Diantar*** **tampil dan diterima** hanya bila `delivery_enabled` **dan** `delivery_available_now` **dan** `selling_status = BERJUALAN` **dan** jarak titik antar ke posisi lapak saat ini (Keliling: posisi live terakhir; Mangkal: koordinat tempat) ≤ `delivery_radius_km` (null → `pesanan.radius_antar_default_km`). Jarak dihitung haversine di server dengan **titik antar persis**. E60 mengembalikan `delivery.available` + alasan; app **tidak menampilkan** pilihan Diantar bila tidak tersedia (BR-PSN-03), dan bila titik antar yang dipilih di luar radius menampilkan "Titik ini di luar jangkauan antar ({x} km). Pilih Ambil sendiri atau titik lain." Lolos pratinjau tetapi gagal saat kirim → 422 `ANTAR_TIDAK_TERSEDIA` | 04a |
 | AT4-12 | **Ongkir** = `delivery_fee` lapak **saat dibuat** (disalin), hanya untuk ANTAR; Ambil = Rp0. Total = Σ (harga × jumlah) + ongkir | 04a |
 | AT4-13 | **Titik antar** (UR-PSN-03, BR-PSN-09): pin di peta (awal = lokasi HP), **alamat** wajib 5–200 huruf (terisi dari geocoder HP, boleh diubah), **patokan** opsional ≤ 100, **catatan antar** opsional ≤ 200. Semua + koordinat + `delivery_distance_m` **disalin ke pesanan**; hanya terlihat pedagang pesanan itu & Admin (NFR-06). Koordinat titik antar **tidak dibulatkan** | 04a |
-| AT4-14 | **Alamat terakhir** (KP4-08): setelah pesanan Diantar terkirim, app menyimpan alamat + patokan + pin terakhir **hanya di HP** dan menawarkannya di checkout berikutnya ("Pakai alamat terakhir"). Tanpa tabel alamat di server di rilis 1 | 04b |
+| AT4-14 | **Alamat terakhir** (KPT-182): setelah pesanan Diantar terkirim, app menyimpan alamat + patokan + pin terakhir **hanya di HP** dan menawarkannya di checkout berikutnya ("Pakai alamat terakhir"). Tanpa tabel alamat di server di rilis 1 | 04b |
 | AT4-15 | **Pembayaran tunai/transfer langsung saat serah terima (COD)**; `payment_method = COD` satu-satunya nilai. Ringkasan menulis "Bayar ke pedagang saat barang diterima". Tidak ada pembayaran online (KPT-002) | 04a |
-| AT4-16 | **Catatan pesanan** (KP4-15): satu isian opsional ≤ 200 huruf untuk pedagang ("Sambal dipisah"), untuk Ambil maupun Antar; tampil di layar penuh & kartu (1 baris) | 04a |
+| AT4-16 | **Catatan pesanan** (KPT-189): satu isian opsional ≤ 200 huruf untuk pedagang ("Sambal dipisah"), untuk Ambil maupun Antar; tampil di layar penuh & kartu (1 baris) | 04a |
 
 ### 3.4 Aturan turunan — respons & pengerjaan pedagang
 
 | ID | Aturan | Paket |
 |---|---|---|
 | AT4-20 | **Tenggat respons** `response_deadline_at = created_at + pesanan.batas_respons_menit` **disimpan** (AT-10). J4-01 tiap menit memindahkan yang lewat ke KEDALUWARSA (O9). **Pemeriksaan malas:** setiap baca/tulis pesanan yang `now ≥ response_deadline_at` dan masih MENUNGGU diperlakukan KEDALUWARSA saat itu juga (transisi dijalankan dalam transaksi yang sama), sehingga Terima setelah tenggat → 409 `PESANAN_KEDALUWARSA` "Waktu menjawab sudah habis." walau job belum jalan. Kedaluwarsa tidak memengaruhi tingkat penyelesaian (BR-PSN-02) | 04a |
-| AT4-21 | **Terima (O5)** satu ketukan, tanpa dialog. → DIPROSES ("Sedang Disiapkan"), `accepted_at`, potong stok bila hitung stok (AT4-50). Boleh juga saat pedagang ISTIRAHAT/OFFLINE selama tenggat belum lewat (**KP4-03**) | 04a |
+| AT4-21 | **Terima (O5)** satu ketukan, tanpa dialog. → DIPROSES ("Sedang Disiapkan"), `accepted_at`, potong stok bila hitung stok (AT4-50). Boleh juga saat pedagang ISTIRAHAT/OFFLINE selama tenggat belum lewat (**KPT-176**; STATUS_FLOW v1.5 catatan O5) | 04a |
 | AT4-22 | **Layar penuh ditutup X** (BR-PSN-10): tidak mengubah status; bunyi berhenti; hitung mundur tetap; kartu tetap di antrian. App memanggil E76 `seen` saat layar penuh/kartu pertama kali tampil (bukti "sudah dilihat", menghentikan dering di HP lain pedagang yang sama) | 04a |
 | AT4-23 | **Tolak (O7):** lembar alasan satu ketukan dari grup `PESANAN_TOLAK` (E16, `applies_to` disaring: `TIDAK_BISA_ANTAR` hanya untuk ANTAR). Tanpa isian teks. Tidak memengaruhi tingkat penyelesaian | 04a |
 | AT4-24 | **Batal oleh pembeli (O8)** hanya saat MENUNGGU; satu dialog konfirmasi, tanpa alasan wajib. Setelah diterima, halaman pesanan pembeli menampilkan "Pesanan sudah diterima pedagang. Untuk membatalkan, hubungi pedagang." + tombol Telepon/WA (BR-PSN-05). Batal bersamaan dengan Terima: yang tercatat lebih dulu menang; yang kalah mendapat 409 `TRANSISI_TIDAK_SAH` + status terbaru | 04a |
 | AT4-25 | **Siap Diambil (O13)** hanya AMBIL; **Antar Sekarang (O14)** hanya ANTAR. Tombol yang tampil hanya yang sesuai metode (`next_actions`) | 04a |
 | AT4-26 | **Selesai (O15)** dari DIPROSES / SIAP_DIAMBIL / SEDANG_DIANTAR, satu ketukan tanpa dialog (BR-PSN-08). Hanya pedagang (KPT-011). Tombol *Batal* (undo) 5 detik di app sebelum perintah dikirim, karena Selesai tidak bisa dibalik | 04a |
 | AT4-27 | ***Tidak Datang*** **(O16, AMBIL)** aktif bila `now ≥ no_show_allowed_at` (= `ready_at + pesanan.tunggu_ambil_menit`, disimpan saat O13); sebelumnya tombol tampil abu-abu "Bisa ditekan pukul {HH.mm}" dan API 409 `BELUM_WAKTUNYA`. ***Tidak Ditemui*** **(O16, ANTAR)** aktif sejak SEDANG_DIANTAR. Keduanya satu dialog konfirmasi ("Pembeli tidak datang? Pesanan akan ditandai gagal."), mengirim posisi HP; posisi tidak ada (GPS mati) **tetap boleh** dan ditandai "tanpa posisi" untuk Admin (PR-05). Efek: GAGAL, kembalikan stok (04b), `no_show_dispute_until = now + amn.batas_sanggah_jam` (C4-01) | 04a |
-| AT4-28 | **Batalkan pesanan oleh pedagang (O12)**: tautan kecil di kartu/detail DIPROSES → lembar alasan grup `PESANAN_BATAL` (§5.3) satu ketukan. `PERMINTAAN_PEMBELI` ("Pembeli minta batal") tidak menurunkan tingkat penyelesaian; alasan lain menurunkan. **KP4-04b:** usulan memperluas O12 ke SIAP_DIAMBIL / SEDANG_DIANTAR (pembeli menelepon minta batal setelah disiapkan) — perubahan transisi STATUS_FLOW, lihat §4.2 | 04a |
+| AT4-28 | **Batalkan pesanan oleh pedagang (O12)** dari **DIPROSES, SIAP_DIAMBIL, atau SEDANG_DIANTAR** (**KPT-178**, STATUS_FLOW v1.5 — perluasan transisi, bukan status baru; mis. pembeli menelepon minta batal setelah pesanan disiapkan / dalam perjalanan): tautan kecil "Batalkan pesanan" di kartu/detail ketiga status itu → lembar alasan grup `PESANAN_BATAL` (§5.3) satu ketukan. `PERMINTAAN_PEMBELI` ("Pembeli minta batal") tidak menurunkan tingkat penyelesaian; alasan lain menurunkan. Efek sama dari ketiga status: kembalikan stok (04b), hapus posisi antar bila ada (AT4-40), push ke pembeli | 04a |
 | AT4-29 | **Transisi sah & idempoten:** semua perintah pedagang lewat E73 `action`; hanya aksi di `next_actions` yang diterima, selain itu 409 `TRANSISI_TIDAK_SAH` + pesanan terbaru. Aksi yang tujuan-nya sudah tercapai (ketuk ganda, aksi diulang otomatis) → 200 keadaan sekarang (NFR-04). Kunci baris (`SELECT … FOR UPDATE`) per pesanan | 04a |
 
 ### 3.5 Aturan turunan — tawaran ambil sendiri [04b]
@@ -242,7 +248,7 @@ Pesanan langsung adalah alur harian paling sering dan inti pilot M3. Tantangan u
 |---|---|
 | AT4-40 | Saat SEDANG_DIANTAR, app Pedagang mengirim posisi lewat **E74** tiap `lokasi.interval_kirim_detik` (atau ≥ `lokasi.jarak_kirim_meter`), memakai foreground service `kl_sesi` yang sama (teks "Sedang mengantar pesanan"). Hanya titik terakhir disimpan (`tbr_order_courier_positions`, satu baris per pesanan), dihapus saat pesanan final. Tanpa riwayat jejak (NFR-06) |
 | AT4-41 | Pembeli pemilik pesanan melihat posisi itu di H46 (polling 15 dtk saat layar terbuka, AT4-72); titik > 5 menit tidak ditampilkan ("Posisi pedagang belum tersedia"), tanpa penanda usang (R3) |
-| AT4-42 | **Mode Mangkal saat mengantar (KP4-07):** selama ada pesanan SEDANG_DIANTAR, geofence keluar **tidak** memicu "Anda pindah tempat?" dan tidak mengisi `left_spot_at`; pin lapak tetap di tempat mangkal bagi pembeli lain. Setelah pesanan antar terakhir final, pemeriksaan geofence normal dilanjutkan setelah jeda 10 menit (konfigurasi teknis) agar pedagang sempat kembali. E24 menolak `GEOFENCE_KELUAR` selama jeda itu tanpa error (`accepted: false`) |
+| AT4-42 | **Mode Mangkal saat mengantar (KPT-181):** selama ada pesanan SEDANG_DIANTAR, geofence keluar **tidak** memicu "Anda pindah tempat?" dan tidak mengisi `left_spot_at`; pin lapak tetap di tempat mangkal bagi pembeli lain. Setelah pesanan antar terakhir final, pemeriksaan geofence normal dilanjutkan setelah jeda 10 menit (konfigurasi teknis) agar pedagang sempat kembali. E24 menolak `GEOFENCE_KELUAR` selama jeda itu tanpa error (`accepted: false`) |
 
 ### 3.7 Aturan turunan — stok [04b] (fitur pertama yang dipotong, KPT-013)
 
@@ -252,7 +258,7 @@ Pesanan langsung adalah alur harian paling sering dan inti pilot M3. Tantangan u
 | AT4-51 | **Kembalikan** saat O12 dan O16 untuk item `stock_deducted`; stok > 0 lagi → Tersedia otomatis **hanya bila** produk Habis karena stok 0 (bukan digeser Habis manual) — kl-db menambah penanda `auto_unavailable_at` atau setara pada produk |
 | AT4-52 | Pembeli tidak pernah melihat angka stok. Pesan melebihi stok (pratinjau/kirim) → 422 `errors.items` "Jumlah {produk} melebihi yang tersedia. Kurangi jumlahnya." tanpa angka |
 | AT4-53 | Pesanan yang tidak diterima (DITOLAK, DIBATALKAN O8, KEDALUWARSA) tidak pernah menyentuh stok |
-| AT4-54 | **Tolak "Barangnya habis" (KP4-09):** lembar tolak menampilkan daftar produk pesanan dengan centang "Tandai Habis juga" (default tercentang semua); satu ketukan Tolak menjalankan O7 + E43 untuk produk tercentang |
+| AT4-54 | **Tolak "Barangnya habis" (KPT-183):** lembar tolak menampilkan daftar produk pesanan dengan centang "Tandai Habis juga" (default tercentang semua); satu ketukan Tolak menjalankan O7 + E43 untuk produk tercentang |
 
 ### 3.8 Aturan turunan — rekam jejak & tingkat penyelesaian
 
@@ -260,8 +266,8 @@ Pesanan langsung adalah alur harian paling sering dan inti pilot M3. Tantangan u
 |---|---|
 | AT4-60 | **Rekam jejak pembeli** (UR-AMN-01) tampil di layar penuh, kartu antrian, dan detail: **nama** pembeli, "Pembeli baru" bila belum punya pesanan SELESAI, selain itu "{n} pesanan selesai"; "{m}× tidak datang" (tanda berlaku 30 hari; di PLAN-04 = GAGAL yang sudah lewat `no_show_dispute_until`, PLAN-07 menyempurnakan lewat C4-02); "Sudah {k}× belanja di lapak Anda" bila k ≥ 1; "Bergabung {bulan tahun}" |
 | AT4-61 | Rekam jejak **disalin** ke pesanan saat dibuat (`buyer_record` jsonb) sebagai bukti BR-AMN-09; layar pedagang memakai salinan itu (tidak berubah selama pesanan berjalan) |
-| AT4-62 | **Privasi (NFR-06, KP4-05):** nomor HP lawan transaksi hanya keluar di detail pesanan **aktif** (MENUNGGU_KONFIRMASI, DIPROSES, SIAP_DIAMBIL, SEDANG_DIANTAR) sebagai `contact` (telepon + tautan WA "Halo, saya {nama} soal pesanan {kode} di KAKI LIMA."). Setelah final `contact = null`. Kontak di pesanan aktif **selalu ada** walau `show_contact = false` (BR-AKN-03) |
-| AT4-63 | **Tingkat penyelesaian** (BR-AMN-06, **KP4-04**): pembilang = pesanan **diterima** (O5) yang berakhir SELESAI; penyebut = pesanan diterima yang sudah **final** dalam 30 hari terakhir (menurut waktu final, zona lapak), **tidak termasuk**: (a) DIBATALKAN O12 alasan `PERMINTAAN_PEMBELI`; (b) GAGAL karena pembeli tidak datang, **kecuali** tandanya dihapus Admin setelah sanggah (PLAN-07) — saat itu dihitung sebagai kegagalan pedagang. Pesanan yang masih berjalan tidak dihitung. DITOLAK, KEDALUWARSA, DIBATALKAN O8 tidak pernah dihitung |
+| AT4-62 | **Privasi (NFR-06, KPT-179):** nomor HP lawan transaksi hanya keluar di detail pesanan **aktif** (MENUNGGU_KONFIRMASI, DIPROSES, SIAP_DIAMBIL, SEDANG_DIANTAR) sebagai `contact` (telepon + tautan WA "Halo, saya {nama} soal pesanan {kode} di KAKI LIMA."). Setelah final `contact = null`. Kontak di pesanan aktif **selalu ada** walau `show_contact = false` (BR-AKN-03) |
+| AT4-63 | **Tingkat penyelesaian** (BR-AMN-06, **KPT-177**): pembilang = pesanan **diterima** (O5) yang berakhir SELESAI; penyebut = pesanan diterima yang sudah **final** dalam 30 hari terakhir (menurut waktu final, zona lapak), **tidak termasuk**: (a) DIBATALKAN O12 alasan `PERMINTAAN_PEMBELI`; (b) GAGAL karena pembeli tidak datang, **kecuali** tandanya dihapus Admin setelah sanggah (PLAN-07) — saat itu dihitung sebagai kegagalan pedagang. Pesanan yang masih berjalan tidak dihitung. DITOLAK, KEDALUWARSA, DIBATALKAN O8 tidak pernah dihitung |
 | AT4-64 | **Ambang tampil:** jumlah pesanan diterima **sepanjang waktu** < `amn.tampil_penyelesaian_min_pesanan` → "Pedagang baru". Bila penyebut 30 hari < ambang tetapi total sudah cukup → persen dari **ambang-terakhir** pesanan diterima yang final (BR-AMN-06 kalimat terakhir). Persen dibulatkan ke bawah ke bilangan bulat |
 | AT4-65 | **Penyimpanan (C3-06):** kolom ringkasan di `tbm_seller_profiles` (§5.2) diperbarui dalam transaksi setiap pesanan final + J4-03 harian (jendela 30 hari bergeser). E30/E31 membaca kolom itu (tanpa menghitung dari pesanan per permintaan) |
 | AT4-66 | E30/E31 `completion` kini terisi: `{is_new:false, percent:95, orders:40, label:"95% pesanan selesai"}`; `orders` = penyebut yang dipakai. Perubahan perilaku, bukan bentuk (spec 0.4.0 field sudah ada) |
@@ -276,7 +282,7 @@ Pesanan langsung adalah alur harian paling sering dan inti pilot M3. Tantangan u
 | AT4-73 | **Kode pesanan** pendek untuk telepon/Admin, mis. `KL-7F3K2A` (6 karakter acak, tanpa huruf mirip 0/O/1/I), unik; id angka tetap dipakai di API |
 | AT4-74 | **Nonaktif:** pedagang dinonaktifkan (V6) atau akun dinonaktifkan (AT-08) saat ada pesanan — pesanan aktif tetap bisa diselesaikan (BR-AKN-02); pesanan MENUNGGU dibiarkan sampai dijawab/kedaluwarsa. Akun pembeli dinonaktifkan: pesanannya tetap berjalan di sisi pedagang; `contact` pembeli tetap ada selama aktif |
 | AT4-75 | **Berhenti Jualan dengan pesanan aktif** (BP-03 Y7): ketuk Berhenti → bila E21 `orders.active_count > 0`, lembar H58 "Masih ada {n} pesanan belum selesai" [Lihat pesanan] [Tetap Berhenti]; tanpa pesanan aktif tetap 1 ketukan tanpa dialog (KPT-162). Berhenti tidak mengubah pesanan apa pun |
-| AT4-76 | **Pengingat "Pesanan ini sudah selesai?"** (KP4-06, 04b): pesanan LANGSUNG masih DIPROSES/SIAP_DIAMBIL/SEDANG_DIANTAR `pesanan.tanya_selesai_menit` setelah `accepted_at` → push `PESANAN_TANYA_SELESAI` [Sudah Selesai] [Tidak Datang] (Tidak Datang hanya bila AT4-27 terpenuhi). Sekali per pesanan. Tanpa perubahan status otomatis (Q12, PR-05; pola BR-PO-09) |
+| AT4-76 | **Pengingat "Pesanan ini sudah selesai?"** (KPT-180, 04b): pesanan LANGSUNG masih DIPROSES/SIAP_DIAMBIL/SEDANG_DIANTAR `pesanan.tanya_selesai_menit` setelah `accepted_at` → push `PESANAN_TANYA_SELESAI` [Sudah Selesai] [Tidak Datang] (Tidak Datang hanya bila AT4-27 terpenuhi). Sekali per pesanan. Tanpa perubahan status otomatis (Q12, PR-05; pola BR-PO-09) |
 | AT4-80 | **AT-27:** tombol Open PO, request barang, Laporkan Masalah, sanggah, dan Blokir pembeli **tidak ditampilkan** sampai plan pemiliknya selesai |
 
 ### 3.10 Angka yang dipakai
@@ -290,9 +296,9 @@ Pesanan langsung adalah alur harian paling sering dan inti pilot M3. Tantangan u
 | `pesanan.radius_antar_default_km` | 2 | AT4-11 | Saat pratinjau/O1 |
 | `amn.tampil_penyelesaian_min_pesanan` | 10 | AT4-64 | Saat hitung |
 | `amn.batas_sanggah_jam` | 24 | AT4-27 (simpan batas sanggah) | Saat O16, disimpan |
-| **`pesanan.tanya_selesai_menit`** *(usulan baru, KP4-06)* | 120 (30–360, step 30) | AT4-76 | Saat O5, disimpan sebagai `finish_prompt_at` |
+| **`pesanan.tanya_selesai_menit`** *(baru, KPT-180 — parameter ke-40)* | 120 (30–360, step 30) | AT4-76 | Saat O5, disimpan sebagai `finish_prompt_at` |
 
-Konfigurasi teknis (`.env`, bukan W09): maks. 20 jenis / jumlah 99 / total Rp1.000.000 (KP4-12), 20 pesanan per jam per pembeli, polling 10 dtk, jeda geofence setelah antar 10 mnt, undo Selesai 5 dtk (app), retensi alamat & posisi 90 hari (KP4-13).
+Konfigurasi teknis (`.env`, bukan W09): maks. 20 jenis / jumlah 99 / total Rp1.000.000 (KPT-186), 20 pesanan per jam per pembeli, polling 10 dtk, jeda geofence setelah antar 10 mnt, undo Selesai 5 dtk (app), retensi alamat & posisi 90 hari (KPT-187).
 
 ---
 
@@ -300,7 +306,7 @@ Konfigurasi teknis (`.env`, bukan W09): maks. 20 jenis / jumlah 99 / total Rp1.0
 
 ### 4.1 Status — tidak ada status baru
 
-PLAN-04 memakai STATUS_FLOW §1 untuk `order_type = LANGSUNG`: transisi **O1, O5, O7, O8, O9, O12, O13, O14, O15, O16** apa adanya. Yang ditambah plan ini hanya **atribut** (bukan status): `response_deadline_at`, `no_show_allowed_at`, `no_show_dispute_until`, `pickup_offer_expires_at`, `pickup_offer_declined_at`, `replaces_order_id`/`replaced_by_order_id` (sudah disebut STATUS_FLOW §1 catatan v1.3), `finish_prompt_at`, `seen_by_seller_at`. Label & warna: STATUS_FLOW §6.
+PLAN-04 memakai STATUS_FLOW §1 (v1.5) untuk `order_type = LANGSUNG`: transisi **O1, O5, O7, O8, O9, O12, O13, O14, O15, O16**; O12 kini juga dari SIAP_DIAMBIL / SEDANG_DIANTAR (KPT-178). Yang ditambah plan ini hanya **atribut** (bukan status): `response_deadline_at`, `no_show_allowed_at`, `no_show_dispute_until`, `pickup_offer_expires_at`, `pickup_offer_declined_at`, `replaces_order_id`/`replaced_by_order_id` (sudah disebut STATUS_FLOW §1 catatan v1.3), `finish_prompt_at`, `seen_by_seller_at`. Label & warna: STATUS_FLOW §6.
 
 ```mermaid
 stateDiagram-v2
@@ -313,6 +319,8 @@ stateDiagram-v2
     DIPROSES --> SEDANG_DIANTAR : O14 Antar Sekarang (ANTAR)
     DIPROSES --> SELESAI : O15 langsung Selesai
     DIPROSES --> DIBATALKAN : O12 Batalkan + alasan
+    SIAP_DIAMBIL --> DIBATALKAN : O12 (KPT-178)
+    SEDANG_DIANTAR --> DIBATALKAN : O12 (KPT-178)
     SIAP_DIAMBIL --> SELESAI : O15
     SEDANG_DIANTAR --> SELESAI : O15
     SIAP_DIAMBIL --> GAGAL : O16 Tidak Datang (setelah 30 menit)
@@ -326,22 +334,22 @@ stateDiagram-v2
 | O7 | Pedagang | E73 `REJECT` + `reason_code` (+ `mark_unavailable_product_ids`) | Tawaran (AT4-30), tandai Habis (AT4-54) |
 | O8 | Pembeli | E64 | Data-message penutup dering ke pedagang (§8) |
 | O9 | Sistem | J4-01 / pemeriksaan malas | Push ke pembeli & kotak notifikasi pedagang |
-| O12 | Pedagang | E73 `CANCEL` + `reason_code` | Kembalikan stok |
+| O12 | Pedagang | E73 `CANCEL` + `reason_code` (dari DIPROSES / SIAP_DIAMBIL / SEDANG_DIANTAR) | Kembalikan stok; hapus posisi antar bila ada |
 | O13 | Pedagang | E73 `READY` | `ready_at`, `no_show_allowed_at` |
 | O14 | Pedagang | E73 `DELIVER` | Mulai kirim posisi E74 (04b), jeda geofence |
 | O15 | Pedagang | E73 `COMPLETE` | Hapus posisi antar; perbarui penyelesaian |
 | O16 | Pedagang | E73 `NO_SHOW` | `no_show_dispute_until`; kembalikan stok |
 
-### 4.2 Hal yang menyentuh STATUS_FLOW — **ditandai sebagai keputusan**
+### 4.2 Hal yang menyentuh STATUS_FLOW — **diputuskan, diterapkan di STATUS_FLOW v1.5**
 
-Tidak ada status baru. Empat butir di bawah mengubah/menjelaskan **tafsiran** STATUS_FLOW §1 sehingga perlu keputusan pemilik; STATUS_FLOW **belum diubah** — kl-system-analyst memperbaruinya menjadi v1.5 setelah KP4 diputuskan.
+Tidak ada status baru. Empat butir di bawah mengubah/menjelaskan **tafsiran** STATUS_FLOW §1; semuanya sudah diputuskan (2027-01-02) dan ditulis di [STATUS_FLOW v1.5](../bpmn/STATUS_FLOW.md).
 
-| # | Butir | Usulan | KP | Bila disetujui, yang diubah |
-|---|---|---|---|---|
-| SF4-1 | O5 saat pedagang ISTIRAHAT/OFFLINE | Boleh selama tenggat belum lewat (syarat O5 memang tidak menyebut BERJUALAN) | KP4-03 | Catatan di O5 & S2/S4 |
-| SF4-2 | O12 diperluas ke **SIAP_DIAMBIL** dan **SEDANG_DIANTAR** (pembeli menelepon minta batal setelah disiapkan/dalam perjalanan). Tanpa ini pedagang terpaksa menunggu 30 menit lalu menandai *Tidak Datang* — menghukum pembeli yang jujur memberi tahu | **Setujui** perluasan transisi (bukan status baru) | KP4-04b | Diagram §1 + baris O12 "DIPROSES / SIAP_DIAMBIL / SEDANG_DIANTAR" |
-| SF4-3 | Efek O16 pada tingkat penyelesaian: tidak dihitung kecuali tanda dihapus Admin | Tafsiran BR-AMN-06 | KP4-04 | Catatan O16 + BR-AMN-06 di USER_REQUIREMENTS |
-| SF4-4 | O9 dijalankan juga oleh pemeriksaan malas (bukan hanya timer) | Teknis, tanpa keputusan | — | Catatan O9 |
+| # | Keputusan | KPT | Diterapkan di STATUS_FLOW v1.5 |
+|---|---|---|---|
+| SF4-1 | O5 boleh saat pedagang ISTIRAHAT/OFFLINE selama tenggat belum lewat (syarat O5 memang tidak menyebut BERJUALAN); Istirahat/Berhenti hanya menahan pesanan **baru** | KPT-176 | Catatan O5, S2, S4 |
+| SF4-2 | O12 diperluas ke **SIAP_DIAMBIL** dan **SEDANG_DIANTAR** (pembeli menelepon minta batal setelah disiapkan/dalam perjalanan), agar pembeli yang jujur memberi tahu tidak ditandai *Tidak Datang*. Perluasan transisi, bukan status baru | KPT-178 | Diagram §1 + baris O12 "DIPROSES / SIAP_DIAMBIL / SEDANG_DIANTAR" |
+| SF4-3 | Efek O16 pada tingkat penyelesaian: GAGAL karena pembeli tidak datang tidak dihitung, kecuali tandanya dihapus Admin | KPT-177 | Catatan O16; BR-AMN-06 di USER_REQUIREMENTS |
+| SF4-4 | O9 dijalankan juga oleh pemeriksaan malas (bukan hanya timer) | — (teknis, AT4-20) | Catatan O9 |
 
 ### 4.3 Pemesanan (pembeli → pedagang)
 
@@ -373,11 +381,11 @@ sequenceDiagram
 
 ### 4.4 Serah terima (SP-01)
 
-SP-01 berlaku apa adanya. Catatan PLAN-04: pengingat "Sudah selesai?" SP-01 (TMQ) untuk Open PO; untuk pesanan langsung dipakai AT4-76 (KP4-06). Sanggah (C2 → BP-10) aktif di PLAN-07; sebelum itu notifikasi *Tidak Datang* tanpa tombol sanggah (AT-27).
+SP-01 berlaku dengan catatan PLAN-04: pengingat "Sudah selesai?" SP-01 (TMQ) untuk Open PO; untuk pesanan langsung dipakai AT4-76 (KPT-180). Pedagang boleh **Batalkan pesanan** dari Siap Diambil / Sedang Diantar (O12, KPT-178). Sanggah (C2 → BP-10) aktif di PLAN-07; sebelum itu notifikasi *Tidak Datang* tanpa tombol sanggah (AT-27).
 
 ### 4.5 BPMN
 
-BP-05 v1.3 dan SP-01 tetap berlaku; alur tidak berubah. Setelah KP4 diputuskan, catatan yang ditambahkan ke BP-05: lapak tersembunyi = tidak bisa dipesan (KP4-02), pratinjau sebelum kirim + `BARANG_BERUBAH` (AT4-07), tolak "Barangnya habis" + tandai Habis (KP4-09), pengingat "Sudah selesai?" (KP4-06); ke SP-01: O12 dari SIAP_DIAMBIL/SEDANG_DIANTAR bila KP4-04b disetujui; ke BP-03: H58 (AT4-75) dan jeda geofence saat mengantar (AT4-42).
+BP-05 v1.3 dan SP-01 tetap berlaku; alur utama tidak berubah. Catatan keputusan **sudah ditambahkan (2027-01-02)**: ke [BP-05](../bpmn/BP-05-pesanan-langsung.md) — lapak tersembunyi = tidak bisa dipesan (KPT-175), pratinjau sebelum kirim + `BARANG_BERUBAH` (AT4-07), Terima saat Istirahat/Berhenti (KPT-176), tolak "Barangnya habis" + tandai Habis (KPT-183), pengingat "Sudah selesai?" (KPT-180), Batalkan dari Siap Diambil / Sedang Diantar (KPT-178); ke [SP-01](../bpmn/SP-01-serah-terima.md) — O12 dari SIAP_DIAMBIL/SEDANG_DIANTAR (KPT-178) dan pengingat AT4-76; ke [BP-03](../bpmn/BP-03-sesi-berjualan.md) — H58 (AT4-75) dan jeda geofence saat mengantar (AT4-42, KPT-181).
 
 ---
 
@@ -476,9 +484,9 @@ Index `(order_id, created_at)`.
 
 ### 5.3 Data master
 
-Seed `tbm_reason_options` grup baru **`PESANAN_BATAL`** (pedagang, O12; usulan label, KP4-11): `PERMINTAAN_PEMBELI` "Pembeli minta batal" (tidak menurunkan penyelesaian), `BAHAN_HABIS` "Bahan/barang habis", `TIDAK_SEMPAT` "Tidak sempat membuat", `TIDAK_BISA_ANTAR` "Tidak bisa mengantar" (`applies_to = ANTAR`), `LAINNYA` "Lainnya". Grup `PESANAN_TOLAK` yang sudah ada dikonfirmasi apa adanya (PLAN-01 §6.4 "usulan" → final).
+Seed `tbm_reason_options` grup baru **`PESANAN_BATAL`** (pedagang, O12; label final, KPT-185): `PERMINTAAN_PEMBELI` "Pembeli minta batal" (tidak menurunkan penyelesaian), `BAHAN_HABIS` "Bahan/barang habis", `TIDAK_SEMPAT` "Tidak sempat membuat", `TIDAK_BISA_ANTAR` "Tidak bisa mengantar" (`applies_to = ANTAR`), `LAINNYA` "Lainnya". Grup `PESANAN_TOLAK` yang sudah ada dikonfirmasi apa adanya (PLAN-01 §6.4 → final, KPT-185).
 
-**Parameter baru (KP4-06):** `pesanan.tanya_selesai_menit` INT menit, awal 120, 30–360 step 30, tidak publik → total 40 parameter; `params.rs` CATALOG + seed + label W09 ("Tanya pedagang apakah pesanan sudah selesai setelah … menit").
+**Parameter baru (KPT-180):** `pesanan.tanya_selesai_menit` INT menit, awal 120, 30–360 step 30, tidak publik → total 40 parameter; `params.rs` CATALOG + seed + label W09 ("Tanya pedagang apakah pesanan sudah selesai setelah … menit").
 
 ### 5.4 Relasi
 
@@ -518,7 +526,7 @@ erDiagram
 
 ## 6. Portal Admin (untuk kl-web & kl-uiux-expert)
 
-Sesi cookie Admin; semua Admin boleh melihat; **tidak ada aksi ubah pesanan** (KP4-10). Waktu dalam zona lapak berlabel. Menu baru **Pesanan** (AT-27/KPT-111: muncul di plan ini).
+Sesi cookie Admin; semua Admin boleh melihat; **tidak ada aksi ubah pesanan** (KPT-184; W16/W17 ditarik dari PLAN-08). Waktu dalam zona lapak berlabel. Menu baru **Pesanan** (AT-27/KPT-111: muncul di plan ini).
 
 | # | Halaman | Path | Isi | Paket |
 |---|---|---|---|---|
@@ -530,14 +538,14 @@ Sesi cookie Admin; semua Admin boleh melihat; **tidak ada aksi ubah pesanan** (K
 
 ---
 
-## 7. Kontrak API (usulan untuk kl-api — tulis di `openapi.yaml` dulu, usulan versi 0.6.0)
+## 7. Kontrak API (untuk kl-api — tulis di `openapi.yaml` dulu, versi spec 0.6.0)
 
 ### 7.1 Konvensi
 
 | Hal | Ketentuan |
 |---|---|
 | Tag baru | `Pesanan` (app Pembeli) dan `Pesanan Lapak` (app Pedagang) |
-| Akses | E60–E66 Bearer scope `pembeli`; E70–E76 scope `pedagang`; scope salah → 403 `TIDAK_DIIZINKAN`. **Semua butuh token (KPT-119)** |
+| Akses | E60–E66 Bearer scope `pembeli`; E70–E76 scope `pedagang`; scope salah → 403 `TIDAK_DIIZINKAN`. **Semua butuh token** (Personal Access Token resmi Laravel Rust 0.7.0, KPT-172) |
 | Kepemilikan | Pesanan milik orang/lapak lain → 404 `TIDAK_DITEMUKAN` |
 | Waktu | Offset zona lapak + `timezone` + `timezone_label` |
 | Cache | Semua `Cache-Control: no-store` |
@@ -694,7 +702,7 @@ Request `{ "action": "REJECT", "reason_code": "BARANG_HABIS", "mark_unavailable_
 | `READY` / `DELIVER` | — | metode salah → 409 `TRANSISI_TIDAK_SAH` |
 | `COMPLETE` | — | |
 | `NO_SHOW` | — (`lat/lng` dianjurkan) | AMBIL sebelum `no_show_allowed_at` → 409 `BELUM_WAKTUNYA` "Tombol Tidak Datang bisa ditekan pukul {HH.mm}." |
-| `CANCEL` | `reason_code` (`PESANAN_BATAL`) | dari DIPROSES (dan SIAP_DIAMBIL/SEDANG_DIANTAR bila KP4-04b disetujui) |
+| `CANCEL` | `reason_code` (`PESANAN_BATAL`) | dari DIPROSES, SIAP_DIAMBIL, atau SEDANG_DIANTAR (KPT-178); `next_actions` memuat `CANCEL` di ketiga status |
 
 Respons 200 = `Order` terbaru. 409 `TRANSISI_TIDAK_SAH` + `data` pesanan terbaru; 422 `errors.reason_code` "Pilih alasan."
 
@@ -749,7 +757,7 @@ Mengikuti PLAN-01 §7.3: setiap push disimpan di `tbr_notifications` (app tujuan
 | J4-01 | `pesanan:kedaluwarsa` — MENUNGGU dengan `response_deadline_at ≤ now` → O9 (SISTEM) + push | Tiap menit | Ya: `UPDATE … WHERE status = 'MENUNGGU_KONFIRMASI'` + kunci baris; yang sudah diproses pemeriksaan malas dilewati |
 | J4-02 | `pesanan:tanya-selesai` [04b] — `finish_prompt_at ≤ now`, `finish_prompted_at` kosong, status masih aktif → push, isi `finish_prompted_at` | Tiap menit | Ya |
 | J4-03 | `pesanan:hitung-penyelesaian` — hitung ulang kolom §5.2 untuk lapak yang punya pesanan final dalam 31 hari | Harian 17.30 UTC (± 00.30 WIB) | Ya |
-| J4-04 | `pesanan:bersih-data-pribadi` — pesanan final > 90 hari: kosongkan `delivery_lat/lng`, `delivery_note`, `seller_lat/lng`, posisi di riwayat status; alamat diringkas ke kelurahan (KP4-13). Dilewati bila PLAN-07 menandai ada laporan terbuka | Harian 19.00 UTC | Ya |
+| J4-04 | `pesanan:bersih-data-pribadi` — pesanan final > 90 hari: kosongkan `delivery_lat/lng`, `delivery_note`, `seller_lat/lng`, posisi di riwayat status; alamat diringkas ke kelurahan (KPT-187). Dilewati bila PLAN-07 menandai ada laporan terbuka | Harian 19.00 UTC | Ya |
 | J4-05 | `pesanan:periksa-yatim` — baris `tbr_order_courier_positions` untuk pesanan final → hapus | Tiap 15 menit | Ya |
 
 ---
@@ -779,10 +787,10 @@ DESIGN_SYSTEM v2.3. Pedagang: satu pertanyaan per layar/lembar, tombol ≥ 56 dp
 | # | Layar | Isi minimal | Paket |
 |---|---|---|---|
 | H50 | **Layar penuh pesanan baru** | Latar oranye penuh, judul "Pesanan baru!", **hitung mundur besar**, rekam jejak pembeli (satu baris berikon), isi (maks. 4 baris + "dan 2 lainnya"), **total besar**, cara terima ("Ambil sendiri · 180 m" / "Diantar · 820 m" + alamat 2 baris + patokan), catatan; tombol **Tolak** (kiri, garis) dan **Terima** (kanan, hijau, 72 dp, lebar 60 %); X di pojok "Pesanan tetap ada di Beranda"; "Pengganti pesanan diantar tadi" bila pengganti; tampil di atas layar kunci | 04a |
-| H51 = H07 *(diubah)* | Beranda + antrian | Di bawah kartu sesi: **antrian** (UR-PSN-12) — kartu Menunggu (kuning, hitung mundur, [Tolak] [Terima]) lalu kartu aktif (satu tombol langkah berikutnya + tautan kecil "Batalkan pesanan" di Sedang Disiapkan); kartu Diantar: "Diantar · 1,2 km", alamat 2 baris, "Patokan: …", tombol sekunder **Lihat Rute**; tombol Telepon/WA kecil di kartu; baris kosong "Belum ada pesanan. Pesanan baru akan berbunyi." | 04a |
+| H51 = H07 *(diubah)* | Beranda + antrian | Di bawah kartu sesi: **antrian** (UR-PSN-12) — kartu Menunggu (kuning, hitung mundur, [Tolak] [Terima]) lalu kartu aktif (satu tombol langkah berikutnya + tautan kecil "Batalkan pesanan" di Sedang Disiapkan, Siap Diambil, dan Sedang Diantar — KPT-178); kartu Diantar: "Diantar · 1,2 km", alamat 2 baris, "Patokan: …", tombol sekunder **Lihat Rute**; tombol Telepon/WA kecil di kartu; baris kosong "Belum ada pesanan. Pesanan baru akan berbunyi." | 04a |
 | H52 | Lembar Tolak | Daftar alasan sebagai tombol besar (satu ketukan langsung menolak); Diantar: "Tidak bisa antar, bisa diambil" paling atas; "Barangnya habis" membuka daftar centang produk (04b) | 04a |
 | H53 | Lembar Batalkan pesanan | Alasan `PESANAN_BATAL` sebagai tombol besar + keterangan "Pembeli minta batal tidak mengurangi nilai Anda" | 04a |
-| H54 | Detail pesanan | Isi lengkap, rekam jejak, alamat + Lihat Rute, catatan, Telepon/WA, riwayat singkat, tombol langkah berikutnya | 04a |
+| H54 | Detail pesanan | Isi lengkap, rekam jejak, alamat + Lihat Rute, catatan, Telepon/WA, riwayat singkat, tombol langkah berikutnya, tautan kecil "Batalkan pesanan" selama DIPROSES / SIAP_DIAMBIL / SEDANG_DIANTAR (KPT-178) | 04a |
 | H55 | Pesanan (tab) | Riwayat per hari zona lapak ("Hari ini · 12 selesai · Rp480.000"), pilih tanggal; kartu ringkas → H54 | 04a |
 | H56 | Dialog Tidak Datang / Tidak Ditemui | Satu kalimat + [Batal] [Ya, tidak datang]; tombol abu-abu + jam bila belum waktunya | 04a |
 | H57 | Notifikasi "Sudah selesai?" | `kl_umum` dengan 2 aksi; versi kartu di Beranda | 04b |
@@ -808,14 +816,14 @@ Untuk kl-mobile: file nada `kl_pesanan_baru` dibundel (res/raw), kanal sudah dib
 
 ## 11. Pengujian lokal tanpa FCM / WhatsApp (menjalankan MVP di laptop)
 
-Tujuan: pemilik bisa mencoba alur *cari → pesan → terima → selesai* di laptop + 1–2 HP/emulator **tanpa** akun WhatsApp Business, penyedia SMS, atau proyek Firebase, dan **tanpa** melemahkan keamanan (KPT-150: tidak ada jalan pintas login). (**KP4-14**)
+Tujuan: pemilik bisa mencoba alur *cari → pesan → terima → selesai* di laptop + 1–2 HP/emulator **tanpa** akun WhatsApp Business, penyedia SMS, atau proyek Firebase, dan **tanpa** melemahkan keamanan (KPT-150: tidak ada jalan pintas login). (**KPT-188**) Inilah cara pemilik mencoba **MVP versi 1** di laptop (KPT-173).
 
 ### 11.1 Keadaan kode saat ini (dibaca 2027-01-02, baca saja)
 
 | Bagian | Keadaan | Akibat untuk uji lokal |
 |---|---|---|
 | `src/domain/otp.rs` | Ada: pembuatan kode 6 angka CSPRNG, hash HMAC, kebijakan `otp.*`, batas kirim/kunci, pesan error | Logika OTP siap dipakai |
-| Pengirim OTP (driver `OtpSender`: `whatsapp`/`sms`/`log`, PLAN-01 K-01) | **Belum ada** di `src/`; `src/routes/api.rs` belum memuat E01/E02 (menunggu token, KPT-119). `.env.example` baru berisi `SMS_SENDER=log` bawaan framework dan `OTP_MAKS_SALAH_PER_JAM`; `OTP_DRIVER`, `OTP_TEST_NUMBERS` (PLAN-01 D03, §10.5) **belum** ada | Login dari HP baru bisa setelah E01/E02 + token selesai; saat itu driver `log` + nomor uji wajib ikut dibuat |
+| Pengirim OTP (driver `OtpSender`: `whatsapp`/`sms`/`log`, PLAN-01 K-01) | **Belum ada** di `src/`; `src/routes/api.rs` belum memuat E01/E02 (menunggu upgrade Laravel Rust 0.7.0 dengan token resmi, KPT-172). `.env.example` baru berisi `SMS_SENDER=log` bawaan framework dan `OTP_MAKS_SALAH_PER_JAM`; `OTP_DRIVER`, `OTP_TEST_NUMBERS` (PLAN-01 D03, §10.5) **belum** ada | Login dari HP baru bisa setelah E01/E02 + token selesai; saat itu driver `log` + nomor uji wajib ikut dibuat |
 | Pengirim push FCM | **Belum ada**; tabel `tbr_notifications` & `tbs_device_tokens` ada | Driver `log` dipakai di laptop (§11.2) |
 | Antrian & cron | `QUEUE_CONNECTION=database` (`tbs_jobs`) | Worker + scheduler dijalankan manual di laptop |
 | Reverb | Variabel ada, belum dipakai | Tidak dibutuhkan (polling) |
@@ -858,7 +866,7 @@ Flag app dev: `--dart-define=PUSH_MODE=polling` pada flavor `dev`; flavor `prod`
 | Batasan | Dampak | Kapan hilang |
 |---|---|---|
 | Tanpa FCM, pesanan tidak berbunyi bila app Pedagang ditutup/di latar tanpa foreground service | Uji layar terkunci/app tertutup (U4-40..43) **tidak** bisa diwakili | Saat FCM dipasang (proyek Firebase + `google-services.json` flavor dev, tidak di-commit) |
-| Login butuh token (KPT-119) | Uji ujung-ke-ujung menunggu token resmi / buatan sendiri setelah 11 Jan 2027 | Setelah token |
+| Login butuh token | Uji ujung-ke-ujung menunggu upgrade Laravel Rust 0.7.0 + E02/E03/E17/E18 (KPT-172) | Setelah upgrade 0.7.0 lulus uji regresi |
 | Nomor uji fiktif | Tidak menguji pengiriman WhatsApp/SMS | Uji penyedia OTP di server bersih |
 
 ---
@@ -870,10 +878,11 @@ Flag app dev: `--dart-define=PUSH_MODE=polling` pada flavor `dev`; flavor `prod`
 | Lokasi | Dampak | Pemilik |
 |---|---|---|
 | `web/kakilima/openapi/openapi.yaml` | Tag `Pesanan`, `Pesanan Lapak`; E60–E66, E70–E76; skema `Order`, `OrderPreview`, `OrderItem`, `OrderAction`, `BuyerRecord`, `PickupOffer`, `OrderQueueItem`; kode error §7.1; perubahan E21, E13 `target.screen`; versi 0.6.0 | kl-api |
-| `database/migrations/` | §5.1–5.2; seed `PESANAN_BATAL` di `database/seeders/reason_options.rs` (konstanta `REASONS` bertambah); parameter `pesanan.tanya_selesai_menit` di `database/seeders/settings.rs` (bila KP4-06) | kl-db |
-| `src/domain/` | `order.rs`, `completion.rs`, `buyer_record.rs` baru; `params.rs` CATALOG (+1 bila KP4-06); `session.rs` jeda geofence AT4-42 | kl-api |
+| `database/migrations/` | §5.1–5.2; seed `PESANAN_BATAL` di `database/seeders/reason_options.rs` (konstanta `REASONS` bertambah); parameter `pesanan.tanya_selesai_menit` di `database/seeders/settings.rs` (KPT-180) | kl-db |
+| `src/domain/` | `order.rs` (O12 dari DIPROSES/SIAP_DIAMBIL/SEDANG_DIANTAR, KPT-178), `completion.rs`, `buyer_record.rs` baru; `params.rs` CATALOG (+1, KPT-180); `session.rs` jeda geofence AT4-42 | kl-api |
 | `src/services/` | `orders.rs`, `push.rs` (driver `fcm`/`log`, **baru**), `browse.rs` (`completion` dari kolom §5.2 — kini selalu "Pedagang baru"), `selling_sessions.rs` (E21 ringkasan pesanan, E24 jeda) | kl-api |
-| `src/routes/api.rs` | Grup bertoken `pembeli` & `pedagang` — **menunggu token** | kl-api |
+| `src/routes/api.rs` | Grup bertoken `pembeli` & `pedagang` — **menunggu upgrade Laravel Rust 0.7.0** (KPT-172) | kl-api |
+| `Cargo.toml` / `Cargo.lock`, panduan dev | Naik dari 0.5.0 ke 0.7.0 (dikunci 0.7.0) lewat `docs/upgrade.md` 0.6.0 & 0.7.0 + uji regresi penuh (KPT-172) — prasyarat seluruh endpoint bertoken | kl-api, kl-devops |
 | `src/console/` | J4-01..05, `pesanan:simulasi` | kl-api |
 | Pengirim OTP (E01/E02) | Driver `log` + `OTP_TEST_NUMBERS` + penolakan di produksi (PLAN-01 D03, §10.5) — prasyarat §11 | kl-api |
 | `src/http/handlers/admin/`, `src/routes/web.rs`, `resources/js/pages/` | W16, W17 baru; W02, W05, W07 diubah; menu Pesanan | kl-web |
@@ -883,24 +892,25 @@ Flag app dev: `--dart-define=PUSH_MODE=polling` pada flavor `dev`; flavor `prod`
 | `mobile/kakilima-mob-merchan` | Tab Pesanan, H07 antrian, H50–H58, handler FCM latar + full-screen intent, nada kanal, foreground service mengantar, geofence dijeda | kl-mobile |
 | PLAN-03 | E30/E31 `completion` nyata (C3-06 dipenuhi); H32 bar bawah berubah (kontak & rute pindah) — SPEC-PLAN-03 H32 diperbarui kl-uiux | kl-uiux, kl-api |
 | PLAN-02 | E21 bertambah `orders`; BP-03 Y7 aktif; E24 perilaku jeda (04b) | kl-api |
-| `doc/bpmn/STATUS_FLOW.md` | **Tidak diubah sekarang.** v1.5 setelah KP4-03/04/04b diputuskan (§4.2 SF4-1..4) | kl-system-analyst |
-| `doc/bpmn/BP-05`, `SP-01`, `BP-03` | Catatan §4.5 setelah keputusan | kl-system-analyst |
-| `USER_REQUIREMENTS.md` | BR-AMN-06 tafsiran penyebut (KP4-04), UR-AKN-06 → alamat terakhir (KP4-08), parameter ke-40 (KP4-06), §5.1 | kl-system-analyst |
-| `ROADMAP.md` | Baris PLAN-04 → 04a/04b bila KP4-01 disetujui; W16/W17 pindah dari PLAN-08 (KP4-10) | kl-tech-writer |
+| `doc/bpmn/STATUS_FLOW.md` | **Sudah diubah ke v1.5** (2027-01-02): SF4-1..4 (§4.2) | kl-system-analyst |
+| `doc/bpmn/BP-05`, `SP-01`, `BP-03` | **Catatan §4.5 sudah ditambahkan** (2027-01-02) | kl-system-analyst |
+| `USER_REQUIREMENTS.md` | **Sudah diperbarui** (2027-01-02): BR-AMN-06 penyebut (KPT-177), UR-AKN-06 → alamat terakhir di HP (KPT-182), UR-PSN-08 di 04b (KPT-181), parameter ke-40 (KPT-180), §5.1 | kl-system-analyst |
+| `ROADMAP.md` | **Sudah diperbarui** (2027-01-02): baris PLAN-04a/04b (KPT-174), W16/W17 pindah dari PLAN-08 (KPT-184), M3 = MVP versi 1 (KPT-173) | kl-system-analyst / kl-tech-writer |
+| `CLAUDE.md` | Masih menyebut Laravel Rust "dikunci 0.5.0"; perlu disesuaikan ke 0.7.0 (KPT-172) oleh pemilik / koordinator — di luar wilayah analis | pemilik |
 | `doc/uiux/DESIGN_SYSTEM.md` | Layar penuh pesanan, kartu antrian (ada di §6/§11 no. 7, 9 — perinci), badge status pesanan, lembar alasan | kl-uiux-expert |
 
 ### 12.2 Risiko
 
 | # | Risiko | Dampak | Mitigasi |
 |---|---|---|---|
-| RK4-01 | Layar penuh tidak muncul / tidak berbunyi (Android 14 `USE_FULL_SCREEN_INTENT`, Xiaomi/Oppo/Vivo membunuh app, mode senyap, app di-*force stop*) | **Tinggi** — pesanan terlewat, pedagang kecewa | Purwarupa di HP sungguhan sebelum token (§0.4); H14 + pita peringatan; heads-up berbunyi berulang sebagai cadangan; polling saat app terbuka; notifikasi kedaluwarsa tanpa hukuman (PR-05); uji U4-40..47 di ≥ 3 merek. Catat: app yang di-*force stop* memang tidak menerima FCM (batas Android) |
+| RK4-01 | Layar penuh tidak muncul / tidak berbunyi (Android 14 `USE_FULL_SCREEN_INTENT`, Xiaomi/Oppo/Vivo membunuh app, mode senyap, app di-*force stop*) | **Tinggi** — pesanan terlewat, pedagang kecewa | Purwarupa di HP sungguhan selama upgrade token berjalan (§0.4); H14 + pita peringatan; heads-up berbunyi berulang sebagai cadangan; polling saat app terbuka; notifikasi kedaluwarsa tanpa hukuman (PR-05); uji U4-40..47 di ≥ 3 merek. Catat: app yang di-*force stop* memang tidak menerima FCM (batas Android) |
 | RK4-02 | Play Console menolak `USE_FULL_SCREEN_INTENT` untuk app non-telepon/alarm | Tinggi | Deklarasi "notifikasi pesanan waktu-nyata" (D4-06); bila ditolak → heads-up insistent (fungsi inti tetap) |
-| RK4-03 | Token login terlambat (KPT-119) | Tinggi | §0.4; purwarupa, portal, domain, job berjalan dulu |
-| RK4-04 | Ukuran melebihi L | Sedang | Pecah 04a/04b (KP4-01); urutan potong §0.3 |
+| RK4-03 | Upgrade Laravel Rust 0.5.0 → 0.7.0 (token resmi, KPT-172) memakan waktu atau memunculkan regresi | Sedang | Ikuti `docs/upgrade.md` 0.6.0 & 0.7.0 + uji regresi penuh sebelum endpoint bertoken dibuka; §0.4 (purwarupa, portal, domain, job berjalan paralel); cadangan Axum murni (CLAUDE.md) |
+| RK4-04 | Ukuran melebihi L | Sedang | Dipecah 04a/04b (KPT-174); urutan potong §0.3 |
 | RK4-05 | Tenggat meleset karena cron per menit / cron mati | Sedang | Pemeriksaan malas AT4-20; J4-01 idempoten; hitung mundur di app dari `response_deadline_at` server |
 | RK4-06 | Balapan Terima vs Batal pembeli / dua HP pedagang | Sedang | Kunci baris + transisi sah (AT4-29), `PESANAN_DITUTUP` |
 | RK4-07 | Pembeli iseng membanjiri pedagang | Sedang | Maks. 3 menunggu, 20/jam, total Rp1 juta, rekam jejak; PLAN-07 blokir |
-| RK4-08 | Kebocoran alamat & nomor | Tinggi | Kontak hanya pesanan aktif, alamat hanya pedagang terkait & Admin (akses dicatat), retensi 90 hari (KP4-13), log tanpa isi |
+| RK4-08 | Kebocoran alamat & nomor | Tinggi | Kontak hanya pesanan aktif, alamat hanya pedagang terkait & Admin (akses dicatat), retensi 90 hari (KPT-187), log tanpa isi |
 | RK4-09 | Pedagang lupa Selesai → tingkat penyelesaian tidak terhitung, pesanan menggantung | Sedang | Pesanan yang belum final tidak dihitung (AT4-63), pengingat AT4-76, H58 |
 | RK4-10 | Biaya FCM 0 tetapi kuota pesan data prioritas tinggi bisa diturunkan Android bila app sering tidak menampilkan notifikasi | Rendah | Selalu tampilkan notifikasi untuk pesan mendesak (kecuali sudah ditutup) |
 | RK4-11 | Titik antar salah (pin digeser asal) | Sedang | Alamat teks + patokan wajib dibaca pedagang; telepon dari pesanan aktif; Lihat Rute |
@@ -908,27 +918,29 @@ Flag app dev: `--dart-define=PUSH_MODE=polling` pada flavor `dev`; flavor `prod`
 
 ---
 
-## 13. Keputusan pemilik produk — **MENUNGGU**
+## 13. Keputusan pemilik produk — **DIPUTUSKAN** (2027-01-02)
 
-| # | Pertanyaan | Pilihan | Rekomendasi analis | Diterapkan di |
-|---|---|---|---|---|
-| KP4-01 | Pecah PLAN-04 menjadi **04a Inti (L)** dan **04b Pelengkap (M)**, satu dokumen, status terpisah di ROADMAP? | Pecah / satu paket | **Pecah** — pilot bisa dimulai dari 04a + PLAN-07 bila 04b terlambat; urutan potong §0.3 | §0.3, ROADMAP |
-| KP4-02 | Lapak yang sedang **tersembunyi** (lokasi tidak terkirim > 10 mnt / belum menjawab "pindah tempat?") **tidak bisa dipesan**? | Ya / tetap bisa selama BERJUALAN | **Ya** — konsisten KPT-122 (bagi pembeli = tidak berjualan); jarak antar dari posisi usang menyesatkan | AT4-03, U4-03 |
-| KP4-03 | Pesanan yang masih menunggu saat pedagang **Istirahat / Berhenti Jualan** tetap bisa diterima sampai 5 menit habis? | Ya / batal otomatis | **Ya** — tidak menghukum pedagang (PR-05), tanpa transisi baru; Istirahat hanya menahan pesanan **baru** | AT4-21, SF4-1 |
-| KP4-04 | Tingkat penyelesaian: penyebut hanya pesanan diterima yang sudah final; **GAGAL karena pembeli tidak datang tidak dihitung** (kecuali tanda dihapus Admin), batal "Pembeli minta batal" tidak dihitung? | Ya / hitung semua pesanan diterima (BR-AMN-06 harfiah) | **Ya** — pedagang tidak dirugikan oleh pembeli yang tidak datang; perlu perbaikan kalimat BR-AMN-06 | AT4-63, SF4-3 |
-| KP4-04b | Pedagang boleh **Batalkan pesanan** juga dari *Siap Diambil* / *Sedang Diantar* (pembeli menelepon minta batal)? Perluasan transisi O12 (bukan status baru) | Ya / tidak (pedagang menunggu lalu Tidak Datang) | **Ya** — pembeli jujur tidak ditandai tidak datang; STATUS_FLOW v1.5 | AT4-28, SF4-2, E73 |
-| KP4-05 | Nomor HP lawan transaksi terlihat selama pesanan **aktif termasuk Menunggu Konfirmasi**, hilang setelah selesai/batal? | Ya / hanya setelah diterima | **Ya** — pedagang bisa menelepon untuk memastikan alamat sebelum menerima | AT4-62 |
-| KP4-06 | Pengingat "Pesanan ini sudah selesai?" ke pedagang 120 menit setelah diterima bila belum final; **parameter baru** `pesanan.tanya_selesai_menit` (30–360) → 40 parameter? | Ya / tidak ada pengingat | **Ya** — PR-05, pola BR-PO-09; tanpa perubahan status otomatis | AT4-76, J4-02, §5.3 |
-| KP4-07 | Posisi pedagang tampil ke pembeli saat **Sedang Diantar** (UR-PSN-08, prioritas S) di rilis 1, dan geofence Mangkal dijeda selama mengantar? | Ya di 04b / rilis 2 | **Ya di 04b**, kandidat potong kedua setelah hitung stok | AT4-40..42 |
-| KP4-08 | Alamat favorit (UR-AKN-06, S) di rilis 1 cukup **"alamat terakhir" disimpan di HP** (tanpa tabel server)? | Ya / daftar favorit di server | **Ya** — murah, tanpa data pribadi tambahan di server | AT4-14 |
-| KP4-09 | Tolak "Barangnya habis" menawarkan centang **tandai produk Habis sekaligus** (default tercentang)? | Ya / tidak | **Ya** — satu ketukan mencegah pesanan berikutnya untuk barang yang sama (PR-01) | AT4-54, H52 |
-| KP4-10 | Portal **W16 Daftar & W17 Detail pesanan (hanya lihat)** ditarik dari PLAN-08 ke PLAN-04; Admin **tidak** bisa mengubah status pesanan di rilis 1? | Ya / tunggu PLAN-08; Admin boleh membatalkan | **Ya / tidak boleh mengubah** — pilot & PLAN-07 butuh melihat pesanan; tanpa transisi Admin STATUS_FLOW tetap | §6 |
-| KP4-11 | Alasan pembatalan pedagang (`PESANAN_BATAL`): Pembeli minta batal · Bahan/barang habis · Tidak sempat membuat · Tidak bisa mengantar · Lainnya; daftar `PESANAN_TOLAK` PLAN-01 dikonfirmasi? | Setuju / ubah | **Setuju** | §5.3 |
-| KP4-12 | Batas keranjang: maks. 20 jenis, jumlah 1–99 per barang, total barang ≤ Rp1.000.000 (konfigurasi teknis, bukan parameter W09)? | Setuju / angka lain / jadikan parameter | **Setuju** — cukup untuk jajanan, menahan pesanan iseng bernilai besar; dinaikkan lewat `.env` bila pilot menunjukkan perlu | AT4-02 |
-| KP4-13 | Koordinat titik antar, catatan antar, dan posisi pedagang di riwayat pesanan **dikosongkan setelah 90 hari** (alamat diringkas ke kelurahan), kecuali ada laporan terbuka? | 90 hari / 30 / 180 / simpan | **90 hari** — selaras KPT-146; cukup untuk sengketa | J4-04 |
-| KP4-14 | Uji lokal: **polling + kotak notifikasi** tanpa FCM, **OTP mode log & nomor uji hanya di `APP_ENV=local`**, HP disambungkan lewat `adb reverse` / emulator (tanpa membuka port)? | Setuju / ubah | **Setuju** | §11 |
-| KP4-15 | Satu **catatan pesanan** opsional ≤ 200 huruf untuk pedagang (tanpa catatan per barang)? | Ya / per barang / tidak ada | **Ya, satu catatan** | AT4-16 |
-| KP4-16 | Hitung stok (UR-KAT-03) tetap dikerjakan di 04b dan tetap fitur pertama yang dipotong (RM-2)? | Konfirmasi | **Konfirmasi** (KPT-013 tidak berubah) | §0.3, AT4-50..53 |
+Pemilik menyetujui seluruh rekomendasi analis KP4-01..KP4-16 termasuk KP4-04b; tercatat di [DECISION_LOG](../update-logs/DECISION_LOG.md) **KPT-174..190**. Pilihan alternatif tidak berlaku lagi. Terkait: KPT-172 (token lewat Laravel Rust 0.7.0) dan KPT-173 (MVP versi 1 = M3).
+
+| # | Keputusan | KPT | Diterapkan di |
+|---|---|---|---|
+| KP4-01 | PLAN-04 **dipecah** menjadi 04a Inti (L) dan 04b Pelengkap (M), satu dokumen, status terpisah di ROADMAP | KPT-174 | §0.3, ROADMAP |
+| KP4-02 | Lapak yang sedang **tersembunyi** (lokasi tidak terkirim > 10 mnt / belum menjawab "pindah tempat?") **tidak bisa dipesan** | KPT-175 | AT4-03, U4-03 |
+| KP4-03 | Pesanan yang masih menunggu saat pedagang Istirahat / Berhenti Jualan **tetap bisa diterima** sampai tenggat habis | KPT-176 | AT4-21, SF4-1 |
+| KP4-04 | Tingkat penyelesaian: penyebut = pesanan diterima yang sudah final; **GAGAL karena pembeli tidak datang tidak dihitung** (kecuali tanda dihapus Admin); batal "Pembeli minta batal" tidak dihitung | KPT-177 | AT4-63, SF4-3, BR-AMN-06 |
+| KP4-04b | Pedagang boleh **Batalkan pesanan** dari Siap Diambil / Sedang Diantar — perluasan O12, bukan status baru | KPT-178 | AT4-28, SF4-2, E73, STATUS_FLOW v1.5 |
+| KP4-05 | Nomor HP lawan transaksi terlihat selama pesanan **aktif termasuk Menunggu Konfirmasi**, hilang setelah final | KPT-179 | AT4-62 |
+| KP4-06 | Pengingat "Pesanan ini sudah selesai?" 120 menit setelah diterima; parameter baru `pesanan.tanya_selesai_menit` (30–360) → 40 parameter | KPT-180 | AT4-76, J4-02, §5.3 |
+| KP4-07 | Posisi pedagang tampil ke pembeli saat Sedang Diantar (UR-PSN-08) + geofence Mangkal dijeda, **di 04b**, kandidat potong kedua setelah hitung stok | KPT-181 | AT4-40..42 |
+| KP4-08 | Alamat favorit (UR-AKN-06) di rilis 1 = **"alamat terakhir" di HP**, tanpa tabel server | KPT-182 | AT4-14 |
+| KP4-09 | Tolak "Barangnya habis" menawarkan centang **tandai produk Habis sekaligus** (default tercentang) | KPT-183 | AT4-54, H52 |
+| KP4-10 | Portal **W16/W17 (hanya lihat)** ditarik dari PLAN-08 ke PLAN-04; Admin **tidak** mengubah status pesanan di rilis 1 | KPT-184 | §6 |
+| KP4-11 | Alasan `PESANAN_BATAL`: Pembeli minta batal · Bahan/barang habis · Tidak sempat membuat · Tidak bisa mengantar · Lainnya; `PESANAN_TOLAK` PLAN-01 dikonfirmasi | KPT-185 | §5.3 |
+| KP4-12 | Batas keranjang maks. 20 jenis, 1–99 per barang, total ≤ Rp1.000.000 (konfigurasi teknis `.env`) | KPT-186 | AT4-02 |
+| KP4-13 | Koordinat & catatan antar serta posisi pedagang di riwayat pesanan **dikosongkan setelah 90 hari** (alamat diringkas ke kelurahan), kecuali ada laporan terbuka | KPT-187 | J4-04 |
+| KP4-14 | Uji lokal: polling + kotak notifikasi tanpa FCM, OTP mode log & nomor uji hanya di `APP_ENV=local`, HP lewat `adb reverse` / emulator | KPT-188 | §11 |
+| KP4-15 | Satu **catatan pesanan** opsional ≤ 200 huruf (tanpa catatan per barang) | KPT-189 | AT4-16 |
+| KP4-16 | Hitung stok tetap di 04b dan tetap fitur pertama yang dipotong (KPT-013 tidak berubah) | KPT-190 | §0.3, AT4-50..53 |
 
 Asumsi teknis (tidak perlu keputusan pemilik, boleh dikoreksi tim): satu endpoint perintah E73 dengan `action`; kode pesanan 6 karakter; polling 10 dtk; 20 pesanan/jam per pembeli; undo Selesai 5 dtk; jeda geofence 10 mnt; penomoran E60–E76, H40–H59, W16–W17; versi spec 0.6.0.
 
@@ -977,7 +989,7 @@ Asumsi teknis (tidak perlu keputusan pemilik, boleh dikoreksi tim): satu endpoin
 | U4-27 | Tidak Datang 29 mnt / 30 mnt setelah Siap Diambil; ubah `tunggu_ambil_menit` di W09 di antaranya | 409 `BELUM_WAKTUNYA` / GAGAL; batas memakai nilai saat O13 (AT-10) |
 | U4-28 | Tidak Ditemui dengan GPS mati | GAGAL, riwayat "tanpa posisi" |
 | U4-29 | Batalkan dari DIPROSES alasan Pembeli minta batal / Bahan habis | Penyelesaian tidak turun / turun |
-| U4-30 | (bila KP4-04b) Batalkan dari SIAP_DIAMBIL / SEDANG_DIANTAR | DIBATALKAN |
+| U4-30 | Batalkan dari SIAP_DIAMBIL / SEDANG_DIANTAR (KPT-178) alasan Pembeli minta batal / lainnya; Batalkan dari SELESAI / GAGAL | DIBATALKAN, stok kembali, posisi antar dihapus, penyelesaian tidak turun / turun; dari status final → 409 `TRANSISI_TIDAK_SAH` |
 | U4-31 | Perintah diulang 3× (ketuk ganda / ulang otomatis) | 200 keadaan sama, satu riwayat, satu push |
 | U4-32 | Pesanan lapak lain / token `pembeli` di `/seller/orders/*` | 404 / 403 |
 | U4-33 | Berhenti Jualan dengan 2 pesanan aktif; tanpa pesanan | H58 / langsung berhenti; pesanan tetap bisa diselesaikan setelah OFFLINE |
@@ -1013,7 +1025,7 @@ Asumsi teknis (tidak perlu keputusan pemilik, boleh dikoreksi tim): satu endpoin
 |---|---|---|
 | U4-50 | E63/E72 setelah SELESAI | `contact: null` |
 | U4-51 | Pedagang lain / pembeli lain membuka id pesanan | 404 |
-| U4-52 | Lapak 9 pesanan diterima / 10 (8 selesai, 1 GAGAL pembeli, 1 batal alasan bahan habis) | "Pedagang baru" / "88% pesanan selesai" (8 ÷ 9, GAGAL tidak dihitung) — sesuai KP4-04 |
+| U4-52 | Lapak 9 pesanan diterima / 10 (8 selesai, 1 GAGAL pembeli, 1 batal alasan bahan habis) | "Pedagang baru" / "88% pesanan selesai" (8 ÷ 9, GAGAL tidak dihitung) — sesuai KPT-177 |
 | U4-53 | J4-03 setelah 31 hari | Jendela bergeser; E30/E31 ikut ≤ 15 dtk |
 | U4-54 | Lapak WITA, pembeli WIB | Waktu pesanan berlabel WITA di app Pembeli; riwayat pedagang per hari WITA |
 | U4-55 | J4-04 pada pesanan 91 hari | Koordinat & catatan kosong; alamat diringkas; riwayat posisi kosong |
@@ -1048,7 +1060,7 @@ Prasyarat tetap PLAN-01 D00: server lama hanya uji coba internal dengan data dum
 
 | # | Item |
 |---|---|
-| D4-01 | Migration §5.1–5.2 + seed `PESANAN_BATAL` (idempoten) + parameter `pesanan.tanya_selesai_menit` (bila KP4-06); tanpa PostGIS, tanpa superuser; 04a/04b boleh terpisah |
+| D4-01 | Migration §5.1–5.2 + seed `PESANAN_BATAL` (idempoten) + parameter `pesanan.tanya_selesai_menit` (KPT-180); tanpa PostGIS, tanpa superuser; 04a/04b boleh terpisah |
 | D4-02 | `.env` / `.env.example` (tanpa nilai rahasia): `PUSH_DRIVER`, `FCM_PROJECT_ID`, `FCM_CREDENTIALS_PATH` (file di luar repo, mode 600), `ORDER_MAX_LINES=20`, `ORDER_MAX_QTY=99`, `ORDER_MAX_TOTAL=1000000`, `ORDER_RATE_PER_HOUR=20`, `ORDER_POLL_SECONDS=10`, `ORDER_PRIVATE_RETENTION_DAYS=90`, `GEOFENCE_PAUSE_AFTER_DELIVERY_MINUTES=10` (nama akhir mengikuti kl-api) |
 | D4-03 | **Pengaman produksi:** `OTP_DRIVER=whatsapp`/`sms`, `OTP_TEST_NUMBERS` kosong, `PUSH_DRIVER=fcm`; server menolak menyala bila tidak (U4-64) |
 | D4-04 | Cron `schedule:run` tiap menit + worker antrian aktif; J4-01..05 terdaftar & tercatat jalan; pantau antrian push tidak menumpuk (pesanan baru harus terkirim ≤ 10 dtk) |

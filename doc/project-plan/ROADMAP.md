@@ -2,12 +2,12 @@
 
 | | |
 |---|---|
-| Versi | 1.5 (**v1.5: PLAN-02 dipecah 02a/02b (KPT-135), status PLAN-02a/02b/03 — §1, §1.1** · v1.4: mode tamu pembeli, keputusan mockup PLAN-01, versi mobile — §1.5 · v1.1: urutan RM-1 disetujui, dampak review mockup · v1.2: dampak K-01, K-02, K-11 zona waktu, T1–T10, tawaran ambil sendiri — §1.4 · **v1.3: stack teknis baru + dua app, RM-2/RM-3 diputuskan, T12/T13 disetujui — §1.5**) |
-| Tanggal | 2027-01-01 (v1.4: 2026-12-25) |
+| Versi | 1.6 (**v1.6 (2027-01-02): PLAN-04 dipecah 04a/04b (KPT-174), PLAN-04/07 Disetujui (KPT-174..206), M3 = MVP versi 1 (KPT-173), token lewat Laravel Rust 0.7.0 (KPT-172), urutan kerja menuju M3 — §1, §1.1, §1.2, §2.2** · v1.5: PLAN-02 dipecah 02a/02b (KPT-135), status PLAN-02a/02b/03 — §1, §1.1 · v1.4: mode tamu pembeli, keputusan mockup PLAN-01, versi mobile — §1.5 · v1.1: urutan RM-1 disetujui, dampak review mockup · v1.2: dampak K-01, K-02, K-11 zona waktu, T1–T10, tawaran ambil sendiri — §1.4 · **v1.3: stack teknis baru + dua app, RM-2/RM-3 diputuskan, T12/T13 disetujui — §1.5**) |
+| Tanggal | 2027-01-02 (v1.5: 2027-01-01, v1.4: 2026-12-25) |
 | Acuan | [Arsitektur](../arsitektur/arsitektur-kakilima.html) (disetujui 2026-12-25) · [USER_REQUIREMENTS.md](USER_REQUIREMENTS.md) v1.4 · [DESIGN_SYSTEM.md](../uiux/DESIGN_SYSTEM.md) v2.2 · [STATUS_FLOW.md](../bpmn/STATUS_FLOW.md) · [doc/bpmn/](../bpmn/README.md) |
 | Pemilik | kl-system-analyst (isi), kl-tech-writer (pembaruan status) |
 
-Rilis 1 = **dua aplikasi Android** (app Pembeli `id.kakilima.customer` dan app Pedagang `id.kakilima.merchant`, satu akun bisa dipakai di keduanya) dan portal web Admin, pembayaran COD tanpa DP, tanpa komisi, tanpa chat (telepon/WhatsApp). Stack: backend Laravel Rust 0.5.0 (API + portal Inertia/React + WebSocket + worker dalam satu program), PostgreSQL 16 dengan prefiks tabel, OpenAPI spec-first, Flutter + paket bersama `kakilima_core` (lihat PLAN-01 §0). Semua angka batas memakai parameter sistem (tabel 5.1) yang dapat diubah Admin. Setiap plan wajib mengikuti prinsip kesederhanaan pedagang PR-01..05.
+Rilis 1 = **dua aplikasi Android** (app Pembeli `id.kakilima.customer` dan app Pedagang `id.kakilima.merchant`, satu akun bisa dipakai di keduanya) dan portal web Admin, pembayaran COD tanpa DP, tanpa komisi, tanpa chat (telepon/WhatsApp). Stack: backend Laravel Rust (naik dari 0.5.0 ke **0.7.0** untuk Personal Access Token resmi, KPT-172; API + portal Inertia/React + WebSocket + worker dalam satu program), PostgreSQL 16 dengan prefiks tabel, OpenAPI spec-first, Flutter + paket bersama `kakilima_core` (lihat PLAN-01 §0). Semua angka batas memakai parameter sistem (tabel 5.1) yang dapat diubah Admin. Setiap plan wajib mengikuti prinsip kesederhanaan pedagang PR-01..05.
 
 **Ukuran:** S = ≤ 1 minggu · M = 1–2 minggu · L = 2–4 minggu (perkiraan kasar untuk tim kecil: 1 backend, 1 mobile, 1 web; sudah termasuk uji).
 
@@ -17,23 +17,45 @@ Rilis 1 = **dua aplikasi Android** (app Pembeli `id.kakilima.customer` dan app P
 
 | Plan | Judul | Tujuan | Proses | Ketergantungan | Ukuran | Status |
 |---|---|---|---|---|---|---|
-| [PLAN-01](PLAN-01-fondasi.md) | Fondasi | Kerangka backend Laravel Rust + PostgreSQL + OpenAPI, kerangka dua app + `kakilima_core`, akun & login nomor HP + OTP (token per app), peran pembeli/pedagang/admin, registrasi pedagang dua jalur + verifikasi, ganti nomor lewat Admin, kategori, parameter sistem + riwayat, login & kerangka portal admin (Inertia/React), token FCM & kotak notifikasi, deploy dev pertama | BP-01, sebagian BP-09 | — | L (risiko naik: framework 0.x) | Sebagian besar selesai: backend, portal Admin, endpoint publik, layar tamu; menunggu token login (E02/E03/E17/E18, KPT-119), OTP WhatsApp/SMS, FCM, deploy uji coba |
+| [PLAN-01](PLAN-01-fondasi.md) | Fondasi | Kerangka backend Laravel Rust + PostgreSQL + OpenAPI, kerangka dua app + `kakilima_core`, akun & login nomor HP + OTP (token per app), peran pembeli/pedagang/admin, registrasi pedagang dua jalur + verifikasi, ganti nomor lewat Admin, kategori, parameter sistem + riwayat, login & kerangka portal admin (Inertia/React), token FCM & kotak notifikasi, deploy dev pertama | BP-01, sebagian BP-09 | — | L (risiko naik: framework 0.x) | Sebagian besar selesai: backend, portal Admin, endpoint publik, layar tamu; menunggu token login (E02/E03/E17/E18) **lewat upgrade Laravel Rust 0.7.0** (KPT-172, menggantikan batas tunggu KPT-119), OTP WhatsApp/SMS, FCM, deploy uji coba |
 | [PLAN-02a](PLAN-02-lapak.md) | Katalog, tempat & menu Dagangan | Pedagang (atau Admin atas namanya) mengelola katalog + Tersedia/Habis + foto (foto boleh menyusul, KPT-136), hitung stok (pengaturan), tempat mangkal + jadwal (maks. 10 tempat aktif, jadwal boleh lewat tengah malam), Pengaturan Lapak (antar, ongkir, radius, tombol telepon/WA, ganti foto lapak + salinan foto publik KPT-158), menu Dagangan & baris ringkas Beranda, portal Admin W13–W15, sembunyikan produk | BP-02, sebagian BP-09 (pendampingan) | PLAN-01 | M | **Disetujui — implementasi dimulai (pra-token)** (KPT-135..150, 2027-01-01) |
-| [PLAN-02b](PLAN-02-lapak.md) | Sesi & lokasi | Mulai Jualan / Istirahat–Lanjut / Berhenti Jualan, **mode Keliling \| Mangkal selama sesi**, "Jualan di sini?" / "Mangkal di sini?", kirim lokasi keliling, geofence + "Anda pindah tempat?", sembunyikan lokasi usang, auto selesai sesi + pengingat, zona dari posisi pertama, "Bisa antar sekarang", kartu sesi Beranda, notifikasi `kl_lokasi`/`kl_sesi`, Admin hentikan sesi | BP-03, sebagian BP-09 | PLAN-01; endpoint `/seller/*` aktif setelah token login (KPT-119) | L | **Disetujui — implementasi dimulai (pra-token)** (KPT-135..150, 2027-01-01) |
-| [PLAN-03](PLAN-03-cari.md) | Cari | Pembeli melihat peta & daftar pedagang di sekitar (hanya lokasi terkini), cari kata kunci + filter, lihat profil, katalog, titik mangkal & jadwal, navigasi | BP-04 | Tahap A: PLAN-01 · Tahap B: PLAN-02a + PLAN-02b · Tahap C: token login | M | **Tahap A selesai** (commit 1e64e9b, spec 0.4.0 E30/E31); **Tahap B menunggu data PLAN-02**; **Tahap C menunggu token** |
-| PLAN-04 | Pesanan langsung | Keranjang, checkout ambil/antar (alamat + patokan disalin ke pesanan; *Diantar* hanya bila "Bisa antar sekarang" & dalam radius), tawaran "Tidak bisa antar, bisa diambil" → pesanan pengganti satu ketukan, **layar penuh pesanan baru** + bunyi & getar + rekam jejak pembeli, satu antrian pesanan di Beranda, Lihat Rute, status pengerjaan ketukan minimal, serah terima, batal, kedaluwarsa, telepon/WA, tingkat penyelesaian | BP-05, SP-01 | PLAN-02a, PLAN-02b, PLAN-03 | L | Belum mulai |
-| PLAN-05 | Open PO | Pengaturan Terima Open PO, buat Open PO untuk tanggal lain, terima/tolak, daftar per tanggal, pengingat, rekap belanja (offline + bagikan WA), tanya selesai, batas pembeli baru | BP-06 | PLAN-04, PLAN-07 | L | Belum mulai |
+| [PLAN-02b](PLAN-02-lapak.md) | Sesi & lokasi | Mulai Jualan / Istirahat–Lanjut / Berhenti Jualan, **mode Keliling \| Mangkal selama sesi**, "Jualan di sini?" / "Mangkal di sini?", kirim lokasi keliling, geofence + "Anda pindah tempat?", sembunyikan lokasi usang, auto selesai sesi + pengingat, zona dari posisi pertama, "Bisa antar sekarang", kartu sesi Beranda, notifikasi `kl_lokasi`/`kl_sesi`, Admin hentikan sesi | BP-03, sebagian BP-09 | PLAN-01; endpoint `/seller/*` aktif setelah token login (Laravel Rust 0.7.0, KPT-172) | L | **Disetujui — implementasi dimulai (pra-token)** (KPT-135..150, 2027-01-01) |
+| [PLAN-03](PLAN-03-cari.md) | Cari | Pembeli melihat peta & daftar pedagang di sekitar (hanya lokasi terkini), cari kata kunci + filter, lihat profil, katalog, titik mangkal & jadwal, navigasi | BP-04 | Tahap A: PLAN-01 · Tahap B: PLAN-02a + PLAN-02b · Tahap C: **token via Laravel Rust 0.7.0** (KPT-172) | M | **Tahap A selesai** (commit 1e64e9b, spec 0.4.0 E30/E31); **Tahap B menunggu data PLAN-02**; **Tahap C menunggu token via Laravel Rust 0.7.0** (KPT-172) |
+| [PLAN-04a](PLAN-04-pesanan.md) | Inti pesanan | Keranjang, checkout ambil/antar (alamat + patokan disalin ke pesanan; *Diantar* hanya bila "Bisa antar sekarang" & dalam radius), **layar penuh pesanan baru** + bunyi & getar + rekam jejak pembeli, satu antrian pesanan di Beranda, Lihat Rute, status pengerjaan ketukan minimal, serah terima, batal (pedagang juga dari Siap Diambil / Sedang Diantar, KPT-178), kedaluwarsa, telepon/WA, tingkat penyelesaian, pengirim FCM + mode polling uji lokal, portal **W16/W17 lihat pesanan** (ditarik dari PLAN-08, KPT-184) | BP-05, SP-01 | PLAN-02a, PLAN-02b, PLAN-03; token (KPT-172) | L | **Disetujui** (KPT-174..190, 2027-01-02) — belum mulai implementasi |
+| [PLAN-04b](PLAN-04-pesanan.md) | Pelengkap pesanan | Tawaran "Tidak bisa antar, bisa diambil" → pesanan pengganti satu ketukan, potong/kembalikan stok (dipotong pertama bila terlambat), posisi pedagang saat Sedang Diantar + jeda geofence (dipotong kedua), pengingat "Pesanan ini sudah selesai?", tolak "Barangnya habis" + tandai Habis, alamat terakhir di HP | BP-05, SP-01 | PLAN-04a; dikerjakan setelah PLAN-07 (§1.1) | M | **Disetujui** (KPT-174..190, 2027-01-02) — belum mulai implementasi |
+| PLAN-05 | Open PO | Pengaturan Terima Open PO, buat Open PO untuk tanggal lain, terima/tolak, daftar per tanggal, pengingat, rekap belanja (offline + bagikan WA), tanya selesai, batas pembeli baru | BP-06 | PLAN-04a + 04b, PLAN-07 | L | Belum mulai |
 | PLAN-06 | Request barang | Ajukan request, Sanggup/Tolak dengan harga, Setuju/Tidak Jadi, kedaluwarsa, menjadi pesanan REQUEST, tambah ke katalog | BP-07 | PLAN-04, PLAN-05 (jalur TERJADWAL & rekap) | M | Belum mulai |
-| PLAN-07 | Anti pesanan fiktif & laporan masalah | Blokir otomatis pembeli (amn.*), blokir oleh pedagang, sanggah Tidak Datang, Laporkan Masalah, laporan pembeli oleh pedagang, penanganan laporan & buka blokir di portal, tinjauan pedagang dengan penyelesaian rendah | BP-10 | PLAN-04 | M | Belum mulai |
-| PLAN-08 | Laporan & dashboard Admin | Laporan pedagang (barang terlaris, Tersedia/Habis, ringkasan omzet), dashboard Admin lengkap, cari pesanan/Open PO/request, peta sebaran, laporan & export Excel | BP-08, BP-09 | PLAN-04..07 | M | Belum mulai |
+| [PLAN-07](PLAN-07-anti-fiktif.md) | Anti pesanan fiktif & laporan masalah | Blokir otomatis pembeli (amn.*), blokir oleh pedagang, sanggah Tidak Datang, Laporkan Masalah, laporan pembeli oleh pedagang, penanganan laporan & buka blokir di portal, tinjauan pedagang dengan penyelesaian rendah | BP-10 | PLAN-04a; token (KPT-172) | M | **Disetujui** (KPT-191..206, 2027-01-02) — belum mulai implementasi |
+| PLAN-08 | Laporan & dashboard Admin | Laporan pedagang (barang terlaris, Tersedia/Habis, ringkasan omzet), dashboard Admin lengkap, cari pesanan/Open PO/request lintas jenis (daftar & detail pesanan dasar W16/W17 sudah di PLAN-04a, KPT-184), peta sebaran, laporan & export Excel | BP-08, BP-09 | PLAN-04..07 | M | Belum mulai |
 
 ### 1.1 Urutan pengerjaan (disetujui pemilik produk, RM-1)
 
 Nomor plan **tidak berubah**; urutan pengerjaan yang berlaku:
 
 ```
-PLAN-01 → PLAN-02 (02a ∥ 02b) → PLAN-03 → PLAN-04 → PLAN-07 → PLAN-05 → PLAN-06 → PLAN-08
+PLAN-01 → PLAN-02 (02a ∥ 02b) → PLAN-03 → PLAN-04a → PLAN-07 → PLAN-04b → PLAN-05 → PLAN-06 → PLAN-08
 ```
+
+**Urutan kerja menuju M3 = MVP versi 1 (2027-01-02, KPT-172/173/174):**
+
+```
+token (upgrade Laravel Rust 0.5.0 → 0.7.0, KPT-172)
+  → endpoint pedagang PLAN-02a/02b aktif + PLAN-03 Tahap B
+  → PLAN-04a Inti pesanan
+  → PLAN-07 Anti pesanan fiktif
+  → PLAN-04b Pelengkap pesanan
+  → M3 (MVP versi 1)
+```
+
+| Langkah | Isi | Catatan |
+|---|---|---|
+| 1. Token | Upgrade 0.5.0 → 0.7.0 lewat panduan resmi `docs/upgrade.md` (0.6.0 & 0.7.0) + uji regresi penuh; aktifkan E02/E03/E17/E18 dengan Personal Access Token resmi | Batas tunggu 11 Jan 2027 & token buatan sendiri (KPT-119) tidak berlaku lagi. PLAN-03 Tahap C ikut terbuka |
+| 2. Endpoint pedagang + Tahap B | Endpoint `/seller/*` PLAN-02a/02b aktif di app Pedagang; PLAN-03 Tahap B memakai data katalog, jadwal, dan sesi live | Tonggak M2 |
+| 3. PLAN-04a | Pesanan inti ujung-ke-ujung, uji lokal PLAN-04 §11 (polling, OTP log, `adb reverse`) | — |
+| 4. PLAN-07 | Sanggah, blokir, laporan, portal W20–W23 | Portal & domain boleh dikerjakan lebih awal (pra-token) |
+| 5. PLAN-04b | Tawaran ambil sendiri, stok, posisi saat diantar, pengingat selesai, tandai Habis, alamat terakhir | Bila terlambat, potong berurutan: hitung stok → posisi saat diantar → alamat terakhir (KPT-190, KPT-181) |
+
+Pekerjaan pra-token (mockup, spec, migration, domain, job, portal Admin, UI data palsu, purwarupa layar penuh di HP) boleh berjalan paralel dengan langkah 1 (pola KPT-150).
 
 *(2027-01-01, KPT-135)* PLAN-02 dipecah menjadi **PLAN-02a** Katalog, tempat & menu Dagangan (M) dan **PLAN-02b** Sesi & lokasi (L) dalam satu dokumen [PLAN-02-lapak.md](PLAN-02-lapak.md) (bagian bertanda [02a] / [02b], §0.3), dengan status terpisah di tabel §1. Keduanya boleh berjalan paralel; **02b tidak menunggu 02a selesai** karena jalur kritis M2 ada di 02b. Sebelum token login, pekerjaan dibatasi pada migration, domain, job, portal Admin, UI app dengan data palsu, dan purwarupa lokasi di HP, tanpa jalan pintas login di server (KPT-150). PLAN-03 Tahap A sudah berjalan paralel (KPT-133); Tahap B memakai data 02a (katalog, jadwal) dan 02b (sesi live).
 
@@ -52,7 +74,7 @@ Catatan: PLAN-04 tetap mencatat tanda *Tidak Datang* (O16); tombol sanggah dan h
 |---|---|---|
 | M1 Fondasi siap | PLAN-01 | Admin bisa mendaftarkan pedagang & memverifikasi pendaftar mandiri; pengguna bisa login OTP di APK debug **kedua app**; uji kontrak API terhadap OpenAPI lulus; uji keamanan dasar lulus. **Deploy ke server dev (`kakilima.<ip>.sslip.io`) dan uji Reverb self-host memakai server lama untuk uji coba internal** (RM-8: data dummy, rahasia uji); production menunggu server bersih |
 | M2 Pedagang bisa jualan | PLAN-02a + PLAN-02b + PLAN-03 | Pedagang tampil di peta pembeli saat Mulai Jualan, hilang saat lokasi usang |
-| M3 Pilot internal | PLAN-04 + PLAN-07 | Uji NFR-11 dengan ≥ 5 pedagang sungguhan; catat bug & masukan |
+| M3 Pilot internal — **MVP versi 1** (KPT-173) | PLAN-01, PLAN-02a/02b, PLAN-03, **PLAN-04a + PLAN-07 + PLAN-04b** | **MVP versi 1:** alur cari → pesan → terima → selesai, sanggah & blokir, bisa dicoba lengkap di laptop (server lokal + dua APK, PLAN-04 §11). Setelah itu uji NFR-11 dengan ≥ 5 pedagang sungguhan (hanya di server bersih, RM-8); catat bug & masukan. Open PO (PLAN-05), Request (PLAN-06), Laporan (PLAN-08) setelah M3 |
 | M4 Fitur lengkap | PLAN-05 + PLAN-06 | Semua UR prioritas M tercakup |
 | M5 Rilis 1 (Play Store) | PLAN-08 + regresi + panduan pengguna | Checklist uji semua plan lulus; tidak ada bug kritis terbuka |
 
@@ -103,7 +125,7 @@ Berlaku untuk **semua** plan: tabel baru memakai prefiks (`tbm_` master, `tbr_` 
 
 ## 2. Cakupan kebutuhan → plan
 
-Kolom **Plan** = plan yang menyelesaikan kebutuhan itu. Bila sebagian dikerjakan di plan lain, ditulis di kolom catatan. "PLAN-02" di tabel ini mencakup PLAN-02a dan PLAN-02b; pembagian per kebutuhan ada di [PLAN-02 §1](PLAN-02-lapak.md) (katalog, tempat, Pengaturan Lapak = 02a; sesi, lokasi, geofence, "Bisa antar sekarang" = 02b).
+Kolom **Plan** = plan yang menyelesaikan kebutuhan itu. Bila sebagian dikerjakan di plan lain, ditulis di kolom catatan. "PLAN-02" di tabel ini mencakup PLAN-02a dan PLAN-02b; pembagian per kebutuhan ada di [PLAN-02 §1](PLAN-02-lapak.md) (katalog, tempat, Pengaturan Lapak = 02a; sesi, lokasi, geofence, "Bisa antar sekarang" = 02b). Demikian pula "PLAN-04" mencakup PLAN-04a dan PLAN-04b; pembagian per kebutuhan ada di [PLAN-04 §1](PLAN-04-pesanan.md) (UR-PSN-08, UR-PSN-14, UR-KAT-03, UR-AKN-06 = 04b; selebihnya 04a).
 
 ### 2.1 Kebutuhan prioritas M (wajib rilis 1)
 
@@ -169,7 +191,7 @@ Kolom **Plan** = plan yang menyelesaikan kebutuhan itu. Bila sebagian dikerjakan
 | UR-ADM-04 | Antrian verifikasi | PLAN-01 | |
 | UR-ADM-05 | Kelola pengguna | PLAN-01 (cari, detail, nonaktif/aktif) | Rekam jejak di PLAN-04, buka blokir di PLAN-07 |
 | UR-ADM-06 | Kelola kategori | PLAN-01 | |
-| UR-ADM-07 | Lihat pesanan/PO/request, tangani laporan | PLAN-08 (cari & lihat) | Tangani laporan di PLAN-07 |
+| UR-ADM-07 | Lihat pesanan/PO/request, tangani laporan | PLAN-04a (W16/W17 lihat pesanan, KPT-184) + PLAN-08 (cari lintas Open PO/request) | Tangani laporan di PLAN-07; Admin tidak mengubah status pesanan di rilis 1 |
 | UR-ADM-09 | Pengaturan Sistem + riwayat | PLAN-01 | |
 
 **Hasil pemeriksaan:** seluruh 75 kebutuhan prioritas M v1.3 (AKN 5, KAT 6, LOK 7, CARI 6, PSN 14, PO 10, REQ 5, LAP 2, NTF 4, AMN 8, ADM 8) sudah memiliki plan. Aturan zona waktu (BR-WKT) bersifat lintas plan: PLAN-01 (model & API), PLAN-02 (pengisian otomatis, jadwal), PLAN-05 (Open PO), PLAN-08 (laporan). Tidak ada UR-M yang tidak tercakup.
@@ -178,13 +200,13 @@ Kolom **Plan** = plan yang menyelesaikan kebutuhan itu. Bila sebagian dikerjakan
 
 | UR | Prio | Rencana | Catatan |
 |---|---|---|---|
-| UR-AKN-06 Alamat favorit | S | PLAN-04 | Kandidat dipotong ke rilis 2 bila waktu sempit |
-| UR-KAT-03 Hitung stok (default mati) | C | PLAN-02 (pengaturan) + PLAN-04 (potong/kembalikan) | **Tetap rilis 1 (RM-2 diputuskan 2026-12-25)**; fitur **pertama** yang dipotong bila jadwal terlambat. Efeknya sudah ada di STATUS_FLOW O5/O12/O16 |
+| UR-AKN-06 Alamat favorit | S | PLAN-04b | Rilis 1 cukup **alamat terakhir disimpan di HP**, tanpa tabel server (KPT-182); kandidat potong **ketiga** |
+| UR-KAT-03 Hitung stok (default mati) | C | PLAN-02 (pengaturan) + PLAN-04b (potong/kembalikan) | **Tetap rilis 1 (RM-2 diputuskan 2026-12-25, dikonfirmasi KPT-190)**; fitur **pertama** yang dipotong bila jadwal terlambat. Efeknya sudah ada di STATUS_FLOW O5/O12/O16 |
 | UR-LOK-04 "Saya di sini sekarang" | S | PLAN-02 | Murah, memakai endpoint lokasi yang sama |
 | UR-LOK-06 Istirahat | S | PLAN-02 | Status ISTIRAHAT sudah ada di STATUS_FLOW §3, jadi dikerjakan |
 | UR-CARI-06 Favorit pedagang + notifikasi | C | **Rilis 2** | |
 | UR-CARI-07 Navigasi Google Maps | S | PLAN-03 | Cukup membuka intent Google Maps |
-| UR-PSN-08 Posisi pedagang saat Sedang Diantar | S | PLAN-04 | Efek O14 di STATUS_FLOW |
+| UR-PSN-08 Posisi pedagang saat Sedang Diantar | S | PLAN-04b | Efek O14 di STATUS_FLOW; + jeda geofence Mangkal saat mengantar; kandidat potong **kedua** (KPT-181) |
 | UR-REQ-05 Tambah ke katalog saat Sanggup | S | PLAN-06 | Satu centang |
 | UR-LAP-03 Ringkasan omzet | S | PLAN-08 | |
 | UR-AMN-08 Pedagang melaporkan pembeli | S | PLAN-07 | Jenis `PEMBELI_ISENG` sudah ada di STATUS_FLOW §5 |
@@ -217,7 +239,7 @@ Kolom **Plan** = plan yang menyelesaikan kebutuhan itu. Bila sebagian dikerjakan
 | Usulan jadwal mangkal otomatis dari riwayat | T10 (R21) |
 | Pengiriman otomatis tautan aplikasi / QR code (bila dibutuhkan) | K-02 (Q14) — tidak di rilis 1 |
 | Export Excel laporan Admin (UR-ADM-10, bagian export) | **RM-3 (diputuskan 2026-12-25)** |
-| Kandidat bila rilis 1 kekurangan waktu: hitung stok (UR-KAT-03, **dipotong pertama**, RM-2), alamat favorit (UR-AKN-06) | RM-2 / usulan analis |
+| Kandidat bila rilis 1 kekurangan waktu (urutan potong PLAN-04b): hitung stok (UR-KAT-03, **dipotong pertama**, RM-2/KPT-190), posisi pedagang saat diantar (UR-PSN-08, kedua, KPT-181), alamat terakhir (UR-AKN-06, ketiga) | RM-2, KPT-181, KPT-190 |
 | Verifikasi dua langkah (2FA) login Admin | K-04 (diputuskan 2026-12-25) |
 | Kandidat teknis: Play Integrity untuk mencegah penyalahgunaan OTP; PostGIS bila pencarian haversine tidak lagi cukup cepat; naik ke Laravel Rust 1.0 lewat panduan upgrade resmi | Usulan analis (PLAN-01 RK-1, RK-16) |
 | Website publik (bila dibutuhkan) dengan Next.js | Arsitektur 2026-12-25 |
