@@ -3,6 +3,7 @@ use laravel::http::middleware::TokenMismatch;
 use laravel::prelude::*;
 use laravel::{Application, inertia, model};
 
+use crate::config::otp::Otp;
 use crate::config::proxies::Proxies;
 use crate::http::api_errors;
 use crate::http::middleware::{HandleInertiaRequests, example_middleware, files_only_on_mounts};
@@ -17,6 +18,14 @@ pub fn configure() -> ApplicationBuilder {
         .with_schema(laravel::db::schema!("database/schema"))
         .with_auth(|auth, _| {
             auth.session::<model::Users<Admin>>();
+        })
+        // KPT-188: OTP codes in the log and fixed-code test numbers only with APP_ENV=local.
+        .booted(|_| async {
+            let config = laravel::config();
+            config
+                .section::<Otp>()
+                .check(&config.app.env)
+                .map_err(laravel::Error::msg)
         })
         .with_routing(|routing, _| {
             routing

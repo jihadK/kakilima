@@ -796,7 +796,7 @@ async fn e31_location_must_come_in_pairs_inside_indonesia(app: Application) -> l
 }
 
 #[laravel::test]
-async fn e32_and_e33_are_not_served_yet(app: Application) -> laravel::Result<()> {
+async fn e32_is_not_served_yet_and_e33_needs_a_token(app: Application) -> laravel::Result<()> {
     seed().await?;
     let id = seller_id("Sayur Bu Tini").await?;
     from_app!(app.get(format!("/api/v1/sellers/{id}/products")))
@@ -804,6 +804,6 @@ async fn e32_and_e33_are_not_served_yet(app: Application) -> laravel::Result<()>
         .assert_status(404);
     from_app!(app.post(format!("/api/v1/sellers/{id}/contact")))
         .await
-        .assert_status(404);
+        .assert_status(401);
     Ok(())
 }

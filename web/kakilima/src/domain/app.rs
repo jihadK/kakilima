@@ -1,7 +1,7 @@
 //! The two mobile apps, their token scopes (AT-01, T-01-e), token lifetime (K-12, AT-19), and the
 //! minimum-version check (426 `PERLU_PEMBARUAN`).
 //!
-//! Token issuing waits for the official Laravel Rust token feature (KPT-119); these rules are the
+//! Tokens are issued and checked by `crate::services::tokens` (KPT-172); these rules are the
 //! part of the contract that does not depend on how tokens are stored.
 
 use std::cmp::Ordering;

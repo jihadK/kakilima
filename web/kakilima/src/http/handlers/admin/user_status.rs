@@ -8,7 +8,7 @@ use laravel::validation::{ValidRequest, invalid};
 use serde_json::json;
 
 use crate::http::handlers::admin::{support, users::find_user};
-use crate::models::{Admin, DeviceToken, ReasonOption, SellerProfile, SellingStatus, User};
+use crate::models::{AccessToken, Admin, DeviceToken, ReasonOption, SellerProfile, SellingStatus, User};
 use crate::services::audit::{self, Subject};
 
 #[laravel::input]
@@ -62,6 +62,11 @@ pub async fn destroy(
         // A deactivated account receives no push and is not shown selling (AT-08, BR-AKN-02).
         DeviceToken::query()
             .filter(DeviceToken::user_id.eq(user.id))
+            .delete()
+            .await?;
+        // AT-08: every login token in both apps stops working at once.
+        AccessToken::query()
+            .filter(AccessToken::user_id.eq(user.id))
             .delete()
             .await?;
         update!(SellerProfile::query().filter(SellerProfile::user_id.eq(user.id)) {

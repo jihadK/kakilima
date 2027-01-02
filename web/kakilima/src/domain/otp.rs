@@ -139,6 +139,11 @@ impl OtpCode {
         }
     }
 
+    /// The fixed code of an `OTP_TEST_NUMBERS` entry (`APP_ENV=local` only, PLAN-01 §10.5).
+    pub fn fixed(code: &str) -> Option<Self> {
+        is_well_formed(code).then(|| Self(code.to_owned()))
+    }
+
     /// The digits, for the message sender only.
     pub fn expose(&self) -> &str {
         &self.0

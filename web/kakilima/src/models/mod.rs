@@ -1,3 +1,4 @@
+mod access_token;
 mod admin;
 mod area;
 mod audit_log;
@@ -15,6 +16,7 @@ mod setting;
 mod spot_schedule;
 mod user;
 
+pub use access_token::AccessToken;
 pub use admin::{Admin, AdminFactory, AdminRole};
 pub use area::{Area, AreaLevel};
 pub use audit_log::AuditLog;

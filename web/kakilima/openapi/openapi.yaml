@@ -9,7 +9,7 @@ openapi: 3.1.0
 
 info:
   title: KAKI LIMA API
-  version: 0.5.2
+  version: 0.6.0
   summary: REST API /api/v1 untuk app Pembeli ("KAKI LIMA") dan app Pedagang ("KAKI LIMA Pedagang").
   license:
     name: Proprietary
@@ -52,9 +52,23 @@ info:
     **Tahap B** (route belum dipasang → 404 sampai katalog PLAN-02 ada; app menyembunyikan bagian
     Dagangan), E33 **Tahap C** (butuh token, KPT-119; tombol Telepon/WA disembunyikan sampai itu, KP3-14).
 
-    **Status implementasi (KPT-119).** Laravel Rust 0.5.0 belum memuat Personal Access Token.
-    Penerbitan token & guard menunggu rilis resmi berikutnya (batas 11 Jan 2027). Kontrak di sini
-    tidak bergantung pada cara token disimpan; endpoint ber-token belum diimplementasikan.
+    **Perubahan 0.6.0 (login OTP & token, KPT-172).** Perilaku, tanpa operasi baru: E01, E02, E03, E04, E05,
+    E17, E18 dan E33 kini **diimplementasikan**. Token = `{id}|{40 huruf/angka acak}` (buram bagi app; jangan
+    diurai), tersimpan ter-hash SHA-256, satu scope per token, berlaku 180 hari (`TOKEN_LIFETIME_DAYS`).
+    E18 **selalu** menerbitkan token baru dan langsung mematikan token lama — app memanggilnya sekali saat
+    dibuka (sisa < 30 hari) **sebelum** permintaan lain. Setiap 401 membawa header
+    `WWW-Authenticate: Bearer` (token tidak dikirim) atau `Bearer error="invalid_token"` (token salah,
+    kedaluwarsa, dicabut, atau akunnya dinonaktifkan). E02 menjawab `NOMOR_TIDAK_VALID` (422) untuk nomor
+    yang tidak bisa dibaca, sama dengan E01. `SellerSummary.stall_photo_url` boleh `null` (salinan publik
+    foto belum ada). Saluran `LOG` (kode ditulis ke log server) dan nomor uji berkode tetap hanya ada di
+    server dev `APP_ENV=local` (KPT-188); server lain menolak menyala bila salah satunya aktif. Selama
+    penyedia WhatsApp/SMS belum dipasang, E01 di server non-local menjawab 503 `OTP_GAGAL_KIRIM`.
+
+    **Status implementasi token (KPT-172).** Personal Access Token bawaan Laravel Rust 0.7.0 hanya bisa
+    dimiliki pengguna *session guard* (Admin portal), bukan akun app (`tbm_users`). Token app memakai
+    *request guard* sendiri di tabel `tbs_personal_access_tokens` dengan cara kerja yang sama (rahasia acak
+    CSPRNG, hanya hash disimpan, perbandingan waktu-konstan); scope diperiksa middleware `RequireScopes`
+    bawaan framework. Kontrak tidak bergantung pada cara token disimpan.
 
     **Konvensi (PLAN-01 §7.1)**
     - Sukses: `{"data": ...}`; daftar: `{"data": [...], "meta": {"page", "per_page", "total"}}`.
@@ -348,7 +362,7 @@ paths:
                 $ref: "#/components/schemas/AuthTokenResponse"
               example:
                 data:
-                  token: "15|q8ZkExampleTokenValue"
+                  token: "15|q8ZkR2bTn0Vd7LpXe4Hs9Wc1Ya6Mf3Ju5Gk8Qo2Ni"
                   token_type: Bearer
                   scope: pedagang
                   expires_at: "2027-06-23T10:00:00+07:00"
@@ -399,6 +413,12 @@ paths:
                   value:
                     message: Kode salah. Minta kode baru.
                     code: OTP_SALAH
+                nomor:
+                  value:
+                    message: "Nomor HP tidak valid. Contoh: 0812 3456 7890."
+                    code: NOMOR_TIDAK_VALID
+                    errors:
+                      phone: ["Nomor HP tidak valid. Contoh: 0812 3456 7890."]
                 app:
                   value:
                     message: Periksa kembali isian Anda.
@@ -502,7 +522,10 @@ paths:
       description: |
         Dipanggil app saat dibuka bila `expires_at` kurang dari 30 hari lagi (AT-19). Server membuat
         token baru (scope sama, +180 hari) dan mencabut token lama dalam transaksi yang sama.
-        Token yang sudah kedaluwarsa/dicabut → 401 (app kembali ke H02).
+        Token yang sudah kedaluwarsa/dicabut → 401 (app kembali ke H02). *(0.6.0)* Setiap panggilan
+        menerbitkan token baru (juga bila sisa masa berlaku masih > 30 hari); panggil sekali saat app
+        dibuka, sebelum permintaan lain, karena token lama langsung 401. Token FCM yang tertaut pindah ke
+        token baru.
       x-token-scopes: [pembeli, pedagang]
       x-rate-limit:
         - { key: token, limit: 60, window: 1m, code: TERLALU_BANYAK_PERMINTAAN }
@@ -520,7 +543,7 @@ paths:
                 $ref: "#/components/schemas/TokenResponse"
               example:
                 data:
-                  token: "16|r9AlExampleTokenValue"
+                  token: "16|r9AlT4cYp1Xf8MqWs2Bv6Nd0Ke3Hj7Lu5Zo9Gi4Ra"
                   token_type: Bearer
                   scope: pedagang
                   expires_at: "2027-12-20T10:00:00+07:00"
@@ -1814,8 +1837,8 @@ paths:
       operationId: revealSellerContact
       summary: E33 Kontak pedagang (Telepon / WhatsApp)
       description: |
-        **Tahap C — belum diimplementasikan; butuh token login scope `pembeli` (KPT-119).** Sampai itu
-        app menyembunyikan tombol Telepon/WA (KP3-14).
+        *(0.6.0)* Diimplementasikan (Tahap C): butuh token scope `pembeli`; tombol Telepon/WA boleh
+        ditampilkan app (KP3-14 selesai).
 
         Body kosong. POST agar tidak di-cache/prefetch dan diperlakukan sebagai aksi. Tamu tidak pernah
         mendapat nomor: tanpa token → 401 → app membuka lembar "Masuk dulu", lalu kembali ke Detail Lapak
@@ -3287,7 +3310,7 @@ components:
         Scope token: `pembeli` (app Pembeli, `X-App-Id: CUSTOMER`) atau `pedagang` (app Pedagang,
         `X-App-Id: MERCHANT`). Scope yang diterima tiap operasi ada di `x-token-scopes`; scope salah
         → 403 `TIDAK_DIIZINKAN`. Token tidak ada/salah/kedaluwarsa/dicabut → 401 `BELUM_MASUK`.
-        Implementasi menunggu fitur token resmi Laravel Rust (KPT-119).
+        Format `{id}|{rahasia}`; buram bagi app. Request guard `AppTokens` (KPT-172), tabel `tbs_personal_access_tokens`.
 
   parameters:
     XAppId:
@@ -3457,7 +3480,7 @@ components:
     OtpChannel:
       type: string
       enum: [WHATSAPP, SMS, LOG]
-      description: "`LOG` hanya di lingkungan dev (kode ditulis ke log khusus dev, tidak pernah di produksi)."
+      description: "`LOG` hanya di server dev `APP_ENV=local` (kode ditulis ke log server, nomor disamarkan; juga nomor uji `OTP_TEST_NUMBERS`). Server lain menolak menyala dengan driver log (KPT-188)."
     VerificationStatus:
       type: string
       enum: [MENUNGGU_VERIFIKASI, TERVERIFIKASI, DITOLAK, NONAKTIF]
@@ -3683,8 +3706,9 @@ components:
           type: boolean
           description: Tampilkan kartu "Lapak Anda sudah siap" (AT-22).
         stall_photo_url:
-          type: string
+          type: [string, "null"]
           format: uri
+          description: "Salinan publik 640 px foto lapak; `null` bila belum ada (0.6.0)."
         timezone:
           $ref: "#/components/schemas/TimezoneId"
         timezone_label:
@@ -5752,6 +5776,11 @@ components:
   responses:
     Unauthorized:
       description: Belum masuk / token tidak ada, salah, kedaluwarsa, atau dicabut.
+      headers:
+        WWW-Authenticate:
+          description: "`Bearer` bila token tidak dikirim; `Bearer error=\"invalid_token\"` bila token salah, kedaluwarsa, dicabut, atau akun dinonaktifkan (0.6.0)."
+          schema:
+            type: string
       content:
         application/json:
           schema:

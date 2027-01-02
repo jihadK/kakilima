@@ -47,6 +47,15 @@ pub struct Api {
     #[env("RATE_LIMIT_JELAJAH_INSTALL_PER_MENIT", default = 30)]
     pub rate_limit_jelajah_install_per_menit: u32,
 
+    /// §5.4 endpoints with a token: requests per token per minute.
+    #[env("RATE_LIMIT_TOKEN_PER_MENIT", default = 60)]
+    pub rate_limit_token_per_menit: u32,
+    /// PLAN-03 D3-02 E33: numbers revealed per account per hour / per day.
+    #[env("RATE_LIMIT_KONTAK_PER_JAM", default = 30)]
+    pub rate_limit_kontak_per_jam: u32,
+    #[env("RATE_LIMIT_KONTAK_PER_HARI", default = 100)]
+    pub rate_limit_kontak_per_hari: u32,
+
     /// PLAN-03 D3-02: E30 rows per response, at most 50 (AT3-08; the spec caps it).
     #[env("SEARCH_MAX_RESULTS", default = 50)]
     pub search_max_results: u32,

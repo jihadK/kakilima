@@ -10,9 +10,9 @@ publish = false
 name = "app"
 
 [dependencies]
-# Dikunci tepat 0.5.0 (CLAUDE.md, PLAN-01 §0). Naik versi hanya lewat keputusan tercatat + panduan upgrade resmi.
+# Dikunci tepat 0.7.0 (KPT-172; sebelumnya 0.5.0, CLAUDE.md, PLAN-01 §0). Naik versi hanya lewat keputusan tercatat + panduan upgrade resmi.
 # `inertia` dan `minijinja` sudah aktif lewat fitur bawaan (default features).
-laravel-rust = { version = "=0.5.0", features = ["database-postgres", "reverb", "s3"] }
+laravel-rust = { version = "=0.7.0", features = ["database-postgres", "reverb", "s3"] }
 mimalloc = "0.1"
 # Domain logic (src/domain) is framework-independent: OTP CSPRNG, HMAC hashing, constant-time compare, time zones.
 # Versions match crates already in Cargo.lock through laravel-rust, so no new crates are pulled in.

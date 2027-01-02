@@ -41,3 +41,23 @@ impl UserFactory {
         })
     }
 }
+
+/// App accounts sign in with an OTP and a token (`crate::http::guards::AppTokens`), never a
+/// password or a session; the framework only needs the id.
+impl laravel::auth::Authenticatable for User {
+    type Id = u64;
+
+    const LOGIN_FIELD: &'static str = "phone";
+
+    fn auth_id(&self) -> u64 {
+        self.id
+    }
+
+    fn auth_password(&self) -> Option<&laravel::hash::PasswordHash> {
+        None
+    }
+
+    fn remember_token(&self) -> Option<&str> {
+        None
+    }
+}

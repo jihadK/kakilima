@@ -25,11 +25,11 @@ Folder `mobile/` diabaikan oleh repo root (`.gitignore`). Semua file `.env*` kec
 
 ## Keputusan teknis (default — ubah di sini bila berbeda)
 
-- **Backend:** **Laravel Rust** (crate `laravel-rust`, **dikunci 0.5.0** di `Cargo.lock`; naik ke 1.0 nanti lewat panduan upgrade resmi), Rust stable 1.99+, di atas Axum + Tokio. Satu program di `web/kakilima/` melayani API `/api/v1`, portal Admin, WebSocket (Reverb), dan worker antrian.
+- **Backend:** **Laravel Rust** (crate `laravel-rust`, **dikunci 0.7.0** di `Cargo.lock` (KPT-172); naik versi hanya lewat panduan upgrade resmi `docs/upgrade.md` + uji regresi penuh), Rust stable 1.99+, di atas Axum + Tokio. Satu program di `web/kakilima/` melayani API `/api/v1`, portal Admin, WebSocket (Reverb), dan worker antrian.
   - Logika bisnis di modul service yang **tidak bergantung framework**; handler/route tipis. Cadangan bila framework bermasalah: Axum murni dengan struktur lapisan yang sama.
   - **Wajib** membaca dokumentasi resmi sebelum menulis kode: repo `github.com/laravel/rust-framework`, cabang `0.x`, folder `docs`. Info dari artikel pihak ketiga dicek ulang ke sumber itu.
   - CLI `laravel` harus menampilkan "Laravel CLI" pada `laravel --version`; bila tidak, yang terpanggil adalah installer PHP (Herd) — perbaiki PATH dulu.
-- **Auth:** HP memakai **Personal Access Token bawaan** (Bearer, tersimpan ter-hash, scope per app `pembeli` / `pedagang`, berlaku 180 hari, diperpanjang selama dipakai, cabut per perangkat / semua). Portal Admin memakai **session cookie** (email + sandi + throttle).
+- **Auth:** HP memakai **token Bearer lewat request guard sendiri** yang meniru desain token resmi 0.7.0 (token resmi hanya untuk pengguna session guard = Admin; tabel `tbs_personal_access_tokens`, hash SHA-256, `RequireScopes` bawaan) (Bearer, tersimpan ter-hash, scope per app `pembeli` / `pedagang`, berlaku 180 hari, diperpanjang selama dipakai, cabut per perangkat / semua). Portal Admin memakai **session cookie** (email + sandi + throttle).
 - **Portal Admin:** **Inertia + React + TypeScript + Tailwind** (Vite). Bukan Blade. Klien TypeScript di-generate dari spec OpenAPI.
 - **Database:** **PostgreSQL 16**, database `kakilima`, role aplikasi `kakilima_app`. Prefiks tabel: `tbm_` master, `tbr_` transaksi, `tbh_` riwayat/log, `tbs_` sistem/pengaturan, `v_` view (PLAN-01 §5.0). Tipe: `timestamptz` (UTC), `numeric`, `jsonb`, enum = `varchar` + CHECK. Tanpa PostGIS di rilis 1 (haversine + index bounding box `(lat, lng)`). Migration tidak pernah membutuhkan superuser.
 - **Antrian & jadwal:** antrian driver **database** (tanpa Redis); scheduler lewat cron `schedule:run` tiap menit.

@@ -9,7 +9,7 @@ pub struct DeviceToken {
     pub id: u64,
     pub user_id: u64,
     pub app: ClientApp,
-    /// Belum ber-FK sampai tabel token login dibuat (KPT-119).
+    /// Token login pendaftar (FK ke `tbs_personal_access_tokens`, ON DELETE CASCADE).
     pub access_token_id: Option<u64>,
     #[serde(skip)]
     pub token: String,

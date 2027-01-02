@@ -628,6 +628,51 @@ fn detail_spot(spot: SpotRow, photo_url: Option<String>, distance_m: Option<u32>
     }
 }
 
+#[derive(Debug, db::FromRow)]
+struct ContactRow {
+    business_name: String,
+    verification_status: String,
+    show_contact: bool,
+    profile_deleted: bool,
+    account_inactive: bool,
+    phone: String,
+}
+
+/// E33: the seller's number, when the stall is listed (AT3-01) and shows it (AT3-15).
+pub enum Contact {
+    NotListed,
+    Hidden,
+    Shown { business_name: String, phone: String },
+}
+
+pub async fn contact(id: i64) -> laravel::Result<Contact> {
+    let Some(row) = db::query!(
+        "SELECT p.business_name, p.verification_status, p.show_contact,
+                p.deleted_at IS NOT NULL AS profile_deleted,
+                (u.deactivated_at IS NOT NULL OR u.deleted_at IS NOT NULL) AS account_inactive,
+                u.phone
+         FROM tbm_seller_profiles p
+         JOIN tbm_users u ON u.id = p.user_id
+         WHERE p.id = {id}"
+    )
+    .select_one_as::<ContactRow>()
+    .await?
+    else {
+        return Ok(Contact::NotListed);
+    };
+    let listed = VerificationStatus::parse(&row.verification_status)
+        .is_some_and(|status| browse::is_listed(status, row.profile_deleted, row.account_inactive));
+
+    Ok(match (listed, row.show_contact) {
+        (false, _) => Contact::NotListed,
+        (true, false) => Contact::Hidden,
+        (true, true) => Contact::Shown {
+            business_name: row.business_name,
+            phone: row.phone,
+        },
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
